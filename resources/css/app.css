@@ -245,3 +245,17 @@
         transition: none;
     }
 }
+
+/*
+| Sötét témában a tartalmi részen az űrlapmezők a kártya színét kapják,
+| hogy ne olvadjanak bele a háttérbe. (Rétegen kívül, hogy felülírja a
+| komponensek dark:bg-input/30 osztályát.)
+*/
+.dark [data-slot='sidebar-inset'] :is(
+        input:not([type='checkbox'], [type='radio'], [type='color'], [type='hidden']),
+        select,
+        textarea,
+        [data-slot='select-trigger']
+    ) {
+    background-color: var(--card);
+}
