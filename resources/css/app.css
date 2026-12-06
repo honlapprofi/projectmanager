@@ -141,3 +141,107 @@
         @apply bg-background text-foreground;
     }
 }
+
+/*
+| Belépési felület: sötét, lila-rózsaszín átmenetes színvilág.
+| Mindig sötét, a felhasználó témaválasztásától függetlenül.
+*/
+.auth-theme {
+    --background: #0d0f1a;
+    --foreground: #f4f4f8;
+    --card: rgb(23 25 40 / 0.72);
+    --card-foreground: #f4f4f8;
+    --popover: #171928;
+    --popover-foreground: #f4f4f8;
+    --primary: #a855f7;
+    --primary-foreground: #ffffff;
+    --secondary: #23263a;
+    --secondary-foreground: #f4f4f8;
+    --muted: #23263a;
+    --muted-foreground: #b4b7cc;
+    --accent: #2a2d45;
+    --accent-foreground: #ffffff;
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.14);
+    --ring: #c084fc;
+    --destructive: #f87171;
+
+    color-scheme: dark;
+    background-color: var(--background);
+    background-image:
+        radial-gradient(
+            60rem 40rem at 15% -10%,
+            rgb(139 92 246 / 0.35),
+            transparent 60%
+        ),
+        radial-gradient(
+            50rem 35rem at 100% 110%,
+            rgb(236 72 153 / 0.28),
+            transparent 60%
+        ),
+        radial-gradient(
+            30rem 25rem at 85% 10%,
+            rgb(249 115 22 / 0.12),
+            transparent 70%
+        );
+    color: var(--foreground);
+}
+
+.auth-theme .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow:
+        0 0 0 1px rgb(168 85 247 / 0.08),
+        0 30px 80px -20px rgb(124 58 237 / 0.45);
+    backdrop-filter: blur(16px);
+}
+
+.auth-theme .auth-gradient-text {
+    background: linear-gradient(90deg, #c084fc 0%, #f472b6 55%, #fb923c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.auth-theme [data-slot='input'] {
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+.auth-theme
+    [data-slot='button']:is([data-variant='default'], :not([data-variant])) {
+    background-image: linear-gradient(
+        90deg,
+        #7c3aed 0%,
+        #c026d3 55%,
+        #db2777 100%
+    );
+    border: 0;
+    color: #fff;
+    box-shadow: 0 10px 30px -10px rgb(192 38 211 / 0.6);
+    transition:
+        filter 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.auth-theme
+    [data-slot='button']:is(
+        [data-variant='default'],
+        :not([data-variant])
+    ):hover {
+    filter: brightness(1.1);
+    box-shadow: 0 12px 34px -8px rgb(192 38 211 / 0.75);
+}
+
+.auth-theme a:not([data-slot='button']) {
+    color: #d8b4fe;
+}
+
+.auth-theme a:not([data-slot='button']):hover {
+    color: #f0abfc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-theme [data-slot='button'] {
+        transition: none;
+    }
+}

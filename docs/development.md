@@ -22,16 +22,16 @@ Demó belépés (csak helyi adatbázisban): `admin@projectmanager.local` / `pass
 
 ## Parancsok
 
-| Parancs | Mit csinál |
-| --- | --- |
-| `composer test` | Pint ellenőrzés, PHPStan (max szint), Pest tesztek |
-| `composer lint` | PHP kódformázás javítása (Pint) |
-| `npm run check` | frontend lint és formázás (Vite+ lint, ESLint-kompatibilis szabályok, Prettier-kompatibilis formázó) |
-| `npm run types:check` | TypeScript ellenőrzés (vue-tsc) |
-| `npm run build` | éles frontend build a `public/build` mappába |
-| `php artisan wayfinder:generate --with-form` | típusos útvonal-függvények a frontendhez |
-| `php artisan app:create-admin` | admin felhasználó létrehozása |
-| `php artisan backup:database` | azonnali adatbázismentés |
+| Parancs                                      | Mit csinál                                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `composer test`                              | Pint ellenőrzés, PHPStan (max szint), Pest tesztek                                                   |
+| `composer lint`                              | PHP kódformázás javítása (Pint)                                                                      |
+| `npm run check`                              | frontend lint és formázás (Vite+ lint, ESLint-kompatibilis szabályok, Prettier-kompatibilis formázó) |
+| `npm run types:check`                        | TypeScript ellenőrzés (vue-tsc)                                                                      |
+| `npm run build`                              | éles frontend build a `public/build` mappába                                                         |
+| `php artisan wayfinder:generate --with-form` | típusos útvonal-függvények a frontendhez                                                             |
+| `php artisan app:create-admin`               | admin felhasználó létrehozása                                                                        |
+| `php artisan backup:database`                | azonnali adatbázismentés                                                                             |
 
 ## Tesztek
 

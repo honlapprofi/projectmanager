@@ -7,36 +7,41 @@ defineProps<{
     title?: string;
     description?: string;
 }>();
+
+const appName = import.meta.env.VITE_APP_NAME || 'Projektkezelő';
 </script>
 
 <template>
     <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+        class="auth-theme dark flex min-h-svh flex-col items-center justify-center gap-6 p-4 sm:p-6 md:p-10"
     >
-        <div class="w-full max-w-sm">
-            <div class="flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
-                    <Link
-                        :href="login()"
-                        class="flex flex-col items-center gap-2 font-medium"
+        <div class="w-full max-w-md">
+            <div class="flex flex-col gap-6">
+                <Link
+                    :href="login()"
+                    class="flex items-center justify-center gap-3 font-semibold tracking-tight"
+                >
+                    <span
+                        class="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-pink-600 shadow-lg shadow-fuchsia-900/40"
                     >
-                        <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
+                        <AppLogoIcon class="size-6 text-white" />
+                    </span>
+                    <span class="text-lg text-white">{{ appName }}</span>
+                </Link>
+
+                <div class="auth-card rounded-2xl p-6 sm:p-8">
+                    <div class="mb-6 space-y-2 text-center">
+                        <h1
+                            class="auth-gradient-text text-2xl font-semibold tracking-tight"
                         >
-                            <AppLogoIcon
-                                class="size-9 text-[var(--foreground)] dark:text-white"
-                            />
-                        </div>
-                        <span class="sr-only">{{ title }}</span>
-                    </Link>
-                    <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-center text-sm text-muted-foreground">
+                            {{ title }}
+                        </h1>
+                        <p class="text-sm text-muted-foreground">
                             {{ description }}
                         </p>
                     </div>
+                    <slot />
                 </div>
-                <slot />
             </div>
         </div>
     </div>

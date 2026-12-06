@@ -26,15 +26,15 @@ app/
 
 Egy modulon belül:
 
-| Mappa | Szerep |
-| --- | --- |
-| `Models/` | Eloquent modellek, scope-ok (pl. `visibleTo($user)`) |
-| `Controllers/` | vékony vezérlők: jogosultság, kérés, válasz |
-| `Requests/` | FormRequest validáció és jogosultság |
-| `Actions/` | egy üzleti művelet = egy osztály, tranzakcióban |
-| `Services/` | lekérdezések, összetettebb logika |
-| `Policies/` | jogosultsági szabályok |
-| `Resources/` | API/Inertia kimenet (csak a szükséges mezők) |
+| Mappa          | Szerep                                               |
+| -------------- | ---------------------------------------------------- |
+| `Models/`      | Eloquent modellek, scope-ok (pl. `visibleTo($user)`) |
+| `Controllers/` | vékony vezérlők: jogosultság, kérés, válasz          |
+| `Requests/`    | FormRequest validáció és jogosultság                 |
+| `Actions/`     | egy üzleti művelet = egy osztály, tranzakcióban      |
+| `Services/`    | lekérdezések, összetettebb logika                    |
+| `Policies/`    | jogosultsági szabályok                               |
+| `Resources/`   | API/Inertia kimenet (csak a szükséges mezők)         |
 
 ## Jogosultság
 
