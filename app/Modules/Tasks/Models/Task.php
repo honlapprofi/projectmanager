@@ -9,6 +9,7 @@ use App\Modules\Comments\Models\TaskComment;
 use App\Modules\Labels\Models\Label;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Enums\TaskPriority;
+use App\Modules\Tasks\Enums\TaskRecurrence;
 use App\Modules\Tasks\Policies\TaskPolicy;
 use App\Modules\TimeTracking\Models\TimeEntry;
 use App\Modules\Users\Models\User;
@@ -34,6 +35,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $title
  * @property string|null $description
  * @property TaskPriority $priority
+ * @property TaskRecurrence|null $recurrence
+ * @property int|null $recurred_task_id
  * @property CarbonImmutable|null $start_date
  * @property CarbonImmutable|null $due_date
  * @property int $position
@@ -48,7 +51,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read TaskStatus $status
  * @property-read Task|null $parent
  */
-#[Fillable(['project_id', 'parent_id', 'status_id', 'title', 'description', 'priority', 'start_date', 'due_date', 'position', 'owner_id'])]
+#[Fillable(['project_id', 'parent_id', 'status_id', 'title', 'description', 'priority', 'recurrence', 'start_date', 'due_date', 'position', 'owner_id'])]
 #[UseFactory(TaskFactory::class)]
 #[UsePolicy(TaskPolicy::class)]
 final class Task extends Model
@@ -66,6 +69,7 @@ final class Task extends Model
     {
         return [
             'priority' => TaskPriority::class,
+            'recurrence' => TaskRecurrence::class,
             'start_date' => 'immutable_date',
             'due_date' => 'immutable_date',
             'completed_at' => 'immutable_datetime',

@@ -39,7 +39,7 @@ final class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{title: string, description?: string|null, status_id: int, priority: string, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null} $data */
+        /** @var array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null} $data */
         $data = $request->validated();
 
         $save->handle($user, $project, $data);
@@ -125,7 +125,7 @@ final class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{title: string, description?: string|null, status_id: int, priority: string, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null} $data */
+        /** @var array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null} $data */
         $data = $request->validated();
 
         $save->handle($user, $task->project, $data, $task);

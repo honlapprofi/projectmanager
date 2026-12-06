@@ -46,6 +46,7 @@ import {
 } from '@/routes/projects';
 import { show as showTask, status as taskStatus } from '@/routes/tasks';
 import type {
+    TemplateOption,
     Option,
     Paginated,
     Priority,
@@ -75,6 +76,7 @@ const props = defineProps<{
     items: Task[] | null;
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
+    templates: TemplateOption[];
     filters: Filters;
 }>();
 
@@ -667,5 +669,6 @@ function resetFilters(): void {
         :statuses="statuses"
         :priorities="priorities"
         :members="members"
+        :templates="templates"
     />
 </template>

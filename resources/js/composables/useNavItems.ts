@@ -4,6 +4,7 @@ import {
     DatabaseBackup,
     FolderKanban,
     LayoutGrid,
+    LayoutTemplate,
     ListChecks,
     ListTodo,
     Mail,
@@ -23,6 +24,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import { edit as profileEdit } from '@/routes/profile';
 import { index as projectsIndex } from '@/routes/projects';
 import { mine as myTasks } from '@/routes/tasks';
+import { index as templatesIndex } from '@/routes/templates';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
 
@@ -32,12 +34,22 @@ import type { NavItem } from '@/types';
 export function useNavItems() {
     const page = usePage();
     const isAdmin = computed(() => Boolean(page.props.auth.can?.admin));
+    const isClient = computed(() => page.props.auth.user.role === 'client');
 
     const mainNavItems = computed<NavItem[]>(() => [
         { title: t('nav.dashboard'), href: dashboard(), icon: LayoutGrid },
         { title: t('nav.my_tasks'), href: myTasks(), icon: ListTodo },
         { title: t('nav.projects'), href: projectsIndex(), icon: FolderKanban },
         { title: t('nav.workspaces'), href: workspacesIndex(), icon: Shapes },
+        ...(isClient.value
+            ? []
+            : [
+                  {
+                      title: t('nav.templates'),
+                      href: templatesIndex(),
+                      icon: LayoutTemplate,
+                  },
+              ]),
         { title: t('nav.search'), href: search(), icon: Search },
     ]);
 

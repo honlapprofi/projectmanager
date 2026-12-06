@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { CornerDownRight, ListTree, Pencil, Plus, Trash2 } from '@lucide/vue';
+import {
+    CornerDownRight,
+    ListTree,
+    Pencil,
+    Plus,
+    Repeat,
+    Trash2,
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import AvatarStack from '@/components/app/AvatarStack.vue';
 import ConfirmAction from '@/components/app/ConfirmAction.vue';
@@ -303,6 +310,15 @@ function changeStatus(statusId: number): void {
                             {{ t('fields.priority') }}
                         </dt>
                         <dd><PriorityBadge :priority="task.priority" /></dd>
+                    </div>
+                    <div v-if="task.recurrence" class="grid gap-1.5">
+                        <dt class="text-muted-foreground">
+                            {{ t('tasks.recurrence.label') }}
+                        </dt>
+                        <dd class="inline-flex items-center gap-1.5">
+                            <Repeat class="size-4 text-muted-foreground" />
+                            {{ t(`tasks.recurrence.${task.recurrence}`) }}
+                        </dd>
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div class="grid gap-1.5">

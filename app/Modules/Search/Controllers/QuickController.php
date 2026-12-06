@@ -11,6 +11,7 @@ use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Resources\TaskStatusResource;
+use App\Modules\Templates\Models\TaskTemplate;
 use App\Modules\Users\Models\User;
 use App\Modules\Users\Resources\UserSummaryResource;
 use Illuminate\Http\JsonResponse;
@@ -55,12 +56,16 @@ final class QuickController extends Controller
     {
         $this->authorize('create', [Task::class, $project]);
 
+        /** @var User $user */
+        $user = $request->user();
+
         $project->load('members');
 
         return response()->json([
             'members' => UserSummaryResource::collection($project->members)->resolve($request),
             'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve($request),
             'priorities' => TaskPriority::options(),
+            'templates' => TaskTemplate::options($user),
         ]);
     }
 

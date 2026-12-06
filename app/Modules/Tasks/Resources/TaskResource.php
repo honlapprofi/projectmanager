@@ -34,6 +34,7 @@ final class TaskResource extends JsonResource
             'status_id' => $this->status_id,
             'priority' => $this->priority->value,
             'priority_label' => $this->priority->label(),
+            'recurrence' => $this->recurrence?->value,
             'start_date' => $this->start_date?->toDateString(),
             'due_date' => $this->due_date?->toDateString(),
             'is_completed' => $this->isCompleted(),

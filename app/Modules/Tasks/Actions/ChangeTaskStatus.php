@@ -16,6 +16,7 @@ final readonly class ChangeTaskStatus
     public function __construct(
         private SaveTask $saveTask,
         private ActivityLogger $activity,
+        private CreateNextOccurrence $nextOccurrence,
     ) {}
 
     public function handle(Task $task, int $statusId): Task
@@ -30,6 +31,7 @@ final readonly class ChangeTaskStatus
             $task->save();
 
             $this->activity->log('task.status_changed', $task, ['from' => $from, 'to' => $statusId]);
+            $this->nextOccurrence->handle($task);
 
             return $task;
         });

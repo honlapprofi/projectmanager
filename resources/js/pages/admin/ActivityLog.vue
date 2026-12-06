@@ -58,6 +58,7 @@ const groups = [
     'project',
     'task',
     'task_status',
+    'template',
     'settings',
     'backup',
 ];

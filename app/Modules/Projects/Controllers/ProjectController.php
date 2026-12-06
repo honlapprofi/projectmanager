@@ -17,6 +17,7 @@ use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
 use App\Modules\Tasks\Services\TaskFilters;
+use App\Modules\Templates\Models\TaskTemplate;
 use App\Modules\Users\Models\User;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Resources\WorkspaceResource;
@@ -139,6 +140,7 @@ final class ProjectController extends Controller
             'items' => $items,
             'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve(),
             'priorities' => TaskPriority::options(),
+            'templates' => TaskTemplate::options($user),
             'filters' => $filters,
         ]);
     }

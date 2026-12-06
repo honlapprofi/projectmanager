@@ -21,7 +21,15 @@ import { Spinner } from '@/components/ui/spinner';
 import { t } from '@/composables/useI18n';
 import { store as storeTask } from '@/routes/projects/tasks';
 import { update as updateTask } from '@/routes/tasks';
-import type { Option, Priority, Task, TaskStatus, UserSummary } from '@/types';
+import type {
+    Option,
+    Priority,
+    Recurrence,
+    Task,
+    TaskStatus,
+    TemplateOption,
+    UserSummary,
+} from '@/types';
 
 /**
  * Feladat létrehozása / szerkesztése párbeszédablakban.
@@ -33,6 +41,7 @@ const props = defineProps<{
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
     members: UserSummary[];
+    templates?: TemplateOption[];
 }>();
 
 const open = defineModel<boolean>('open', { required: true });
@@ -51,6 +60,8 @@ function initialData() {
         due_date: props.task?.due_date ?? '',
         assignee_ids: props.task?.assignees?.map((u) => u.id) ?? [],
         parent_id: props.task?.parent_id ?? props.parentId ?? null,
+        recurrence: (props.task?.recurrence ?? null) as Recurrence | null,
+        template_id: null as number | null,
     };
 }
 
@@ -74,6 +85,40 @@ watch(
 );
 
 const isEdit = computed(() => Boolean(props.task));
+const isSubtask = computed(() => form.parent_id !== null);
+
+const recurrences: Recurrence[] = ['daily', 'weekly', 'monthly', 'yearly'];
+
+const availableTemplates = computed(() =>
+    isEdit.value || isSubtask.value ? [] : (props.templates ?? []),
+);
+const selectedTemplate = computed(() =>
+    availableTemplates.value.find((tpl) => tpl.id === form.template_id),
+);
+
+function localDate(offsetDays: number): string {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function applyTemplate(): void {
+    const tpl = selectedTemplate.value;
+
+    if (!tpl) {
+        return;
+    }
+
+    form.title = tpl.title;
+    form.description = tpl.description ?? '';
+    form.priority = tpl.priority;
+
+    if (tpl.due_in_days !== null) {
+        form.due_date = localDate(tpl.due_in_days);
+    }
+}
 
 function submit(): void {
     const options = {
@@ -87,6 +132,7 @@ function submit(): void {
         ...data,
         start_date: data.start_date || null,
         due_date: data.due_date || null,
+        recurrence: data.parent_id ? null : data.recurrence,
     }));
 
     if (props.task) {
@@ -113,6 +159,38 @@ function submit(): void {
 
             <form class="grid gap-5" @submit.prevent="submit">
                 <slot name="before" />
+
+                <div v-if="availableTemplates.length" class="grid gap-2">
+                    <Label for="task-template">{{
+                        t('templates.from_template')
+                    }}</Label>
+                    <NativeSelect
+                        id="task-template"
+                        v-model="form.template_id"
+                        @change="applyTemplate"
+                    >
+                        <option :value="null">
+                            {{ t('templates.none') }}
+                        </option>
+                        <option
+                            v-for="tpl in availableTemplates"
+                            :key="tpl.id"
+                            :value="tpl.id"
+                        >
+                            {{ tpl.name }}
+                        </option>
+                    </NativeSelect>
+                    <p
+                        v-if="selectedTemplate?.subtasks.length"
+                        class="text-xs text-muted-foreground"
+                    >
+                        {{
+                            t('templates.subtasks_hint', {
+                                count: selectedTemplate.subtasks.length,
+                            })
+                        }}
+                    </p>
+                </div>
                 <div class="grid gap-2">
                     <Label for="task-title">{{ t('fields.title') }}</Label>
                     <Input
@@ -180,6 +258,33 @@ function submit(): void {
                             :min="form.start_date || undefined"
                         />
                         <InputError :message="form.errors.due_date" />
+                    </div>
+                    <div v-if="!isSubtask" class="grid gap-2 sm:col-span-2">
+                        <Label for="task-recurrence">{{
+                            t('tasks.recurrence.label')
+                        }}</Label>
+                        <NativeSelect
+                            id="task-recurrence"
+                            v-model="form.recurrence"
+                        >
+                            <option :value="null">
+                                {{ t('tasks.recurrence.none') }}
+                            </option>
+                            <option
+                                v-for="r in recurrences"
+                                :key="r"
+                                :value="r"
+                            >
+                                {{ t(`tasks.recurrence.${r}`) }}
+                            </option>
+                        </NativeSelect>
+                        <p
+                            v-if="form.recurrence"
+                            class="text-xs text-muted-foreground"
+                        >
+                            {{ t('tasks.recurrence.hint') }}
+                        </p>
+                        <InputError :message="form.errors.recurrence" />
                     </div>
                 </div>
 

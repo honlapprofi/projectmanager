@@ -10,7 +10,13 @@ import {
     projects as quickProjects,
     taskOptions as quickTaskOptions,
 } from '@/routes/quick';
-import type { Option, Priority, TaskStatus, UserSummary } from '@/types';
+import type {
+    Option,
+    Priority,
+    TaskStatus,
+    TemplateOption,
+    UserSummary,
+} from '@/types';
 
 /**
  * Gyors feladatlétrehozás bárhonnan (N billentyű): projektválasztó + a
@@ -21,13 +27,19 @@ type TaskOptions = {
     members: UserSummary[];
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
+    templates: TemplateOption[];
 };
 
 const STORAGE_KEY = 'pm.quick_task_project';
 
 const projects = ref<QuickProject[]>([]);
 const projectId = ref<number | null>(null);
-const options = ref<TaskOptions>({ members: [], statuses: [], priorities: [] });
+const options = ref<TaskOptions>({
+    members: [],
+    statuses: [],
+    priorities: [],
+    templates: [],
+});
 
 const ready = computed(
     () => projectId.value !== null && options.value.statuses.length > 0,
@@ -86,6 +98,7 @@ watch(projectId, async (id) => {
         :statuses="options.statuses"
         :priorities="options.priorities"
         :members="options.members"
+        :templates="options.templates"
     >
         <template #before>
             <div class="grid gap-2">

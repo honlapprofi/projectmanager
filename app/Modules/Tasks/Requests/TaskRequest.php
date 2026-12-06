@@ -6,6 +6,7 @@ namespace App\Modules\Tasks\Requests;
 
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Enums\TaskPriority;
+use App\Modules\Tasks\Enums\TaskRecurrence;
 use App\Modules\Tasks\Models\Task;
 use App\Support\Cast;
 use Illuminate\Database\Query\Builder;
@@ -48,8 +49,11 @@ final class TaskRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:20000'],
             'status_id' => ['required', 'integer', Rule::exists('task_statuses', 'id')],
             'priority' => ['required', Rule::enum(TaskPriority::class)],
+            // Ismétlődő feladathoz határidő kell; alfeladat nem ismétlődhet.
+            'recurrence' => ['nullable', Rule::enum(TaskRecurrence::class), 'prohibits:parent_id'],
             'start_date' => ['nullable', 'date_format:Y-m-d'],
-            'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date', 'required_with:recurrence'],
+            'template_id' => [Rule::excludeIf($this->route('task') instanceof Task), 'nullable', 'integer', Rule::exists('task_templates', 'id')],
             // Felelős csak a projekt tagja lehet.
             'assignee_ids' => ['array', 'max:50'],
             'assignee_ids.*' => [

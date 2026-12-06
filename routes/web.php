@@ -15,6 +15,7 @@ use App\Modules\Settings\Controllers\MailSettingsController;
 use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
+use App\Modules\Templates\Controllers\TaskTemplateController;
 use App\Modules\TimeTracking\Controllers\TimeEntryController;
 use App\Modules\Users\Controllers\UserController;
 use App\Modules\Workspaces\Controllers\WorkspaceController;
@@ -65,6 +66,12 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::post('tasks/{task}/comments', [CommentController::class, 'store'])
         ->middleware('throttle:comments')->name('tasks.comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    // Feladatsablonok
+    Route::get('templates', [TaskTemplateController::class, 'index'])->name('templates.index');
+    Route::post('templates', [TaskTemplateController::class, 'store'])->name('templates.store');
+    Route::put('templates/{template}', [TaskTemplateController::class, 'update'])->name('templates.update');
+    Route::delete('templates/{template}', [TaskTemplateController::class, 'destroy'])->name('templates.destroy');
 
     // Időmérés
     Route::post('tasks/{task}/timer', [TimeEntryController::class, 'start'])->name('tasks.timer.start');

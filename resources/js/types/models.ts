@@ -1,5 +1,6 @@
 export type RoleSlug = 'admin' | 'staff' | 'client';
 export type Priority = 'low' | 'normal' | 'high' | 'urgent';
+export type Recurrence = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 export type Option<T = string> = { value: T; label: string };
 
@@ -74,6 +75,7 @@ export type Task = {
     status_id: number;
     priority: Priority;
     priority_label: string;
+    recurrence: Recurrence | null;
     start_date: string | null;
     due_date: string | null;
     is_completed: boolean;
@@ -141,6 +143,23 @@ export type RunningTimer = {
     task_id: number;
     task_title: string;
     started_at: string;
+};
+
+export type TemplateOption = {
+    id: number;
+    name: string;
+    title: string;
+    description: string | null;
+    priority: Priority;
+    due_in_days: number | null;
+    subtasks: string[];
+};
+
+export type TaskTemplate = TemplateOption & {
+    priority_label: string;
+    creator: string | null;
+    updated_at: string | null;
+    can: { update: boolean; delete: boolean };
 };
 
 export type PaginationLink = {
