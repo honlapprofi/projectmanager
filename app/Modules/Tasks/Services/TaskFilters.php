@@ -7,6 +7,8 @@ namespace App\Modules\Tasks\Services;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Users\Models\User;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -17,6 +19,50 @@ final readonly class TaskFilters
 {
     /** @var list<string> */
     public const array SORTS = ['position', 'due_date', 'priority', 'title', 'created_at'];
+
+    /** @var list<string> */
+    public const array VIEWS = ['list', 'board', 'calendar'];
+
+    /**
+     * @return 'list'|'board'|'calendar'
+     */
+    public function view(Request $request): string
+    {
+        return match ($request->string('view')->toString()) {
+            'board' => 'board',
+            'calendar' => 'calendar',
+            default => 'list',
+        };
+    }
+
+    /**
+     * A naptár hónapja (ÉÉÉÉ-HH), alapból az aktuális hónap.
+     */
+    public function month(Request $request): string
+    {
+        $month = $request->string('month')->toString();
+
+        if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $month) === 1) {
+            return $month;
+        }
+
+        return now(config()->string('projectmanager.display_timezone'))->format('Y-m');
+    }
+
+    /**
+     * A havi naptárrács első és utolsó napja (hétfőtől vasárnapig).
+     *
+     * @return array{0: string, 1: string}
+     */
+    public function calendarRange(string $month): array
+    {
+        $first = CarbonImmutable::createFromFormat('Y-m-d', $month.'-01') ?: CarbonImmutable::now()->startOfMonth();
+
+        return [
+            $first->startOfMonth()->startOfWeek(CarbonInterface::MONDAY)->toDateString(),
+            $first->endOfMonth()->endOfWeek(CarbonInterface::SUNDAY)->toDateString(),
+        ];
+    }
 
     /**
      * @return array{search: string, status: int|null, priority: string|null, assignee: string|null, due: string|null, sort: string, direction: string, completed: bool}
@@ -50,7 +96,7 @@ final readonly class TaskFilters
         $today = now(config()->string('projectmanager.display_timezone'))->toDateString();
 
         $query
-            ->when($filters['search'] !== '', static fn (Builder $q) => $q->where('tasks.title', 'like', '%'.$filters['search'].'%'))
+            ->when($filters['search'] !== '', static fn (Builder $q) => $q->where('tasks.title', 'like', '%'.addcslashes($filters['search'], '%_\\').'%'))
             ->when($filters['status'] !== null, static fn (Builder $q) => $q->where('tasks.status_id', $filters['status']))
             ->when($filters['priority'] !== null, static fn (Builder $q) => $q->where('tasks.priority', $filters['priority']))
             ->when(! $filters['completed'], static fn (Builder $q) => $q->whereNull('tasks.completed_at'))

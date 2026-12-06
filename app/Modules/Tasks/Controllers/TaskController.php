@@ -9,6 +9,7 @@ use App\Modules\Activity\Models\ActivityLog;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Actions\ChangeTaskStatus;
 use App\Modules\Tasks\Actions\DeleteTask;
+use App\Modules\Tasks\Actions\MoveTask;
 use App\Modules\Tasks\Actions\SaveTask;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Models\Task;
@@ -100,6 +101,23 @@ final class TaskController extends Controller
         ]);
 
         $changeStatus->handle($task, Cast::int($validated['status_id']));
+
+        return back();
+    }
+
+    /**
+     * Kanban: áthelyezés másik oszlopba és/vagy az oszlopon belül.
+     */
+    public function move(Request $request, Task $task, MoveTask $move): RedirectResponse
+    {
+        $this->authorize('update', $task);
+
+        $validated = $request->validate([
+            'status_id' => ['required', 'integer', Rule::exists('task_statuses', 'id')],
+            'index' => ['required', 'integer', 'min:0', 'max:10000'],
+        ]);
+
+        $move->handle($task, Cast::int($validated['status_id']), Cast::int($validated['index']));
 
         return back();
     }

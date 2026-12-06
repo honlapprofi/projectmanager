@@ -97,20 +97,46 @@ final class ProjectController extends Controller
 
         $project->load(['workspace', 'owner', 'members']);
         $filters = $taskFilters->fromRequest($request);
+        $view = $taskFilters->view($request);
+        $month = $taskFilters->month($request);
 
-        $tasks = $taskFilters
-            ->apply($project->tasks()->getQuery()->whereNull('parent_id'), $filters, $user)
-            ->with(['status', 'assignees'])
-            ->withCount('subtasks')
-            ->paginate(50)
-            ->withQueryString();
+        $tasks = null;
+        $items = null;
+        $base = $project->tasks()->getQuery()->whereNull('parent_id');
 
-        // A jogosultság-ellenőrzéshez a projekt már be van töltve.
-        $tasks->getCollection()->each->setRelation('project', $project);
+        if ($view === 'list') {
+            $tasks = $taskFilters
+                ->apply($base, $filters, $user)
+                ->with(['status', 'assignees'])
+                ->withCount('subtasks')
+                ->paginate(50)
+                ->withQueryString();
+
+            // A jogosultság-ellenőrzéshez a projekt már be van töltve.
+            $tasks->getCollection()->each->setRelation('project', $project);
+            $tasks = TaskResource::collection($tasks);
+        } else {
+            // Tábla és naptár: minden státusz látszik, egyéni sorrendben.
+            $query = $taskFilters->apply($base, ['status' => null, 'completed' => true, 'sort' => 'position', 'direction' => 'asc'] + $filters, $user);
+
+            if ($view === 'calendar') {
+                [$from, $to] = $taskFilters->calendarRange($month);
+                $query->where(static fn ($q) => $q
+                    ->whereBetween('tasks.due_date', [$from, $to])
+                    ->orWhereBetween('tasks.start_date', [$from, $to]));
+            }
+
+            $collection = $query->with(['status', 'assignees'])->withCount('subtasks')->limit(500)->get();
+            $collection->each->setRelation('project', $project);
+            $items = TaskResource::collection($collection)->resolve();
+        }
 
         return Inertia::render('projects/Show', [
             'project' => ProjectResource::make($project)->resolve(),
-            'tasks' => TaskResource::collection($tasks),
+            'view' => $view,
+            'month' => $month,
+            'tasks' => $tasks,
+            'items' => $items,
             'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve(),
             'priorities' => TaskPriority::options(),
             'filters' => $filters,

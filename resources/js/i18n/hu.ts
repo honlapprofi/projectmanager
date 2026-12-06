@@ -150,6 +150,21 @@ export const hu = {
             'A projekt és minden feladata a lomtárba kerül. Biztosan folytatod?',
     },
     tasks: {
+        views: {
+            label: 'Nézet',
+            list: 'Lista',
+            board: 'Tábla',
+            calendar: 'Naptár',
+        },
+        board: {
+            empty_column: 'Nincs feladat ebben az oszlopban.',
+        },
+        calendar: {
+            today: 'Ma',
+            previous: 'Előző hónap',
+            next: 'Következő hónap',
+            empty: 'Ebben a hónapban nincs határidős feladat.',
+        },
         create: 'Új feladat',
         create_title: 'Új feladat létrehozása',
         edit_title: 'Feladat szerkesztése',

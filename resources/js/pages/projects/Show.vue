@@ -4,6 +4,9 @@ import {
     Archive,
     ArchiveRestore,
     ArrowDownUp,
+    CalendarDays,
+    Columns3,
+    List,
     ListTodo,
     MoreHorizontal,
     Pencil,
@@ -21,6 +24,8 @@ import PageHeader from '@/components/app/PageHeader.vue';
 import Pagination from '@/components/app/Pagination.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
+import TaskBoard from '@/components/tasks/TaskBoard.vue';
+import TaskCalendar from '@/components/tasks/TaskCalendar.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -60,9 +65,14 @@ type Filters = {
     completed: boolean;
 };
 
+type View = 'list' | 'board' | 'calendar';
+
 const props = defineProps<{
     project: Project;
-    tasks: Paginated<Task>;
+    view: View;
+    month: string;
+    tasks: Paginated<Task> | null;
+    items: Task[] | null;
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
     filters: Filters;
@@ -74,12 +84,37 @@ const members = computed(() => props.project.members ?? []);
 const canWork = computed(() => props.project.can?.create_task ?? false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+const views: { value: View; icon: typeof List }[] = [
+    { value: 'list', icon: List },
+    { value: 'board', icon: Columns3 },
+    { value: 'calendar', icon: CalendarDays },
+];
+
+function visit(view: View, month?: string): void {
+    router.get(
+        showProject(props.project.id, {
+            query: {
+                view: view !== 'list' ? view : undefined,
+                month: view === 'calendar' ? month : undefined,
+                search: filters.search || undefined,
+                priority: filters.priority || undefined,
+                assignee: filters.assignee || undefined,
+                due: filters.due || undefined,
+            },
+        }).url,
+        {},
+        { preserveState: true, preserveScroll: true },
+    );
+}
+
 watch(filters, () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
         router.get(
             showProject(props.project.id, {
                 query: {
+                    view: props.view !== 'list' ? props.view : undefined,
+                    month: props.view === 'calendar' ? props.month : undefined,
                     search: filters.search || undefined,
                     status: filters.status || undefined,
                     priority: filters.priority || undefined,
@@ -99,7 +134,7 @@ watch(filters, () => {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['tasks', 'filters'],
+                only: ['tasks', 'items', 'filters'],
             },
         );
     }, 300);
@@ -273,7 +308,35 @@ function resetFilters(): void {
 
         <section class="flex flex-col gap-4">
             <div
-                class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_repeat(4,minmax(0,10rem))]"
+                class="inline-flex w-fit rounded-lg border bg-card p-1"
+                role="tablist"
+                :aria-label="t('tasks.views.label')"
+            >
+                <button
+                    v-for="option in views"
+                    :key="option.value"
+                    type="button"
+                    role="tab"
+                    :aria-selected="view === option.value"
+                    class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition"
+                    :class="
+                        view === option.value
+                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                    "
+                    @click="visit(option.value, month)"
+                >
+                    <component :is="option.icon" class="size-4" />
+                    {{ t(`tasks.views.${option.value}`) }}
+                </button>
+            </div>
+            <div
+                class="grid gap-2 sm:grid-cols-2"
+                :class="
+                    view === 'list'
+                        ? 'lg:grid-cols-[1fr_repeat(4,minmax(0,10rem))]'
+                        : 'lg:grid-cols-[1fr_repeat(3,minmax(0,10rem))]'
+                "
             >
                 <div class="relative sm:col-span-2 lg:col-span-1">
                     <Search
@@ -289,6 +352,7 @@ function resetFilters(): void {
                     />
                 </div>
                 <NativeSelect
+                    v-if="view === 'list'"
                     v-model="filters.status"
                     :aria-label="t('fields.status')"
                 >
@@ -345,7 +409,10 @@ function resetFilters(): void {
                     <option value="none">{{ t('tasks.filter.no_due') }}</option>
                 </NativeSelect>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-sm">
+            <div
+                v-if="view === 'list'"
+                class="flex flex-wrap items-center gap-3 text-sm"
+            >
                 <label class="inline-flex items-center gap-2">
                     <input
                         v-model="filters.completed"
@@ -399,8 +466,22 @@ function resetFilters(): void {
                 </Button>
             </div>
 
+            <TaskBoard
+                v-if="view === 'board' && items"
+                :tasks="items"
+                :statuses="statuses"
+                :can-move="canWork"
+            />
+
+            <TaskCalendar
+                v-else-if="view === 'calendar' && items"
+                :tasks="items"
+                :month="month"
+                @navigate="(m) => visit('calendar', m)"
+            />
+
             <div
-                v-if="tasks.data.length"
+                v-else-if="tasks && tasks.data.length"
                 class="overflow-hidden rounded-xl border bg-card"
             >
                 <table class="hidden w-full text-sm md:table">
@@ -552,7 +633,7 @@ function resetFilters(): void {
             </div>
 
             <EmptyState
-                v-else
+                v-else-if="tasks"
                 :icon="ListTodo"
                 :title="
                     hasFilters ? t('tasks.empty_filtered') : t('tasks.empty')
@@ -570,6 +651,7 @@ function resetFilters(): void {
             </EmptyState>
 
             <Pagination
+                v-if="tasks"
                 :links="tasks.meta.links"
                 :from="tasks.meta.from"
                 :to="tasks.meta.to"

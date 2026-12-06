@@ -45,6 +45,7 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::get('tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
+    Route::patch('tasks/{task}/move', [TaskController::class, 'move'])->name('tasks.move');
     Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 
     // Adminisztráció
