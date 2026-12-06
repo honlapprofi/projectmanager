@@ -1,19 +1,40 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
 const name = usePage().props.name;
 </script>
 
 <template>
-    <div
-        class="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"
+    <!-- Összecsukott oldalsávban csak az ikon látszik. -->
+    <span
+        class="hidden size-8 shrink-0 items-center justify-center group-data-[collapsible=icon]:flex"
     >
-        <AppLogoIcon class="size-5 text-white dark:text-black" />
-    </div>
-    <div class="ml-1 grid flex-1 text-left text-sm">
-        <span class="mb-0.5 truncate leading-tight font-semibold">{{
-            name
-        }}</span>
-    </div>
+        <img
+            src="/images/logo/icon.svg"
+            :alt="name"
+            class="size-6 dark:hidden"
+        />
+        <img
+            src="/images/logo/icon-white.svg"
+            :alt="name"
+            class="hidden size-6 dark:block"
+        />
+    </span>
+    <span class="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
+        <img
+            src="/images/logo/honlap-profi.svg"
+            alt="honlap-profi"
+            width="330"
+            height="65"
+            class="h-7 w-auto max-w-full self-start dark:hidden"
+        />
+        <img
+            src="/images/logo/honlap-profi-white.webp"
+            alt="honlap-profi"
+            width="330"
+            height="65"
+            class="hidden h-7 w-auto max-w-full self-start dark:block"
+        />
+        <span class="truncate text-xs text-muted-foreground">{{ name }}</span>
+    </span>
 </template>

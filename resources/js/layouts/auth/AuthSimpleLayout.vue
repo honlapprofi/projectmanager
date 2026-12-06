@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { login } from '@/routes';
 
 defineProps<{
@@ -17,16 +16,18 @@ const appName = import.meta.env.VITE_APP_NAME || 'Projektkezelő';
     >
         <div class="w-full max-w-md">
             <div class="flex flex-col gap-6">
-                <Link
-                    :href="login()"
-                    class="flex items-center justify-center gap-3 font-semibold tracking-tight"
-                >
+                <Link :href="login()" class="flex flex-col items-center gap-2">
+                    <img
+                        src="/images/logo/honlap-profi-white.webp"
+                        alt="honlap-profi"
+                        width="330"
+                        height="65"
+                        class="h-10 w-auto sm:h-12"
+                    />
                     <span
-                        class="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-pink-600 shadow-lg shadow-fuchsia-900/40"
+                        class="text-sm font-medium tracking-wide text-muted-foreground"
+                        >{{ appName }}</span
                     >
-                        <AppLogoIcon class="size-6 text-white" />
-                    </span>
-                    <span class="text-lg text-white">{{ appName }}</span>
                 </Link>
 
                 <div class="auth-card rounded-2xl p-6 sm:p-8">
