@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Activity\Controllers\ActivityLogController;
 use App\Modules\Auth\Controllers\AccountSetupController;
 use App\Modules\Backups\Controllers\BackupController;
+use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Projects\Controllers\ProjectController;
 use App\Modules\Search\Controllers\SearchController;
@@ -47,6 +48,11 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
     Route::patch('tasks/{task}/move', [TaskController::class, 'move'])->name('tasks.move');
     Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+    // Hozzászólások
+    Route::post('tasks/{task}/comments', [CommentController::class, 'store'])
+        ->middleware('throttle:comments')->name('tasks.comments.store');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     // Adminisztráció
     Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function (): void {

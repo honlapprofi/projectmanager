@@ -12,4 +12,9 @@ return [
         'expiry' => 'A link :hours óráig érvényes.',
         'two_factor' => 'Első belépéskor a rendszer kéri a kétlépcsős azonosítás (pl. Google Authenticator) beállítását.',
     ],
+    'mention' => [
+        'subject' => 'Megemlítették egy hozzászólásban: :task',
+        'intro' => ':author megemlítette Önt egy hozzászólásban a(z) „:task” feladatnál.',
+        'action' => 'Hozzászólás megnyitása',
+    ],
 ];

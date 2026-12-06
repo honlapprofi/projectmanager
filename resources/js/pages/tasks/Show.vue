@@ -8,6 +8,7 @@ import DueDate from '@/components/app/DueDate.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
+import CommentThread from '@/components/tasks/CommentThread.vue';
 import { Button } from '@/components/ui/button';
 import {
     formatDate,
@@ -21,7 +22,14 @@ import {
     show as showTask,
     status as taskStatus,
 } from '@/routes/tasks';
-import type { Option, Priority, Task, TaskStatus, UserSummary } from '@/types';
+import type {
+    Option,
+    Priority,
+    Task,
+    TaskComment,
+    TaskStatus,
+    UserSummary,
+} from '@/types';
 
 const props = defineProps<{
     task: Task;
@@ -36,6 +44,8 @@ const props = defineProps<{
         user: string | null;
         created_at: string;
     }[];
+    comments: TaskComment[];
+    can_comment: boolean;
 }>();
 
 const editOpen = ref(false);
@@ -196,6 +206,13 @@ function changeStatus(statusId: number): void {
                         {{ t('tasks.no_subtasks') }}
                     </p>
                 </section>
+
+                <CommentThread
+                    :task-id="task.id"
+                    :comments="comments"
+                    :members="members"
+                    :can-comment="can_comment"
+                />
 
                 <section
                     v-if="activity.length"

@@ -149,6 +149,18 @@ export const hu = {
         delete_description:
             'A projekt és minden feladata a lomtárba kerül. Biztosan folytatod?',
     },
+    comments: {
+        title: 'Hozzászólások',
+        empty: 'Még nincs hozzászólás.',
+        placeholder: 'Írjon hozzászólást... (@ jellel említhet)',
+        submit: 'Küldés',
+        internal_label: 'Belső megjegyzés (az ügyfél nem látja)',
+        internal_badge: 'Belső',
+        client_hint: 'A hozzászólását a projekt csapata látja.',
+        hint: 'Ctrl+Enter: küldés. @név: értesítés a megemlített kollégának.',
+        delete_title: 'Hozzászólás törlése',
+        delete_description: 'A hozzászólás véglegesen eltűnik a feladatból.',
+    },
     tasks: {
         views: {
             label: 'Nézet',
@@ -376,6 +388,10 @@ export const hu = {
                 updated: 'Feladat módosítva',
                 status_changed: 'Státusz módosítva',
                 deleted: 'Feladat törölve',
+                comment_added: 'Hozzászólás írva',
+                comment_deleted: 'Hozzászólás törölve',
+                attachment_added: 'Fájl csatolva',
+                attachment_deleted: 'Csatolmány törölve',
             },
             task_status: {
                 created: 'Státusz létrehozva',

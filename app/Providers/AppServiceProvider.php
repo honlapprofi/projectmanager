@@ -99,6 +99,12 @@ final class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('sensitive', static fn (Request $request): Limit => Limit::perMinute(10)
             ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+
+        RateLimiter::for('comments', static fn (Request $request): Limit => Limit::perMinute(30)
+            ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+
+        RateLimiter::for('uploads', static fn (Request $request): Limit => Limit::perMinute(20)
+            ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
     }
 
     private function configureMail(): void

@@ -6,6 +6,8 @@ namespace App\Modules\Tasks\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Activity\Models\ActivityLog;
+use App\Modules\Comments\Models\TaskComment;
+use App\Modules\Comments\Resources\CommentResource;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Actions\ChangeTaskStatus;
 use App\Modules\Tasks\Actions\DeleteTask;
@@ -67,6 +69,16 @@ final class TaskController extends Controller
                 'created_at' => $log->created_at->toIso8601String(),
             ])->all();
 
+        $comments = $task->comments()
+            ->visibleTo($user)
+            ->with('author')
+            ->latest('id')
+            ->limit(300)
+            ->get()
+            ->reverse()
+            ->values();
+        $comments->each->setRelation('task', $task);
+
         return Inertia::render('tasks/Show', [
             'task' => TaskResource::make($task)->resolve(),
             'parent' => $task->parent ? ['id' => $task->parent->id, 'title' => $task->parent->title] : null,
@@ -75,6 +87,8 @@ final class TaskController extends Controller
             'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve(),
             'priorities' => TaskPriority::options(),
             'activity' => $activity,
+            'comments' => CommentResource::collection($comments)->resolve(),
+            'can_comment' => $user->can('create', [TaskComment::class, $task]),
         ]);
     }
 

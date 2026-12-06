@@ -89,6 +89,16 @@ export type Task = {
     can?: { update: boolean; delete: boolean };
 };
 
+export type TaskComment = {
+    id: number;
+    body: string;
+    is_internal: boolean;
+    mentions: number[];
+    author: UserSummary | null;
+    created_at: string | null;
+    can: { delete: boolean };
+};
+
 export type PaginationLink = {
     url: string | null;
     label: string;
