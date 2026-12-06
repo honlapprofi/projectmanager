@@ -29,7 +29,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                     :tooltip="item.title"
                 >
                     <Link :href="item.href" prefetch>
-                        <component :is="item.icon" />
+                        <component :is="item.icon" class="text-[#00a3bc]" />
                         <span>{{ item.title }}</span>
                     </Link>
                 </SidebarMenuButton>
