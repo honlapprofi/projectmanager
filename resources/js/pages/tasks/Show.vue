@@ -8,6 +8,7 @@ import DueDate from '@/components/app/DueDate.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
+import AttachmentList from '@/components/tasks/AttachmentList.vue';
 import CommentThread from '@/components/tasks/CommentThread.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,9 +24,11 @@ import {
     status as taskStatus,
 } from '@/routes/tasks';
 import type {
+    AttachmentRules,
     Option,
     Priority,
     Task,
+    TaskAttachment,
     TaskComment,
     TaskStatus,
     UserSummary,
@@ -46,6 +49,9 @@ const props = defineProps<{
     }[];
     comments: TaskComment[];
     can_comment: boolean;
+    attachments: TaskAttachment[];
+    can_attach: boolean;
+    attachment_rules: AttachmentRules;
 }>();
 
 const editOpen = ref(false);
@@ -206,6 +212,13 @@ function changeStatus(statusId: number): void {
                         {{ t('tasks.no_subtasks') }}
                     </p>
                 </section>
+
+                <AttachmentList
+                    :task-id="task.id"
+                    :attachments="attachments"
+                    :can-attach="can_attach"
+                    :rules="attachment_rules"
+                />
 
                 <CommentThread
                     :task-id="task.id"

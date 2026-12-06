@@ -99,6 +99,24 @@ export type TaskComment = {
     can: { delete: boolean };
 };
 
+export type TaskAttachment = {
+    id: number;
+    name: string;
+    mime_type: string;
+    size: number;
+    is_internal: boolean;
+    is_image: boolean;
+    uploader: string | null;
+    created_at: string | null;
+    can: { delete: boolean };
+};
+
+export type AttachmentRules = {
+    max_kb: number;
+    max_files: number;
+    extensions: string[];
+};
+
 export type PaginationLink = {
     url: string | null;
     label: string;

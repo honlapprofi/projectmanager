@@ -17,6 +17,7 @@ Töltsd fel a teljes projektet (a `node_modules`, `.env`, `tests` és `.git` kiv
 1. cPanel > Domains: hozd létre az aldomaint (pl. `projekt.example.hu`), a **Document Root** legyen `projectmanager/public`.
 2. cPanel > MultiPHP Manager: az aldomainhez PHP 8.4.
 3. cPanel > Select PHP Version / Extensions: `pdo_mysql`, `mbstring`, `intl`, `sodium`, `fileinfo`, `openssl` legyen bekapcsolva.
+4. cPanel > MultiPHP INI Editor: a csatolmányokhoz `upload_max_filesize = 20M`, `post_max_size = 210M` (10 fájl egyszerre), `max_file_uploads = 20`. A limit az `.env` `ATTACHMENT_MAX_KB` értékével állítható. A fájlok a webrooton kívüli `files/attachments` mappába kerülnek, ezt a mentési tervbe is vegye bele.
 4. cPanel > SSL/TLS Status: AutoSSL tanúsítvány az aldomainre. A `public/.htaccess` HTTPS-re irányít.
 
 ## 3. Adatbázis

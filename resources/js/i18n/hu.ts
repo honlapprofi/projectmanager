@@ -149,6 +149,21 @@ export const hu = {
         delete_description:
             'A projekt és minden feladata a lomtárba kerül. Biztosan folytatod?',
     },
+    attachments: {
+        title: 'Csatolmányok',
+        upload: 'Fájl feltöltése',
+        download: 'Letöltés',
+        internal_label: 'Belső',
+        drop_here: 'Engedje el a fájlokat a feltöltéshez',
+        empty: 'Nincs csatolt fájl.',
+        empty_hint:
+            'Nincs csatolt fájl. Húzza ide a fájlokat, vagy használja a feltöltés gombot.',
+        too_many: 'Egyszerre legfeljebb :count fájl tölthető fel.',
+        bad_type: 'Nem engedélyezett fájltípus: :name',
+        too_large: 'Túl nagy fájl: :name (legfeljebb :max)',
+        delete_title: 'Csatolmány törlése',
+        delete_description: 'A fájl véglegesen törlődik a tárhelyről.',
+    },
     comments: {
         title: 'Hozzászólások',
         empty: 'Még nincs hozzászólás.',

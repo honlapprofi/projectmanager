@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Activity\Controllers\ActivityLogController;
+use App\Modules\Attachments\Controllers\AttachmentController;
 use App\Modules\Auth\Controllers\AccountSetupController;
 use App\Modules\Backups\Controllers\BackupController;
 use App\Modules\Comments\Controllers\CommentController;
@@ -53,6 +54,12 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::post('tasks/{task}/comments', [CommentController::class, 'store'])
         ->middleware('throttle:comments')->name('tasks.comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    // Csatolmányok
+    Route::post('tasks/{task}/attachments', [AttachmentController::class, 'store'])
+        ->middleware('throttle:uploads')->name('tasks.attachments.store');
+    Route::get('attachments/{attachment}', [AttachmentController::class, 'download'])->name('attachments.download');
+    Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 
     // Adminisztráció
     Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function (): void {

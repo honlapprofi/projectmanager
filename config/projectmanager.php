@@ -44,6 +44,22 @@ return [
     ],
 
     /*
+    | Feladat-csatolmányok: a webrooton kívüli files/attachments mappában,
+    | engedélyezett kiterjesztés-listával (a tartalom típusát is ellenőrizzük).
+    */
+    'attachments' => [
+        'disk' => 'private',
+        'directory' => 'attachments',
+        'max_kb' => (int) env('ATTACHMENT_MAX_KB', 20480),
+        'max_files' => 10,
+        'extensions' => [
+            'pdf', 'txt', 'csv', 'rtf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp',
+            'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic',
+            'zip', 'mp3', 'mp4', 'mov',
+        ],
+    ],
+
+    /*
     | Adatbázis-mentés (mysqldump).
     */
     'backup' => [

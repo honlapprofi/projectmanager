@@ -6,6 +6,8 @@ namespace App\Modules\Tasks\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Activity\Models\ActivityLog;
+use App\Modules\Attachments\Models\TaskAttachment;
+use App\Modules\Attachments\Resources\AttachmentResource;
 use App\Modules\Comments\Models\TaskComment;
 use App\Modules\Comments\Resources\CommentResource;
 use App\Modules\Projects\Models\Project;
@@ -79,6 +81,9 @@ final class TaskController extends Controller
             ->values();
         $comments->each->setRelation('task', $task);
 
+        $attachments = $task->attachments()->visibleTo($user)->with('uploader')->latest('id')->get();
+        $attachments->each->setRelation('task', $task);
+
         return Inertia::render('tasks/Show', [
             'task' => TaskResource::make($task)->resolve(),
             'parent' => $task->parent ? ['id' => $task->parent->id, 'title' => $task->parent->title] : null,
@@ -89,6 +94,13 @@ final class TaskController extends Controller
             'activity' => $activity,
             'comments' => CommentResource::collection($comments)->resolve(),
             'can_comment' => $user->can('create', [TaskComment::class, $task]),
+            'attachments' => AttachmentResource::collection($attachments)->resolve(),
+            'can_attach' => $user->can('create', [TaskAttachment::class, $task]),
+            'attachment_rules' => [
+                'max_kb' => config()->integer('projectmanager.attachments.max_kb'),
+                'max_files' => config()->integer('projectmanager.attachments.max_files'),
+                'extensions' => config()->array('projectmanager.attachments.extensions'),
+            ],
         ]);
     }
 
