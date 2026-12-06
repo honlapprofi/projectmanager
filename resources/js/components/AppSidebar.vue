@@ -6,6 +6,7 @@ import {
     FolderKanban,
     LayoutGrid,
     ListChecks,
+    ListTodo,
     Mail,
     Search,
     Shapes,
@@ -32,6 +33,7 @@ import { edit as mailSettings } from '@/routes/admin/settings/mail';
 import { index as statusesIndex } from '@/routes/admin/task-statuses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as projectsIndex } from '@/routes/projects';
+import { mine as myTasks } from '@/routes/tasks';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
 
@@ -40,6 +42,7 @@ const isAdmin = computed(() => Boolean(page.props.auth.can?.admin));
 
 const mainNavItems = computed<NavItem[]>(() => [
     { title: t('nav.dashboard'), href: dashboard(), icon: LayoutGrid },
+    { title: t('nav.my_tasks'), href: myTasks(), icon: ListTodo },
     { title: t('nav.projects'), href: projectsIndex(), icon: FolderKanban },
     { title: t('nav.workspaces'), href: workspacesIndex(), icon: Shapes },
     { title: t('nav.search'), href: search(), icon: Search },

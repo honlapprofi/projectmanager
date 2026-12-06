@@ -11,6 +11,7 @@ use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Projects\Controllers\ProjectController;
 use App\Modules\Search\Controllers\SearchController;
 use App\Modules\Settings\Controllers\MailSettingsController;
+use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
 use App\Modules\Users\Controllers\UserController;
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
 
     // Feladatok
     Route::post('projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+    Route::get('my-tasks', MyTasksController::class)->name('tasks.mine');
     Route::get('tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
