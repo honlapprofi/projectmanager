@@ -140,3 +140,17 @@ it('ignores unknown sort columns', function (): void {
     $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'sort' => 'password; drop table users']))
         ->assertOk();
 });
+
+it('serializes nested task relations without a data wrapper', function (): void {
+    $staff = staff();
+    $project = projectWith([$staff]);
+    $task = Task::factory()->for($project)->create();
+    $task->assignees()->attach($staff->id);
+
+    $this->actingAs($staff)->get(route('tasks.show', $task))
+        ->assertInertia(fn ($page) => $page
+            ->where('task.project.id', $project->id)
+            ->where('task.status.id', $task->status_id)
+            ->where('task.assignees.0.id', $staff->id));
+
+});

@@ -143,7 +143,7 @@ const tone: Record<GroupKey, string> = {
                         <DueDate
                             :date="task.due_date"
                             :completed="task.is_completed"
-                            class="w-28 shrink-0 text-xs"
+                            class="shrink-0 text-xs sm:w-44"
                         />
                         <NativeSelect
                             v-if="task.can?.update"
