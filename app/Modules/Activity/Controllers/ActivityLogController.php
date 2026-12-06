@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Activity\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Activity\Actions\PurgeActivityLog;
+use App\Modules\Activity\Enums\PurgePeriod;
 use App\Modules\Activity\Models\ActivityLog;
+use App\Support\Cast;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,5 +45,18 @@ final class ActivityLogController extends Controller
             'logs' => $logs,
             'filters' => ['event' => $event, 'user' => $userId],
         ]);
+    }
+
+    public function destroy(Request $request, PurgeActivityLog $purge): RedirectResponse
+    {
+        $validated = $request->validate([
+            'period' => ['required', Rule::enum(PurgePeriod::class)],
+        ]);
+
+        $deleted = $purge->handle(PurgePeriod::from(Cast::string($validated['period'])));
+
+        $this->toast(trans_choice('activity.purged', $deleted, ['count' => $deleted]));
+
+        return to_route('admin.activity.index');
     }
 }

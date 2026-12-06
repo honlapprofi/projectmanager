@@ -290,9 +290,22 @@ export const hu = {
         time: 'Időpont',
         user: 'Felhasználó',
         event: 'Esemény',
-        description: 'Tárgy',
+        description:
+            'A rendszerben történt fontos események (belépések, módosítások, törlések).',
         details: 'Részletek',
+        purge: 'Napló törlése',
+        purge_period: 'Törlendő időszak',
+        purge_title: 'Eseménynapló törlése',
+        purge_description:
+            'Véglegesen törlődnek ezek a bejegyzések: :period. A törlés tényét a napló rögzíti.',
+        periods: {
+            week: 'Egy hétnél régebbiek',
+            two_weeks: 'Két hétnél régebbiek',
+            month: 'Egy hónapnál régebbiek',
+            all: 'Összes bejegyzés',
+        },
         groups: {
+            activity: 'Eseménynapló',
             auth: 'Belépés',
             security: 'Biztonság',
             user: 'Felhasználók',
@@ -304,6 +317,9 @@ export const hu = {
             backup: 'Mentések',
         },
         events: {
+            activity: {
+                purged: 'Eseménynapló törölve',
+            },
             auth: {
                 login: 'Bejelentkezés',
                 logout: 'Kijelentkezés',

@@ -80,6 +80,9 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
             ->name('backups.destroy');
 
         Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
+        Route::delete('activity', [ActivityLogController::class, 'destroy'])
+            ->middleware('throttle:sensitive')
+            ->name('activity.destroy');
     });
 });
 

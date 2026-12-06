@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { reactive, watch } from 'vue';
+import { reactive, ref, watch } from 'vue';
+import ConfirmAction from '@/components/app/ConfirmAction.vue';
+import { Button } from '@/components/ui/button';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import Pagination from '@/components/app/Pagination.vue';
 import { formatDateTime } from '@/composables/useFormat';
 import { t } from '@/composables/useI18n';
-import { index as activityIndex } from '@/routes/admin/activity';
+import {
+    destroy as purgeActivity,
+    index as activityIndex,
+} from '@/routes/admin/activity';
 import type { SimplePaginated } from '@/types';
 
 type Log = {
@@ -41,7 +46,11 @@ watch(filters, () => {
     );
 });
 
+const periods = ['week', 'two_weeks', 'month', 'all'] as const;
+const purgePeriod = ref<(typeof periods)[number]>('month');
+
 const groups = [
+    'activity',
     'auth',
     'security',
     'user',
@@ -74,7 +83,39 @@ function details(log: Log): string {
         <PageHeader
             :title="t('activity.title')"
             :description="t('activity.description')"
-        />
+        >
+            <template #actions>
+                <NativeSelect
+                    v-model="purgePeriod"
+                    class="w-56"
+                    :aria-label="t('activity.purge_period')"
+                >
+                    <option
+                        v-for="period in periods"
+                        :key="period"
+                        :value="period"
+                    >
+                        {{ t(`activity.periods.${period}`) }}
+                    </option>
+                </NativeSelect>
+                <ConfirmAction
+                    :action="purgeActivity({ query: { period: purgePeriod } })"
+                    :title="t('activity.purge_title')"
+                    :description="
+                        t('activity.purge_description', {
+                            period: t(
+                                `activity.periods.${purgePeriod}`,
+                            ).toLowerCase(),
+                        })
+                    "
+                    :confirm-label="t('activity.purge')"
+                >
+                    <Button variant="destructive">{{
+                        t('activity.purge')
+                    }}</Button>
+                </ConfirmAction>
+            </template>
+        </PageHeader>
 
         <NativeSelect
             v-model="filters.event"
