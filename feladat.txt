@@ -1,0 +1,234 @@
+Szeretnék fejleszteni egy project managger programot magyar nyelven. Hasonlót, mint a ClickUp. Követelmények:
+- Először egy alap változattal kezdeném, aminek még kevés a tudása, de folyamatosan fejlesztném hosszútávon.
+- cPaneles tárhelyen futna böngészőből egy aldomainen.
+- Teljes reszponzivitás.
+- A lehető legbiztonságosabb.
+- A lehető leggyorsabb lefutásű kódbázis.
+- A legrugalmasabb kód a későbbi rendszeres fejlesztés miatt.
+- Nagyon magas szintű kódfelépítés, full professzinális vállalati szinten.
+- php 8.4 minimum.
+- SMTP küldés legyen benne a megadott kiszolgálóval.
+- Adatbázis mentési lehetőség.
+
+Csak olyan lehet, amicPanelen fut. Tárhelyszolgáltató: https://ihost.hu/wordpress-tarhely/
+
+-------
+Felhasználók: Saját felhasználók, munkatársak
+Üzemeltetés: cPanel, aldomain
+Backend: Laravel / PHP
+Frontend: Vue 3 / TypeScript
+Adatbázis: MySQL
+-------
+
+1. fázis – Alaprendszer
+- Bejelentkezés, kijelentkezés. Login, logout, jelszókezelés. A létező legbiztonságosabb. (spamszűrés rejtett mezőkkel, honeypot, Google 2FA)
+- Dashboard. Aktív projektek, feladatok, határidők.
+- Munkaterületek létrehozása és törlése.
+- Jogosultságkezelés.
+
+1. fázishoz – Sdatbázis-struktúra
+users-Felhasználók
+roles-Szerepkörök
+projects-Projektek
+project_user-Projekt résztvevői
+tasks-Feladatok
+task_user-Feladatfelelősök
+task_comments-Hozzászólások
+task_attachments-Csatolt fájlok
+task_labels-Feladatcímkék
+labels-Címkék
+activity_logs-Tevékenységnapló
+notifications-Értesítések
+
+Néhány fontos adatbázis-szabály
+- Minden táblához megfelelő elsődleges kulcs.
+- Idegen kulcsok és adatbázis-szintű referenciális integritás.
+- Indexek a gyakran keresett mezőkhöz.
+- created_at és updated_at minden releváns táblában.
+- Soft delete a fontos üzleti adatoknál.
+- Tranzakciók használata több összefüggő adat módosításakor.
+- Minden adatbázis-módosítás Laravel Migration segítségével történjen.
+
+2. fázis – Projektkezelés: Létrehozás, szerkesztés, archiválás
+- Projektek létrehozása, szerkesztése, törlése, archiválása.
+- Projekt tagjai.
+- Feladatok létrehozás, módosítás, törlés.
+- Határidők és prioritások.
+- Prioritás: Alacsony, normál, magas, sürgős.
+- Határidő: Kezdési és befejezési dátum.
+- Projekt-hozzárendelés: Feladatok projektekhez rendelése.
+- Keresés: Projektek és feladatok keresése.
+
+3. fázis – Feladatkezelés
+- Kanban tábla.
+- Drag & drop feladatmozgatás.
+- Feladatok alfeladatokra bontása.
+- Feladatok címkézése.
+- Feladatállapot: Új, folyamatban, kész.
+- Kommentek.
+- Fájlcsatolás. A /files nevű mappában.
+- Szűrés és rendezés.
+
+4. fázis – Haladó funkciók
+- Naptárnézet.
+- Értesítések SMTP keresztül.
+- Ismétlődő feladatok.
+- Ki és bekapcsolható riportok.
+- Aktivitási napló.
+- Feladatfüggőségek.
+- Automatizmusok.
+
+Egy fontos előrelátó döntés: a feladatoknál már az első verzióban legyen parent_id mező. Így később alfeladatokat is létrehozhatunk anélkül, hogy az adatbázist át kellene alakítani.
+
+A projekt és feladatok tulajdonosát, létrehozóját és módosítóját is érdemes külön nyilvántartani.
+
+Mivel saját belső rendszerről van szó, jelenleg nem építenék teljes SaaS több-bérlős (multi-tenant) infrastruktúrát. A munkaterület és a projekt-hozzárendelések viszont már az első verzióban legyenek elkülöníthetők.
+
+Mappastruktúra:
+project-manager/
+
+app/
+Laravel alkalmazás
+
+    Modules/
+    Üzleti modulok
+
+    Projects/
+    Projektkezelés
+
+    Tasks/
+    Feladatkezelés
+
+    Users/
+    Felhasználók
+
+    Comments/
+    Kommentek
+
+    Notifications/
+    Értesítések
+
+    Http/
+    HTTP réteg, middleware, validáció
+
+    Models/
+    Adatmodellek
+
+    Providers/
+    Szolgáltatások regisztrációja
+
+    bootstrap/
+    Laravel indítási konfiguráció
+
+    config/
+    Rendszerkonfigurációk
+
+    database/
+    Migrations, seeders, factories
+
+    resources/
+    Frontend forráskódok
+
+    js/
+    Vue és TypeScript
+
+    Components/
+    Újrahasználható komponensek
+
+    Layouts/
+    Alkalmazás-elrendezések
+
+    Pages/
+    Oldalak
+
+    Stores/
+    Pinia állapotkezelés
+
+    Composables/
+    Újrahasználható Vue logikák
+
+    Types/
+    TypeScript típusdefiníciók
+
+    css/
+    Tailwind és saját stílusok
+
+    routes/
+    Útvonalak
+
+    tests/
+    Automatikus tesztek
+
+    files/
+    Privát fájlok, naplók
+
+    public/
+    Publikus belépési pont és buildelt fájlok
+
+    docs/
+    Műszaki dokumentáció
+
+    .env
+    Titkos környezeti konfiguráció
+
+    composer.json
+    PHP függőségek
+
+    package.json
+    Frontend függőségek
+
+A modulokon belül további elkülönítést alkalmaznék:
+- Models – adatmodellek.
+- Services – üzleti logika.
+- Actions – egy-egy jól körülhatárolt művelet.
+- Policies – jogosultságok.
+- Requests – bemeneti validáció.
+- Controllers – HTTP-kérések kezelése.
+- Tests – modulhoz tartozó tesztek.
+
+Nem szükséges minden modulban minden alkönyvtárat azonnal létrehozni. Csak akkor vezetjük be, amikor valóban szükség van rá.
+
+Alapszabály: a Controller ne tartalmazzon összetett üzleti logikát. A műveleteket külön Service vagy Action osztályok végezzék.
+
+Biztonsági specifikáció
+  A biztonságot nem utólagos kiegészítésként, hanem az architektúra részeként kezelném.
+  Biztonsági terület  Megoldás
+  Kapcsolat   Kötelező HTTPS
+  Bejelentkezés   Laravel session authentication
+  Jelszó  Argon2id
+  CSRF    Laravel CSRF védelem
+  XSS Szerveroldali validáció és biztonságos kimenet
+  SQL injection   Eloquent és paraméterezett lekérdezések
+  Jogosultság Laravel Policies
+  Munkamenet  Biztonságos cookie, HTTPS-only
+  Brute force Login rate limiting
+  Fájlok  Privát tárhely, típus- és méretellenőrzés
+  Titkos adatok   .env, publikus eléréstől védve
+  Naplózás    Hibák és fontos műveletek rögzítése
+  Mentés  Rendszeres adatbázis- és fájlmentés
+
+Különösen fontos: jogosultságkezelés
+Két alapvető szerepkörrel kezdenék:
+- Admin: minden projekt és feladat kezelése, felhasználók kezelése, rendszerbeállítások.
+- Munkatárs: csak a számára engedélyezett projektek és feladatok elérése.
+- Ügyfél: csak a számára engedélyezett projektek és feladatok elérése.
+A jogosultságokat nem kizárólag szerepkör alapján kezelném, hanem projektszintű hozzáféréssel is.
+
+Például egy munkatárs csak azoknak a projekteknek az adatait láthassa, amelyekhez hozzá van rendelve.
+
+
+10. Kötelező fejlesztési szabályok
+Ez az egyik legfontosabb része a specifikációnak.
+
+A hosszú távú fejlesztés érdekében az alábbi szabályokat rögzíteném:
+1. Minden funkció külön modulba kerüljön.
+2. Egyetlen fájl se tartalmazzon indokolatlanul sokféle felelősséget.
+3. Ne legyenek duplikált üzleti logikák.
+4. Minden adatbázis-változás Migration segítségével történjen.
+5. Minden új funkcióhoz tartozzon teszt.
+6. Minden felhasználói adatot szerveroldalon validáljunk.
+7. Minden hozzáférést szerveroldali jogosultság-ellenőrzés védjen.
+8. Ne legyenek beégetett URL-ek és környezetfüggő adatok a forráskódban.
+9. Minden függőséget tudatosan válasszunk ki.
+10. A meglévő működő funkciókat új fejlesztés nem törheti el.
+További fontos szabály: minden nagyobb fejlesztés előtt készüljön rövid műszaki terv, utána teszt, végül dokumentáció.

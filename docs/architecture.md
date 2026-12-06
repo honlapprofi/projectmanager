@@ -1,0 +1,71 @@
+# Architektúra
+
+## Rétegek
+
+A kód üzleti területenként modulokra bomlik (`app/Modules/<Modul>`). Egy modul a saját modelljeit, vezérlőit, kéréseit, jogosultságait és szolgáltatásait tartalmazza. Az `app/` szintjén csak a közös elemek vannak (alap `Controller`, közös middleware-ek, `Support` segédosztályok, szolgáltató osztályok).
+
+```
+app/
+  Http/                 közös middleware (biztonsági fejlécek, Inertia megosztott adatok)
+  Providers/            alkalmazás, Fortify
+  Support/              közös segédek (Cast, TracksAuthors)
+  Modules/
+    Account/            saját profil, jelszó, 2FA oldal
+    Activity/           eseménynapló (ActivityLogger szolgáltatás)
+    Auth/               belépés, honeypot, 2FA-kötelezés, meghívó
+    Backups/            mysqldump mentés, letöltés, ütemezett parancs
+    Dashboard/          áttekintő
+    Projects/           projektek, tagság
+    Search/             keresés
+    Settings/           SMTP beállítások (titkosítva az adatbázisban)
+    Tasks/              feladatok, státuszok, szűrés
+    Users/              felhasználók, szerepkörök, admin parancs
+    Workspaces/         munkaterek
+    Comments, Attachments, Labels   adatmodell előkészítve a 3. fázishoz
+```
+
+Egy modulon belül:
+
+| Mappa | Szerep |
+| --- | --- |
+| `Models/` | Eloquent modellek, scope-ok (pl. `visibleTo($user)`) |
+| `Controllers/` | vékony vezérlők: jogosultság, kérés, válasz |
+| `Requests/` | FormRequest validáció és jogosultság |
+| `Actions/` | egy üzleti művelet = egy osztály, tranzakcióban |
+| `Services/` | lekérdezések, összetettebb logika |
+| `Policies/` | jogosultsági szabályok |
+| `Resources/` | API/Inertia kimenet (csak a szükséges mezők) |
+
+## Jogosultság
+
+- **Admin:** mindenhez hozzáfér, kezeli a felhasználókat és a rendszerbeállításokat.
+- **Munkatárs:** projektet hozhat létre, és azokban dolgozik, amelyeknek tagja. A projektet a felelőse vagy admin szerkesztheti.
+- **Ügyfél:** csak azokat a projekteket látja, amelyekhez hozzáadták, és ott csak olvas.
+
+A láthatóságot minden lekérdezés a `visibleTo` scope-pal szűri, a műveleteket Policy-k védik. Archivált projektben nem lehet feladatot módosítani.
+
+## Adatmodell (1. fázis)
+
+`roles`, `users`, `workspaces`, `projects`, `project_user`, `task_statuses`, `tasks` (`parent_id` alfeladatokhoz, `position` a későbbi kanbanhoz), `task_user`, `labels`, `task_labels`, `task_comments` (`is_internal`: ügyfél soha nem látja a belső megjegyzést), `task_attachments`, `activity_logs`, `notifications`, `settings`, `account_setup_tokens`.
+
+Szabályok: idegen kulcsok, indexek a gyakran szűrt mezőkön, soft delete az üzleti adatoknál, `created_by` és `updated_by` automatikusan kitöltve, tranzakciók az összefüggő módosításoknál.
+
+## Idő és nyelv
+
+Az adatbázis UTC-ben tárol, a felület `Europe/Budapest` időzónában és magyar formátumban jelenít meg. A szerveroldali szövegek a `lang/hu/*.php`, a felület szövegei a `resources/js/i18n/hu.ts` fájlban vannak. Új nyelv ugyanilyen szerkezetű fájlokkal vehető fel.
+
+## Biztonság
+
+- Argon2id jelszó-hash, szigorú jelszószabály éles környezetben (12+ karakter, kis- és nagybetű, szám, jel).
+- Kötelező kétlépcsős azonosítás (`AUTH_REQUIRE_2FA=all|admins|none`), helyreállító kódokkal.
+- Honeypot a belépésen, jelszó-visszaállításon és fiókbeállításon: rejtett mező és titkosított időbélyeg (min. 2 mp).
+- Belépési korlátozás e-mail + IP alapon, időzítés-kiegyenlítés nem létező fióknál, a jelszó-visszaállítás nem árulja el, létezik-e a cím.
+- Letiltott felhasználó azonnal kijelentkeztetve; jelszócsere után a többi munkamenet törlődik.
+- Érzékeny admin műveletekhez (mentés letöltése, 2FA visszaállítása) újra meg kell adni a jelszót.
+- Titkosított munkamenet, Secure sütik, CSP noncével, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy.
+- A privát fájlok (mentések, naplók, csatolmányok) a `files/` mappában, a webes gyökéren kívül vannak.
+- Minden fontos esemény az eseménynaplóba kerül.
+
+## Háttérfeladatok
+
+Websocket nincs. A sorfeladatokat (pl. e-mailek) és az ütemezett feladatokat (napi mentés, tokentakarítás) egyetlen percenkénti cron futtatja: `php artisan schedule:run`.

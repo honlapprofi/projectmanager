@@ -1,0 +1,132 @@
+export type RoleSlug = 'admin' | 'staff' | 'client';
+export type Priority = 'low' | 'normal' | 'high' | 'urgent';
+
+export type Option<T = string> = { value: T; label: string };
+
+export type UserSummary = {
+    id: number;
+    name: string;
+    initials: string;
+    email?: string;
+    role: RoleSlug;
+};
+
+export type AdminUser = UserSummary & {
+    email: string;
+    role_label: string;
+    is_active: boolean;
+    two_factor_enabled: boolean;
+    last_login_at: string | null;
+    created_at: string | null;
+    projects_count?: number;
+};
+
+export type Workspace = {
+    id: number;
+    name: string;
+    description: string | null;
+    color: string;
+    projects_count?: number;
+    created_at: string | null;
+};
+
+export type Project = {
+    id: number;
+    workspace_id: number;
+    workspace?: Workspace;
+    name: string;
+    description: string | null;
+    color: string;
+    start_date: string | null;
+    due_date: string | null;
+    is_archived: boolean;
+    archived_at: string | null;
+    owner?: UserSummary | null;
+    members?: UserSummary[];
+    members_count?: number;
+    tasks_count?: number;
+    open_tasks_count?: number;
+    created_at: string | null;
+    updated_at: string | null;
+    can?: { update: boolean; delete: boolean; create_task: boolean };
+};
+
+export type TaskStatus = {
+    id: number;
+    name: string;
+    color: string;
+    position: number;
+    is_default: boolean;
+    is_completed: boolean;
+    tasks_count?: number;
+};
+
+export type Task = {
+    id: number;
+    project_id: number;
+    project?: Project;
+    parent_id: number | null;
+    title: string;
+    description: string | null;
+    status?: TaskStatus;
+    status_id: number;
+    priority: Priority;
+    priority_label: string;
+    start_date: string | null;
+    due_date: string | null;
+    is_completed: boolean;
+    is_overdue: boolean;
+    completed_at: string | null;
+    position: number;
+    assignees?: UserSummary[];
+    creator?: UserSummary | null;
+    editor?: UserSummary | null;
+    subtasks_count?: number;
+    created_at: string | null;
+    updated_at: string | null;
+    can?: { update: boolean; delete: boolean };
+};
+
+export type PaginationLink = {
+    url: string | null;
+    label: string;
+    active: boolean;
+};
+
+/** Laravel ResourceCollection lapozott válasza. */
+export type Paginated<T> = {
+    data: T[];
+    links: {
+        first: string | null;
+        last: string | null;
+        prev: string | null;
+        next: string | null;
+    };
+    meta: {
+        current_page: number;
+        last_page: number;
+        from: number | null;
+        to: number | null;
+        total: number;
+        per_page: number;
+        links: PaginationLink[];
+    };
+};
+
+/** Sima Laravel paginator (nem resource). */
+export type SimplePaginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    links: PaginationLink[];
+};
+
+export type HoneypotData = {
+    enabled: boolean;
+    field: string;
+    timeField: string;
+    token: string;
+};

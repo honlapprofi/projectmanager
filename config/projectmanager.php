@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+
+    /*
+    | Megjelenítési időzóna. Az adatbázis UTC-ben tárol, a felület és az
+    | e-mailek ebben az időzónában mutatják az időpontokat.
+    */
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/Budapest'),
+
+    /*
+    | Kétlépcsős azonosítás kötelezősége: none | admins | all
+    */
+    'require_two_factor' => env('AUTH_REQUIRE_2FA', 'all'),
+
+    /*
+    | Honeypot (rejtett mező) és időcsapda a nyilvános űrlapokon.
+    */
+    'honeypot' => [
+        'enabled' => (bool) env('HONEYPOT_ENABLED', true),
+        'field' => 'website',
+        'time_field' => 'form_started_at',
+        'min_seconds' => (int) env('HONEYPOT_MIN_SECONDS', 2),
+        // A védett (vendég) útvonalak nevei.
+        'routes' => ['login.store', 'password.email', 'password.update'],
+    ],
+
+    /*
+    | Jelszóházirend (éles környezetben szigorú).
+    */
+    'password' => [
+        'min_length' => (int) env('PASSWORD_MIN_LENGTH', 12),
+        'check_uncompromised' => (bool) env('PASSWORD_CHECK_UNCOMPROMISED', false),
+    ],
+
+    /*
+    | Biztonsági fejlécek.
+    */
+    'security_headers' => [
+        'hsts' => (bool) env('SECURITY_HSTS', true),
+        'csp' => (bool) env('SECURITY_CSP', true),
+    ],
+
+    /*
+    | Adatbázis-mentés (mysqldump).
+    */
+    'backup' => [
+        'disk' => 'private',
+        'directory' => 'backups',
+        'mysqldump_path' => env('BACKUP_MYSQLDUMP_PATH', 'mysqldump'),
+        'keep' => (int) env('BACKUP_KEEP', 14),
+        'schedule_time' => env('BACKUP_SCHEDULE_TIME', '02:30'),
+        'timeout' => (int) env('BACKUP_TIMEOUT', 600),
+    ],
+
+    /*
+    | Lapozás alapértékei.
+    */
+    'pagination' => [
+        'per_page' => 25,
+    ],
+
+];

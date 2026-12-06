@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Tasks\Requests;
+
+use App\Modules\Projects\Models\Project;
+use App\Modules\Tasks\Enums\TaskPriority;
+use App\Modules\Tasks\Models\Task;
+use App\Support\Cast;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * Feladat létrehozása (projekt alatt) és módosítása.
+ */
+final class TaskRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $task = $this->route('task');
+
+        if ($task instanceof Task) {
+            return $this->user()?->can('update', $task) ?? false;
+        }
+
+        return $this->user()?->can('create', [Task::class, $this->project()]) ?? false;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'title' => trim($this->string('title')->toString()),
+            'assignee_ids' => Cast::idList($this->input('assignee_ids', [])),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $project = $this->project();
+
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:20000'],
+            'status_id' => ['required', 'integer', Rule::exists('task_statuses', 'id')],
+            'priority' => ['required', Rule::enum(TaskPriority::class)],
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            // Felelős csak a projekt tagja lehet.
+            'assignee_ids' => ['array', 'max:50'],
+            'assignee_ids.*' => [
+                'integer',
+                Rule::exists('project_user', 'user_id')->where('project_id', $project->id),
+            ],
+            // Alfeladatokhoz előkészítve: a szülő ugyanabban a projektben legyen.
+            'parent_id' => [
+                'nullable', 'integer',
+                Rule::exists('tasks', 'id')->where(static fn (Builder $q) => $q
+                    ->where('project_id', $project->id)
+                    ->whereNull('deleted_at')),
+            ],
+        ];
+    }
+
+    public function project(): Project
+    {
+        $task = $this->route('task');
+
+        if ($task instanceof Task) {
+            return $task->project;
+        }
+
+        $project = $this->route('project');
+        abort_unless($project instanceof Project, 404);
+
+        return $project;
+    }
+}

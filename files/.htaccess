@@ -1,0 +1,2 @@
+# Biztonsági háló: a files/ mappa soha nem érhető el közvetlenül a webről.
+Require all denied

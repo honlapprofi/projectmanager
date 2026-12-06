@@ -1,0 +1,86 @@
+# Telepítés cPanelre (ihost.hu)
+
+A szerveren nincs szükség Node-ra: a frontendet helyben kell lefordítani, és a kész `public/build` mappát feltölteni.
+
+## 1. Előkészítés a saját gépen
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+```
+
+Töltsd fel a teljes projektet (a `node_modules`, `.env`, `tests` és `.git` kivételével) például a `~/projectmanager` mappába, **nem** a `public_html` alá.
+
+## 2. Aldomain és PHP
+
+1. cPanel > Domains: hozd létre az aldomaint (pl. `projekt.example.hu`), a **Document Root** legyen `projectmanager/public`.
+2. cPanel > MultiPHP Manager: az aldomainhez PHP 8.4.
+3. cPanel > Select PHP Version / Extensions: `pdo_mysql`, `mbstring`, `intl`, `sodium`, `fileinfo`, `openssl` legyen bekapcsolva.
+4. cPanel > SSL/TLS Status: AutoSSL tanúsítvány az aldomainre. A `public/.htaccess` HTTPS-re irányít.
+
+## 3. Adatbázis
+
+cPanel > MySQL Databases: új adatbázis és felhasználó, minden jogosultsággal az adatbázisra.
+
+## 4. .env
+
+Másold a `.env.example` fájlt `.env` néven, és töltsd ki:
+
+- `APP_URL=https://projekt.example.hu`
+- `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` (host általában `localhost`)
+- `MAIL_*`: alapértelmezett SMTP (később az Admin > Levelezés oldalon módosítható)
+- `BACKUP_MYSQLDUMP_PATH=/usr/bin/mysqldump` (ellenőrzés: `which mysqldump` a cPanel Terminálban)
+
+A fájl jogosultsága legyen `600`.
+
+## 5. Első futtatás (cPanel > Terminal vagy SSH)
+
+```bash
+cd ~/projectmanager
+php artisan key:generate
+php artisan migrate --force
+php artisan app:create-admin
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+chmod -R 775 storage bootstrap/cache files
+```
+
+Ha a `php` parancs nem 8.4-es, használd a teljes útvonalat, pl. `/opt/cpanel/ea-php84/root/usr/bin/php`.
+
+## 6. Cron (kötelező)
+
+cPanel > Cron Jobs, percenként (`* * * * *`):
+
+```bash
+/opt/cpanel/ea-php84/root/usr/bin/php /home/FELHASZNALO/projectmanager/artisan schedule:run >> /dev/null 2>&1
+```
+
+Ez futtatja az e-mail sort, a napi adatbázismentést (`BACKUP_SCHEDULE_TIME`, alapból 02:30 budapesti idő szerint, az utolsó `BACKUP_KEEP` darab marad meg) és a lejárt tokenek takarítását.
+
+## 7. Mentések
+
+A mentések a `files/backups` mappába kerülnek (gzip tömörítve), a webről nem érhetők el. Letöltés: Admin > Biztonsági mentések, jelszó-megerősítés után. Javasolt időnként egy példányt máshová is letölteni.
+
+Visszaállítás: cPanel > phpMyAdmin > Import, vagy
+
+```bash
+gunzip < files/backups/backup-....sql.gz | mysql -u FELHASZNALO -p ADATBAZIS
+```
+
+## 8. Frissítés
+
+```bash
+php artisan down
+# új fájlok feltöltése (vendor és public/build a saját gépen előállítva)
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan up
+```
+
+## Hibakeresés
+
+- Naplók: `files/logs/laravel-*.log`
+- `APP_DEBUG` élesben mindig `false`.
+- 500-as hiba telepítés után: jogosultságok (`storage`, `bootstrap/cache`, `files`) és a `config:cache` újrafuttatása.

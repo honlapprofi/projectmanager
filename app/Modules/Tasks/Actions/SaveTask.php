@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Tasks\Actions;
+
+use App\Modules\Activity\Services\ActivityLogger;
+use App\Modules\Projects\Models\Project;
+use App\Modules\Tasks\Models\Task;
+use App\Modules\Tasks\Models\TaskStatus;
+use App\Modules\Users\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Feladat létrehozása / módosítása felelősökkel együtt, egy tranzakcióban.
+ */
+final readonly class SaveTask
+{
+    public function __construct(private ActivityLogger $activity) {}
+
+    /**
+     * @param  array{title: string, description?: string|null, status_id: int, priority: string, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null}  $data
+     */
+    public function handle(User $actor, Project $project, array $data, ?Task $task = null): Task
+    {
+        return DB::transaction(function () use ($actor, $project, $data, $task): Task {
+            $isNew = $task === null;
+            $task ??= new Task(['project_id' => $project->id, 'owner_id' => $actor->id]);
+
+            $attributes = $data;
+            unset($attributes['assignee_ids']);
+
+            $statusChanged = $isNew || $task->status_id !== (int) $data['status_id'];
+            $task->fill($attributes);
+
+            if ($statusChanged) {
+                $this->applyStatus($task, (int) $data['status_id'], $isNew);
+            }
+
+            $changes = array_keys($task->getDirty());
+            $task->save();
+
+            $task->assignees()->syncWithPivotValues($data['assignee_ids'] ?? [], ['assigned_by' => $actor->id]);
+
+            $this->activity->log(
+                $isNew ? 'task.created' : 'task.updated',
+                $task,
+                $isNew ? ['title' => $task->title] : ['changes' => $changes],
+            );
+
+            return $task;
+        });
+    }
+
+    /**
+     * Állapotváltáskor a befejezési időpont és a lista-pozíció is igazodik.
+     */
+    public function applyStatus(Task $task, int $statusId, bool $isNew = false): void
+    {
+        $status = TaskStatus::query()->findOrFail($statusId);
+
+        $task->status_id = $status->id;
+        $task->completed_at = $status->is_completed ? ($task->completed_at ?? now()) : null;
+
+        $maxPosition = Task::query()
+            ->where('project_id', $task->project_id)
+            ->where('status_id', $status->id)
+            ->when(! $isNew, static fn ($q) => $q->whereKeyNot($task->id))
+            ->max('position');
+
+        $task->position = (is_numeric($maxPosition) ? (int) $maxPosition : 0) + 1;
+    }
+}

@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Activity\Controllers\ActivityLogController;
+use App\Modules\Auth\Controllers\AccountSetupController;
+use App\Modules\Backups\Controllers\BackupController;
+use App\Modules\Dashboard\Controllers\DashboardController;
+use App\Modules\Projects\Controllers\ProjectController;
+use App\Modules\Search\Controllers\SearchController;
+use App\Modules\Settings\Controllers\MailSettingsController;
+use App\Modules\Tasks\Controllers\TaskController;
+use App\Modules\Tasks\Controllers\TaskStatusController;
+use App\Modules\Users\Controllers\UserController;
+use App\Modules\Workspaces\Controllers\WorkspaceController;
+use Illuminate\Auth\Middleware\RequirePassword;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/dashboard')->name('home');
+
+/*
+| Meghívó link: az admin által létrehozott fiók első jelszavának beállítása.
+*/
+Route::middleware(['guest', 'honeypot'])->group(function (): void {
+    Route::get('account/setup/{token}', [AccountSetupController::class, 'show'])->name('account-setup.show');
+    Route::post('account/setup', [AccountSetupController::class, 'store'])
+        ->middleware('throttle:sensitive')
+        ->name('account-setup.store');
+});
+
+Route::middleware(['auth', 'active', 'two-factor.required'])->group(function (): void {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('search', SearchController::class)->name('search');
+
+    // Munkaterületek
+    Route::resource('workspaces', WorkspaceController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    // Projektek
+    Route::resource('projects', ProjectController::class);
+    Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
+    Route::post('projects/{project}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
+
+    // Feladatok
+    Route::post('projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+    Route::get('tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
+    Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
+    Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+    // Adminisztráció
+    Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function (): void {
+        Route::resource('users', UserController::class)->except('show');
+        Route::post('users/{user}/invitation', [UserController::class, 'sendInvitation'])
+            ->middleware('throttle:sensitive')
+            ->name('users.invitation');
+        Route::post('users/{user}/reset-two-factor', [UserController::class, 'resetTwoFactor'])
+            ->middleware(RequirePassword::class)
+            ->name('users.reset-two-factor');
+
+        Route::resource('task-statuses', TaskStatusController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['task-statuses' => 'taskStatus']);
+
+        Route::get('settings/mail', [MailSettingsController::class, 'edit'])->name('settings.mail.edit');
+        Route::put('settings/mail', [MailSettingsController::class, 'update'])->name('settings.mail.update');
+        Route::post('settings/mail/test', [MailSettingsController::class, 'test'])
+            ->middleware('throttle:sensitive')
+            ->name('settings.mail.test');
+
+        Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('backups', [BackupController::class, 'store'])
+            ->middleware('throttle:sensitive')
+            ->name('backups.store');
+        Route::get('backups/{backup}/download', [BackupController::class, 'download'])
+            ->middleware(RequirePassword::class)
+            ->where('backup', '[A-Za-z0-9_.\-]+')
+            ->name('backups.download');
+        Route::delete('backups/{backup}', [BackupController::class, 'destroy'])
+            ->where('backup', '[A-Za-z0-9_.\-]+')
+            ->name('backups.destroy');
+
+        Route::get('activity', [ActivityLogController::class, 'index'])->name('activity.index');
+    });
+});
+
+require __DIR__.'/settings.php';
