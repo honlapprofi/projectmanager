@@ -21,6 +21,9 @@ use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Requests\TaskRequest;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
+use App\Modules\TimeTracking\Models\TimeEntry;
+use App\Modules\TimeTracking\Resources\TimeEntryResource;
+use App\Modules\TimeTracking\Services\TimeTracker;
 use App\Modules\Users\Models\User;
 use App\Modules\Users\Resources\UserSummaryResource;
 use App\Support\Cast;
@@ -46,7 +49,7 @@ final class TaskController extends Controller
         return back();
     }
 
-    public function show(Request $request, Task $task): Response
+    public function show(Request $request, Task $task, TimeTracker $tracker): Response
     {
         $task->load(['project.workspace', 'project.members', 'status', 'assignees', 'creator', 'editor', 'parent']);
         $this->authorize('view', $task);
@@ -84,6 +87,19 @@ final class TaskController extends Controller
         $attachments = $task->attachments()->visibleTo($user)->with('uploader')->latest('id')->get();
         $attachments->each->setRelation('task', $task);
 
+        $time = null;
+
+        if ($user->can('viewAny', [TimeEntry::class, $task])) {
+            $entries = $task->timeEntries()->with('user')->latest('started_at')->limit(50)->get();
+            $entries->each->setRelation('task', $task);
+
+            $time = [
+                ...$tracker->totals($task, $user),
+                'entries' => TimeEntryResource::collection($entries)->resolve(),
+                'can_track' => $user->can('create', [TimeEntry::class, $task]),
+            ];
+        }
+
         return Inertia::render('tasks/Show', [
             'task' => TaskResource::make($task)->resolve(),
             'parent' => $task->parent ? ['id' => $task->parent->id, 'title' => $task->parent->title] : null,
@@ -96,6 +112,7 @@ final class TaskController extends Controller
             'can_comment' => $user->can('create', [TaskComment::class, $task]),
             'attachments' => AttachmentResource::collection($attachments)->resolve(),
             'can_attach' => $user->can('create', [TaskAttachment::class, $task]),
+            'time' => $time,
             'attachment_rules' => [
                 'max_kb' => config()->integer('projectmanager.attachments.max_kb'),
                 'max_files' => config()->integer('projectmanager.attachments.max_files'),

@@ -10,6 +10,7 @@ use App\Modules\Labels\Models\Label;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Policies\TaskPolicy;
+use App\Modules\TimeTracking\Models\TimeEntry;
 use App\Modules\Users\Models\User;
 use App\Support\Concerns\TracksAuthors;
 use Carbon\CarbonImmutable;
@@ -146,6 +147,14 @@ final class Task extends Model
     public function labels(): BelongsToMany
     {
         return $this->belongsToMany(Label::class, 'task_labels')->withPivot('created_at');
+    }
+
+    /**
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
     }
 
     /**

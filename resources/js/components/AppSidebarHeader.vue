@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { Command, Plus, Search } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import RunningTimer from '@/components/app/RunningTimer.vue';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { t } from '@/composables/useI18n';
@@ -47,6 +48,7 @@ function submit(): void {
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </div>
         </div>
+        <RunningTimer />
         <form
             role="search"
             class="relative w-full max-w-56 sm:max-w-xs"

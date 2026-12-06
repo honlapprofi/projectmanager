@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Modules\TimeTracking\Services\TimeTracker;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -42,7 +43,28 @@ final class HandleInertiaRequests extends Middleware
                     'create_project' => $user->isAdmin() || $user->isStaff(),
                 ] : [],
             ],
+            // A futó időmérés a fejlécben látszik (ügyfélnél nincs).
+            'timer' => fn (): ?array => $this->runningTimer($user),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * @return array{id: int, task_id: int, task_title: string, started_at: string}|null
+     */
+    private function runningTimer(mixed $user): ?array
+    {
+        if (! $user instanceof User || $user->isClient()) {
+            return null;
+        }
+
+        $entry = app(TimeTracker::class)->running($user);
+
+        return $entry === null ? null : [
+            'id' => $entry->id,
+            'task_id' => $entry->task_id,
+            'task_title' => $entry->task->title,
+            'started_at' => $entry->started_at->toIso8601String(),
         ];
     }
 }

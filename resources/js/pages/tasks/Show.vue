@@ -10,6 +10,7 @@ import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import AttachmentList from '@/components/tasks/AttachmentList.vue';
 import CommentThread from '@/components/tasks/CommentThread.vue';
+import TimeTracker from '@/components/tasks/TimeTracker.vue';
 import { Button } from '@/components/ui/button';
 import {
     formatDate,
@@ -31,6 +32,7 @@ import type {
     TaskAttachment,
     TaskComment,
     TaskStatus,
+    TaskTime,
     UserSummary,
 } from '@/types';
 
@@ -52,6 +54,7 @@ const props = defineProps<{
     attachments: TaskAttachment[];
     can_attach: boolean;
     attachment_rules: AttachmentRules;
+    time: TaskTime | null;
 }>();
 
 const editOpen = ref(false);
@@ -358,6 +361,7 @@ function changeStatus(statusId: number): void {
                         <dd>{{ formatDateTime(task.completed_at) }}</dd>
                     </div>
                 </dl>
+                <TimeTracker v-if="time" :task-id="task.id" :time="time" />
                 <div
                     class="rounded-xl border bg-card p-4 text-xs text-muted-foreground"
                 >

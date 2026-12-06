@@ -117,6 +117,32 @@ export type AttachmentRules = {
     extensions: string[];
 };
 
+export type TimeEntry = {
+    id: number;
+    user: string;
+    user_id: number;
+    started_at: string;
+    ended_at: string | null;
+    seconds: number;
+    note: string | null;
+    is_running: boolean;
+    can: { delete: boolean };
+};
+
+export type TaskTime = {
+    total_seconds: number;
+    mine_seconds: number;
+    entries: TimeEntry[];
+    can_track: boolean;
+};
+
+export type RunningTimer = {
+    id: number;
+    task_id: number;
+    task_title: string;
+    started_at: string;
+};
+
 export type PaginationLink = {
     url: string | null;
     label: string;

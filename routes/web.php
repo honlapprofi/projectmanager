@@ -15,6 +15,7 @@ use App\Modules\Settings\Controllers\MailSettingsController;
 use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
+use App\Modules\TimeTracking\Controllers\TimeEntryController;
 use App\Modules\Users\Controllers\UserController;
 use App\Modules\Workspaces\Controllers\WorkspaceController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -64,6 +65,12 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::post('tasks/{task}/comments', [CommentController::class, 'store'])
         ->middleware('throttle:comments')->name('tasks.comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    // Időmérés
+    Route::post('tasks/{task}/timer', [TimeEntryController::class, 'start'])->name('tasks.timer.start');
+    Route::post('timer/stop', [TimeEntryController::class, 'stop'])->name('timer.stop');
+    Route::post('tasks/{task}/time-entries', [TimeEntryController::class, 'store'])->name('tasks.time-entries.store');
+    Route::delete('time-entries/{entry}', [TimeEntryController::class, 'destroy'])->name('time-entries.destroy');
 
     // Csatolmányok
     Route::post('tasks/{task}/attachments', [AttachmentController::class, 'store'])
