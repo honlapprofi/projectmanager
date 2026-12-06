@@ -9,6 +9,7 @@ use App\Modules\Backups\Controllers\BackupController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Projects\Controllers\ProjectController;
+use App\Modules\Search\Controllers\QuickController;
 use App\Modules\Search\Controllers\SearchController;
 use App\Modules\Settings\Controllers\MailSettingsController;
 use App\Modules\Tasks\Controllers\MyTasksController;
@@ -46,6 +47,13 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     // Feladatok
     Route::post('projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
     Route::get('my-tasks', MyTasksController::class)->name('tasks.mine');
+
+    // Gyors műveletek (N: új feladat, Ctrl+K: parancspaletta) JSON végpontjai
+    Route::prefix('quick')->name('quick.')->group(function (): void {
+        Route::get('projects', [QuickController::class, 'projects'])->name('projects');
+        Route::get('projects/{project}/task-options', [QuickController::class, 'taskOptions'])->name('task-options');
+        Route::get('search', [QuickController::class, 'search'])->name('search');
+    });
     Route::get('tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');

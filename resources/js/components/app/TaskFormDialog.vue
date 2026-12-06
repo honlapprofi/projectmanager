@@ -64,6 +64,15 @@ watch(open, (isOpen) => {
     }
 });
 
+// Projektváltáskor (gyors létrehozás) csak az új projekt tagjai maradhatnak felelősök.
+watch(
+    () => props.members,
+    (members) => {
+        const ids = new Set(members.map((m) => m.id));
+        form.assignee_ids = form.assignee_ids.filter((id) => ids.has(id));
+    },
+);
+
 const isEdit = computed(() => Boolean(props.task));
 
 function submit(): void {
@@ -103,6 +112,7 @@ function submit(): void {
             </DialogHeader>
 
             <form class="grid gap-5" @submit.prevent="submit">
+                <slot name="before" />
                 <div class="grid gap-2">
                     <Label for="task-title">{{ t('fields.title') }}</Label>
                     <Input

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { Search } from '@lucide/vue';
-import { ref } from 'vue';
+import { Command, Plus, Search } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { t } from '@/composables/useI18n';
+import { paletteOpen, quickTaskOpen } from '@/composables/useQuickActions';
 import { search } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
@@ -18,6 +20,7 @@ withDefaults(
 );
 
 const page = usePage();
+const canCreate = computed(() => page.props.auth.user.role !== 'client');
 const term = ref(
     new URLSearchParams(page.url.split('?')[1] ?? '').get('q') ?? '',
 );
@@ -63,5 +66,25 @@ function submit(): void {
                 :aria-label="t('search.placeholder')"
             />
         </form>
+        <Button
+            variant="outline"
+            size="icon"
+            class="hidden shrink-0 sm:inline-flex"
+            :title="t('quick.palette_hint')"
+            :aria-label="t('quick.palette_hint')"
+            @click="paletteOpen = true"
+        >
+            <Command />
+        </Button>
+        <Button
+            v-if="canCreate"
+            size="icon"
+            class="shrink-0"
+            :title="t('quick.new_task_hint')"
+            :aria-label="t('quick.new_task_hint')"
+            @click="quickTaskOpen = true"
+        >
+            <Plus />
+        </Button>
     </header>
 </template>

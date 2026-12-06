@@ -51,4 +51,37 @@ final readonly class SearchService
             'tasks' => array_values(TaskResource::collection($tasks)->resolve()),
         ];
     }
+
+    /**
+     * Rövid találati lista a parancspalettához.
+     *
+     * @return array{projects: list<array{id: int, name: string, archived: bool}>, tasks: list<array{id: int, title: string, project: string|null, completed: bool}>}
+     */
+    public function quick(User $user, string $term): array
+    {
+        if (mb_strlen($term) < self::MIN_LENGTH) {
+            return ['projects' => [], 'tasks' => []];
+        }
+
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        $projects = [];
+        foreach (Project::query()->visibleTo($user)->where('name', 'like', $like)
+            ->orderByRaw('archived_at IS NOT NULL')->orderBy('name')->limit(5)->get() as $project) {
+            $projects[] = ['id' => $project->id, 'name' => $project->name, 'archived' => $project->isArchived()];
+        }
+
+        $tasks = [];
+        foreach (Task::query()->visibleTo($user)->with('project:id,name')->where('title', 'like', $like)
+            ->orderByRaw('completed_at IS NOT NULL')->latest('updated_at')->limit(8)->get() as $task) {
+            $tasks[] = [
+                'id' => $task->id,
+                'title' => $task->title,
+                'project' => $task->project->name,
+                'completed' => $task->completed_at !== null,
+            ];
+        }
+
+        return ['projects' => $projects, 'tasks' => $tasks];
+    }
 }

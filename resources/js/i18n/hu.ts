@@ -42,6 +42,7 @@ export const hu = {
     },
     fields: {
         assignees: 'Felelősök',
+        project: 'Projekt',
         color: 'Szín',
         current_password: 'Jelenlegi jelszó',
         description: 'Leírás',
@@ -149,6 +150,25 @@ export const hu = {
         delete_title: 'Projekt törlése',
         delete_description:
             'A projekt és minden feladata a lomtárba kerül. Biztosan folytatod?',
+    },
+    quick: {
+        new_task: 'Új feladat',
+        new_task_hint: 'Új feladat (N)',
+        no_projects: 'Nincs aktív projekt, ahol feladatot hozhatnál létre.',
+        load_error: 'Nem sikerült betölteni az adatokat. Próbáld újra.',
+        palette_hint: 'Parancspaletta (Ctrl+K)',
+        palette_placeholder: 'Keress feladatot, projektet vagy parancsot…',
+        palette_empty: 'Nincs találat.',
+        groups: {
+            actions: 'Műveletek',
+            navigation: 'Ugrás',
+            projects: 'Projektek',
+            tasks: 'Feladatok',
+        },
+        search_all: 'Részletes keresés: „:term”',
+        archived: 'archivált',
+        toggle_theme: 'Világos / sötét téma váltása',
+        keys: 'Navigálás: ↑ ↓, megnyitás: Enter, bezárás: Esc',
     },
     my_tasks: {
         title: 'Saját feladataim',
