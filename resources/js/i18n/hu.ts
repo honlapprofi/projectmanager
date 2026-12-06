@@ -236,6 +236,9 @@ export const hu = {
             'Hagyd üresen, ha a felhasználó maga állítja be (meghívó e-mail).',
         password_hint_edit:
             'Csak akkor töltsd ki, ha új jelszót akarsz megadni.',
+        owner: 'Főadmin',
+        owner_hint:
+            'Ez a főadmin fiók: nem törölhető, nem tiltható le és nem fokozható le. Adatait csak a főadmin módosíthatja.',
         self_hint: 'A saját szerepkörödet és állapotodat nem módosíthatod.',
         send_invitation: 'Meghívó küldése',
         resend_invitation: 'Beállító link újraküldése',
@@ -338,6 +341,7 @@ export const hu = {
                 deleted: 'Felhasználó törölve',
                 invitation_sent: 'Meghívó elküldve',
                 two_factor_reset: 'Kétlépcsős azonosítás visszaállítva',
+                owner_set: 'Főadmin kijelölve',
             },
             workspace: {
                 created: 'Munkatér létrehozva',

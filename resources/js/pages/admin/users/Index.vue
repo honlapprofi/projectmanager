@@ -128,6 +128,11 @@ watch(filters, () => {
                                     <p class="truncate font-medium">
                                         {{ user.name }}
                                         <span
+                                            v-if="user.is_owner"
+                                            class="ml-1 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
+                                            >{{ t('users.owner') }}</span
+                                        >
+                                        <span
                                             v-if="!user.is_active"
                                             class="ml-1 rounded bg-muted px-1.5 py-0.5 text-xs font-normal"
                                             >{{ t('users.inactive') }}</span
@@ -166,7 +171,12 @@ watch(filters, () => {
                             }}
                         </td>
                         <td class="px-4 py-2.5 text-right">
-                            <Button variant="ghost" size="icon-sm" as-child>
+                            <Button
+                                v-if="user.can_update"
+                                variant="ghost"
+                                size="icon-sm"
+                                as-child
+                            >
                                 <Link
                                     :href="editUser(user.id)"
                                     :aria-label="t('common.edit')"

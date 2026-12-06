@@ -21,26 +21,35 @@ final class UserPolicy
         return $actor->isAdmin();
     }
 
+    /**
+     * A főadmin adatait csak ő maga módosíthatja.
+     */
     public function update(User $actor, User $user): bool
     {
-        return $actor->isAdmin();
+        return $actor->isAdmin() && (! $user->isOwner() || $actor->id === $user->id);
     }
 
     /**
-     * Saját szerepkör vagy aktív állapot nem módosítható (kizárás elleni védelem).
+     * Saját szerepkör vagy aktív állapot nem módosítható (kizárás elleni védelem),
+     * és a főadmin senki által nem fokozható le és nem tiltható le.
      */
     public function changeRoleOrStatus(User $actor, User $user): bool
     {
-        return $actor->isAdmin() && $actor->id !== $user->id;
+        return $this->canManageOther($actor, $user);
     }
 
     public function delete(User $actor, User $user): bool
     {
-        return $actor->isAdmin() && $actor->id !== $user->id;
+        return $this->canManageOther($actor, $user);
     }
 
     public function resetTwoFactor(User $actor, User $user): bool
     {
-        return $actor->isAdmin() && $actor->id !== $user->id;
+        return $this->canManageOther($actor, $user);
+    }
+
+    private function canManageOther(User $actor, User $user): bool
+    {
+        return $actor->isAdmin() && $actor->id !== $user->id && ! $user->isOwner();
     }
 }

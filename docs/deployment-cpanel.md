@@ -40,7 +40,7 @@ A fájl jogosultsága legyen `600`.
 cd ~/projectmanager
 php artisan key:generate
 php artisan migrate --force
-php artisan app:create-admin
+php artisan app:create-admin   # az első admin automatikusan főadmin lesz
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
@@ -48,6 +48,14 @@ chmod -R 775 storage bootstrap/cache files
 ```
 
 Ha a `php` parancs nem 8.4-es, használd a teljes útvonalat, pl. `/opt/cpanel/ea-php84/root/usr/bin/php`.
+
+## Főadmin
+
+A főadmin (tulajdonos) fiók nem törölhető, nem tiltható le, nem fokozható le, és más admin nem szerkesztheti. Átadása csak a szerveren lehetséges:
+
+```bash
+php artisan app:set-owner uj.foadmin@example.hu
+```
 
 ## 6. Cron (kötelező)
 

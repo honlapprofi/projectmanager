@@ -15,6 +15,8 @@ export type AdminUser = UserSummary & {
     email: string;
     role_label: string;
     is_active: boolean;
+    is_owner: boolean;
+    can_update: boolean;
     two_factor_enabled: boolean;
     last_login_at: string | null;
     created_at: string | null;

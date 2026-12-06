@@ -6,6 +6,7 @@ namespace App\Modules\Users\Commands;
 
 use App\Modules\Users\Actions\CreateUser;
 use App\Modules\Users\Enums\RoleSlug;
+use App\Modules\Users\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -50,13 +51,19 @@ final class CreateAdminCommand extends Command
             return self::FAILURE;
         }
 
-        $createUser->handle([
+        $user = $createUser->handle([
             'name' => $name,
             'email' => $email,
             'role' => RoleSlug::Admin->value,
             'password' => $plain,
             'send_invitation' => false,
         ]);
+
+        // Az első admin lesz a főadmin (tulajdonos), ha még nincs ilyen.
+        if (! User::query()->where('is_owner', true)->exists()) {
+            $user->forceFill(['is_owner' => true])->save();
+            $this->info('Főadminként (tulajdonosként) jelölve.');
+        }
 
         $this->info('Az adminisztrátor létrejött: '.$email);
         $this->line('Első belépéskor a rendszer kéri a kétlépcsős azonosítás beállítását.');

@@ -29,6 +29,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property bool $is_active
+ * @property bool $is_owner
  * @property CarbonImmutable|null $last_login_at
  * @property string|null $last_login_ip
  * @property CarbonImmutable|null $two_factor_confirmed_at
@@ -67,6 +68,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'is_owner' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
@@ -108,6 +110,14 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->hasRole(RoleSlug::Admin);
+    }
+
+    /**
+     * Főadmin: a rendszer tulajdonosa, védett fiók.
+     */
+    public function isOwner(): bool
+    {
+        return $this->is_owner && $this->isAdmin();
     }
 
     public function isStaff(): bool

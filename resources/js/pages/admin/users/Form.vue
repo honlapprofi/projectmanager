@@ -122,7 +122,11 @@ function submit(): void {
                     v-if="user && !canChangeRoleOrStatus"
                     class="text-xs text-muted-foreground"
                 >
-                    {{ t('users.self_hint') }}
+                    {{
+                        user.is_owner
+                            ? t('users.owner_hint')
+                            : t('users.self_hint')
+                    }}
                 </p>
                 <p class="text-xs text-muted-foreground">
                     {{ t(`users.role_hint.${form.role}`) }}

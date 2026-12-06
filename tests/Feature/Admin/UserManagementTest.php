@@ -142,3 +142,44 @@ it('creates the first admin from the command line', function (): void {
 
     expect(User::query()->where('email', 'root@example.com')->firstOrFail()->isAdmin())->toBeTrue();
 });
+
+it('protects the owner account from other admins', function (): void {
+    $owner = admin(['is_owner' => true]);
+    $other = admin();
+
+    $this->actingAs($other)->get(route('admin.users.edit', $owner))->assertForbidden();
+    $this->actingAs($other)->put(route('admin.users.update', $owner), [
+        'name' => 'X', 'email' => 'x@example.com', 'role' => 'client', 'is_active' => false,
+    ])->assertForbidden();
+    $this->actingAs($other)->delete(route('admin.users.destroy', $owner))->assertForbidden();
+    $this->actingAs($other)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('admin.users.reset-two-factor', $owner))->assertForbidden();
+
+    $owner->refresh();
+    expect($owner->isOwner())->toBeTrue()->and($owner->is_active)->toBeTrue();
+});
+
+it('lets the owner manage other admins but not demote themselves', function (): void {
+    $owner = admin(['is_owner' => true]);
+    $other = admin();
+
+    $this->actingAs($owner)->delete(route('admin.users.destroy', $other))->assertRedirect();
+    $this->assertSoftDeleted($other);
+
+    $this->actingAs($owner)->put(route('admin.users.update', $owner), [
+        'name' => 'Főnök', 'email' => $owner->email, 'role' => 'staff', 'is_active' => false,
+    ])->assertRedirect();
+
+    expect($owner->fresh())->name->toBe('Főnök')->isOwner()->toBeTrue();
+});
+
+it('transfers ownership from the command line', function (): void {
+    $old = admin(['is_owner' => true]);
+    $new = admin();
+
+    $this->artisan('app:set-owner', ['email' => $new->email])->assertSuccessful();
+
+    expect($new->fresh()->isOwner())->toBeTrue()->and($old->fresh()->isOwner())->toBeFalse();
+    $this->artisan('app:set-owner', ['email' => staff()->email])->assertFailed();
+});
