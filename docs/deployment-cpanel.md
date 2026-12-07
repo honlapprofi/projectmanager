@@ -99,3 +99,14 @@ php artisan up
 - Naplók: `files/logs/laravel-*.log`
 - `APP_DEBUG` élesben mindig `false`.
 - 500-as hiba telepítés után: jogosultságok (`storage`, `bootstrap/cache`, `files`) és a `config:cache` újrafuttatása.
+
+## Ha valaki nem tud belépni
+
+Jelszó beállítása parancssorból, rejtett bevitellel (e-mail nélkül is működik):
+
+```bash
+php artisan app:reset-password valaki@example.hu            # letiltott fióknál: --activate
+php artisan cache:clear                                      # a túl sok próbálkozás miatti zárolás feloldása
+```
+
+Ha az e-mail-cím nem létezik, a parancs kiírja a meglévő fiókokat.

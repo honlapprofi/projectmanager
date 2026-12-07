@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Users\Enums\RoleSlug;
 use App\Modules\Users\Models\User;
 use App\Modules\Users\Notifications\AccountSetupNotification;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
 it('is only available to admins', function (string $role): void {
@@ -182,4 +183,38 @@ it('transfers ownership from the command line', function (): void {
 
     expect($new->fresh()->isOwner())->toBeTrue()->and($old->fresh()->isOwner())->toBeFalse();
     $this->artisan('app:set-owner', ['email' => staff()->email])->assertFailed();
+});
+
+it('resets a password from the command line with hidden input', function (): void {
+    $user = staff(['is_active' => false]);
+    $label = 'Új jelszó (min. '.config('projectmanager.password.min_length').' karakter, kis- és nagybetű, szám, jel)';
+
+    $this->artisan('app:reset-password', ['email' => strtoupper($user->email), '--activate' => true])
+        ->expectsQuestion($label, 'Uj-Jelszo-2026!x')
+        ->expectsQuestion('Új jelszó még egyszer', 'Uj-Jelszo-2026!x')
+        ->assertSuccessful();
+
+    $user->refresh();
+    expect(Hash::check('Uj-Jelszo-2026!x', $user->password))->toBeTrue()
+        ->and($user->is_active)->toBeTrue();
+});
+
+it('refuses mismatched or weak passwords and unknown e-mails', function (): void {
+    $user = staff();
+    $label = 'Új jelszó (min. '.config('projectmanager.password.min_length').' karakter, kis- és nagybetű, szám, jel)';
+    $before = $user->password;
+
+    $this->artisan('app:reset-password', ['email' => $user->email])
+        ->expectsQuestion($label, 'Uj-Jelszo-2026!x')
+        ->expectsQuestion('Új jelszó még egyszer', 'mas')
+        ->assertFailed();
+
+    $this->artisan('app:reset-password', ['email' => $user->email])
+        ->expectsQuestion($label, 'gyenge')
+        ->expectsQuestion('Új jelszó még egyszer', 'gyenge')
+        ->assertFailed();
+
+    $this->artisan('app:reset-password', ['email' => 'nincs@example.com'])->assertFailed();
+
+    expect($user->fresh()->password)->toBe($before);
 });
