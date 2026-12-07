@@ -118,9 +118,9 @@ A meglévő adatokat nem írja felül: csak új sorokat hoz létre, új azonosí
 1. A forrásgépen: `php artisan app:export-projects` (csak bizonyos projektek: `--project=3 --project=5`). A csomag a `files/exports/` mappába kerül.
 2. A zipet töltsd fel a szerverre, például a `files/exports/` mappába.
 3. Próbafuttatás, ami semmit nem ment, csak kiírja, mi kerülne be:
-   ```bash
-   php artisan app:import-projects files/exports/projektek-....zip --dry-run
-   ```
+    ```bash
+    php artisan app:import-projects files/exports/projektek-....zip --dry-run
+    ```
 4. Ha rendben van, betöltés: ugyanez `--dry-run` nélkül.
 
 Mit visz át: munkatereket (azonos nevű meglévőbe tölt), projekteket a tagsággal és a projektenkénti státusznevekkel, feladatokat és részfeladatokat a felelősökkel, kommenteket, csatolmányokat a fájlokkal, lezárt időbejegyzéseket, sablonokat (az azonos nevűek kimaradnak). Nem viszi át a jelszavakat, a 2FA adatokat, az eseménynaplót, az értesítéseket és a futó időzítőket.
