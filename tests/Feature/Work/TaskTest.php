@@ -122,13 +122,13 @@ it('filters and sorts the task list', function (): void {
     $mine->assignees()->sync([$staff->id]);
     Task::factory()->for($project)->create(['title' => 'Másé', 'due_date' => now()->addDays(20)->toDateString()]);
 
-    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'assignee' => 'me']))
+    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'view' => 'list', 'assignee' => 'me']))
         ->assertInertia(fn ($page) => $page->has('tasks.data', 1)->where('tasks.data.0.title', 'Enyém'));
 
-    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'due' => 'overdue']))
+    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'view' => 'list', 'due' => 'overdue']))
         ->assertInertia(fn ($page) => $page->has('tasks.data', 1)->where('tasks.data.0.title', 'Enyém'));
 
-    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'sort' => 'due_date', 'direction' => 'desc']))
+    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'view' => 'list', 'sort' => 'due_date', 'direction' => 'desc']))
         ->assertInertia(fn ($page) => $page->where('tasks.data.0.title', 'Másé'));
 });
 

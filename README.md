@@ -9,7 +9,7 @@ Magyar nyelvű, ClickUp-szerű projekt- és feladatkezelő cPaneles tárhelyre.
 - Belépés kötelező kétlépcsős azonosítással, spamszűrés, meghívásos fiókok (nincs nyilvános regisztráció), főadmin védelem.
 - Szerepkörök: Admin, Munkatárs, Ügyfél, projektszintű hozzáféréssel. Ügyfél elől rejtett belső kommentek és csatolmányok.
 - Munkaterek, projektek (tagok, felelős, archiválás, projektenkénti egyedi státusznevek).
-- Feladatok státusszal, prioritással, határidőkkel, felelősökkel és részfeladatokkal. Lista, Kanban tábla (húzással) és naptár nézet.
+- Feladatok státusszal, prioritással, határidőkkel, felelősökkel és részfeladatokkal. Kanban tábla (húzással, alapnézet), naptár és lista nézet.
 - Kommentek @említéssel és értesítéssel, csatolmányok, időmérés (start/stop és kézi), feladatsablonok, ismétlődő feladatok.
 - Saját kódjaim: személyes kódtár (snippetek) minden nyelvhez, szintaxiskiemeléssel, mappákkal, nyelv szerinti szűréssel és egy kattintásos másolással.
 - Saját feladataim, áttekintő, keresés, N billentyű (új feladat) és Ctrl+K parancspaletta.

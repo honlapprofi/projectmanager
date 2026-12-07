@@ -21,7 +21,7 @@ final readonly class TaskFilters
     public const array SORTS = ['position', 'due_date', 'priority', 'title', 'created_at'];
 
     /** @var list<string> */
-    public const array VIEWS = ['list', 'board', 'calendar'];
+    public const array VIEWS = ['board', 'calendar', 'list'];
 
     /**
      * @return 'list'|'board'|'calendar'
@@ -29,9 +29,9 @@ final readonly class TaskFilters
     public function view(Request $request): string
     {
         return match ($request->string('view')->toString()) {
-            'board' => 'board',
+            'list' => 'list',
             'calendar' => 'calendar',
-            default => 'list',
+            default => 'board',
         };
     }
 

@@ -87,16 +87,16 @@ const canWork = computed(() => props.project.can?.create_task ?? false);
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const views: { value: View; icon: typeof List }[] = [
-    { value: 'list', icon: List },
     { value: 'board', icon: Columns3 },
     { value: 'calendar', icon: CalendarDays },
+    { value: 'list', icon: List },
 ];
 
 function visit(view: View, month?: string): void {
     router.get(
         showProject(props.project.id, {
             query: {
-                view: view !== 'list' ? view : undefined,
+                view: view !== 'board' ? view : undefined,
                 month: view === 'calendar' ? month : undefined,
                 search: filters.search || undefined,
                 priority: filters.priority || undefined,
@@ -115,7 +115,7 @@ watch(filters, () => {
         router.get(
             showProject(props.project.id, {
                 query: {
-                    view: props.view !== 'list' ? props.view : undefined,
+                    view: props.view !== 'board' ? props.view : undefined,
                     month: props.view === 'calendar' ? props.month : undefined,
                     search: filters.search || undefined,
                     status: filters.status || undefined,

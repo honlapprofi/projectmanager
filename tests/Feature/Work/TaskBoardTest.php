@@ -102,11 +102,19 @@ it('renders the calendar view limited to the month', function (): void {
             ->has('items', 1));
 });
 
-it('falls back to the list view for unknown views', function (): void {
+it('opens the board view by default and for unknown views', function (): void {
     $staff = staff();
     $project = projectWith([$staff]);
 
+    $this->actingAs($staff)->get(route('projects.show', $project))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('view', 'board')->has('items'));
+
     $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'view' => 'gantt', 'month' => 'nope']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('view', 'board')->has('items'));
+
+    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'view' => 'list']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('view', 'list')->where('items', null)->has('tasks.data'));
 });

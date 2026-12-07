@@ -80,7 +80,7 @@ it('shows the project with its tasks to members', function (): void {
     $project = projectWith([staff(), $member]);
     Task::factory()->count(3)->for($project)->create();
 
-    $this->actingAs($member)->get(route('projects.show', $project))
+    $this->actingAs($member)->get(route('projects.show', ['project' => $project, 'view' => 'list']))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('projects/Show')
             ->has('tasks.data', 3)
