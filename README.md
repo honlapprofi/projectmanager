@@ -11,6 +11,7 @@ Magyar nyelvű, ClickUp-szerű projekt- és feladatkezelő cPaneles tárhelyre.
 - Munkaterek, projektek (tagok, felelős, archiválás, projektenkénti egyedi státusznevek).
 - Feladatok státusszal, prioritással, határidőkkel, felelősökkel és részfeladatokkal. Lista, Kanban tábla (húzással) és naptár nézet.
 - Kommentek @említéssel és értesítéssel, csatolmányok, időmérés (start/stop és kézi), feladatsablonok, ismétlődő feladatok.
+- Saját kódjaim: személyes kódtár (snippetek) minden nyelvhez, szintaxiskiemeléssel, mappákkal, nyelv szerinti szűréssel és egy kattintásos másolással.
 - Saját feladataim, áttekintő, keresés, N billentyű (új feladat) és Ctrl+K parancspaletta.
 - Admin: felhasználók, feladatstátuszok, SMTP tesztlevéllel, napi és kézi adatbázismentés, eseménynapló törléssel.
 - Világos és sötét (navy/türkiz) téma.

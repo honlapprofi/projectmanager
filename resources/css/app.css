@@ -327,3 +327,135 @@
     );
     box-shadow: inset 0 0 0 1px rgb(56 189 248 / 0.18);
 }
+
+/* Saját kódjaim: kódblokk és szintaxiskiemelés (highlight.js osztályok). */
+.snippet-code {
+    background: oklch(0.985 0.003 250);
+    color: #1f2937;
+    tab-size: 4;
+}
+
+.dark .snippet-code {
+    background: rgb(4 14 26 / 0.75);
+    color: #dbe7f3;
+}
+
+.snippet-code .hljs-comment,
+.snippet-code .hljs-quote {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.snippet-code .hljs-keyword,
+.snippet-code .hljs-selector-tag,
+.snippet-code .hljs-meta .hljs-keyword,
+.snippet-code .hljs-doctag {
+    color: #7c3aed;
+}
+
+.snippet-code .hljs-string,
+.snippet-code .hljs-regexp,
+.snippet-code .hljs-addition,
+.snippet-code .hljs-attribute .hljs-string {
+    color: #047857;
+}
+
+.snippet-code .hljs-number,
+.snippet-code .hljs-literal,
+.snippet-code .hljs-symbol,
+.snippet-code .hljs-bullet {
+    color: #b45309;
+}
+
+.snippet-code .hljs-title,
+.snippet-code .hljs-section,
+.snippet-code .hljs-title.function_ {
+    color: #0369a1;
+}
+
+.snippet-code .hljs-attr,
+.snippet-code .hljs-attribute,
+.snippet-code .hljs-variable,
+.snippet-code .hljs-template-variable,
+.snippet-code .hljs-property {
+    color: #be185d;
+}
+
+.snippet-code .hljs-name,
+.snippet-code .hljs-tag,
+.snippet-code .hljs-selector-id,
+.snippet-code .hljs-selector-class,
+.snippet-code .hljs-type,
+.snippet-code .hljs-built_in {
+    color: #0f766e;
+}
+
+.snippet-code .hljs-meta {
+    color: #64748b;
+}
+
+.snippet-code .hljs-deletion {
+    color: #b91c1c;
+}
+
+.dark .snippet-code .hljs-comment,
+.dark .snippet-code .hljs-quote,
+.dark .snippet-code .hljs-meta {
+    color: #7f93a8;
+}
+
+.dark .snippet-code .hljs-keyword,
+.dark .snippet-code .hljs-selector-tag,
+.dark .snippet-code .hljs-meta .hljs-keyword,
+.dark .snippet-code .hljs-doctag {
+    color: #c4a7ff;
+}
+
+.dark .snippet-code .hljs-string,
+.dark .snippet-code .hljs-regexp,
+.dark .snippet-code .hljs-addition,
+.dark .snippet-code .hljs-attribute .hljs-string {
+    color: #86efac;
+}
+
+.dark .snippet-code .hljs-number,
+.dark .snippet-code .hljs-literal,
+.dark .snippet-code .hljs-symbol,
+.dark .snippet-code .hljs-bullet {
+    color: #fcd34d;
+}
+
+.dark .snippet-code .hljs-title,
+.dark .snippet-code .hljs-section,
+.dark .snippet-code .hljs-title.function_ {
+    color: #67e8f9;
+}
+
+.dark .snippet-code .hljs-attr,
+.dark .snippet-code .hljs-attribute,
+.dark .snippet-code .hljs-variable,
+.dark .snippet-code .hljs-template-variable,
+.dark .snippet-code .hljs-property {
+    color: #f9a8d4;
+}
+
+.dark .snippet-code .hljs-name,
+.dark .snippet-code .hljs-tag,
+.dark .snippet-code .hljs-selector-id,
+.dark .snippet-code .hljs-selector-class,
+.dark .snippet-code .hljs-type,
+.dark .snippet-code .hljs-built_in {
+    color: #5eead4;
+}
+
+.dark .snippet-code .hljs-deletion {
+    color: #fca5a5;
+}
+
+.snippet-code .hljs-emphasis {
+    font-style: italic;
+}
+
+.snippet-code .hljs-strong {
+    font-weight: 600;
+}

@@ -18,6 +18,7 @@ app/
     Projects/           projektek, tagság
     Search/             keresés
     Settings/           SMTP beállítások (titkosítva az adatbázisban)
+    Snippets/           Saját kódjaim: személyes kódrészletek (csak a tulajdonos látja)
     Tasks/              feladatok, státuszok, szűrés
     Users/              felhasználók, szerepkörök, admin parancs
     Workspaces/         munkaterek

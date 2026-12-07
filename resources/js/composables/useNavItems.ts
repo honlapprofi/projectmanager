@@ -6,6 +6,7 @@ import {
     LayoutGrid,
     LayoutTemplate,
     ListChecks,
+    CodeXml,
     ListTodo,
     Mail,
     Search,
@@ -24,6 +25,7 @@ import { index as usersIndex } from '@/routes/admin/users';
 import { edit as profileEdit } from '@/routes/profile';
 import { index as projectsIndex } from '@/routes/projects';
 import { mine as myTasks } from '@/routes/tasks';
+import { index as snippetsIndex } from '@/routes/snippets';
 import { index as templatesIndex } from '@/routes/templates';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
@@ -48,6 +50,11 @@ export function useNavItems() {
                       title: t('nav.templates'),
                       href: templatesIndex(),
                       icon: LayoutTemplate,
+                  },
+                  {
+                      title: t('nav.snippets'),
+                      href: snippetsIndex(),
+                      icon: CodeXml,
                   },
               ]),
         { title: t('nav.search'), href: search(), icon: Search },

@@ -166,6 +166,18 @@ export type TaskTemplate = TemplateOption & {
     can: { update: boolean; delete: boolean };
 };
 
+export type CodeSnippet = {
+    id: number;
+    title: string;
+    language: string;
+    language_label: string;
+    folder: string | null;
+    description: string | null;
+    code: string;
+    is_pinned: boolean;
+    updated_at: string | null;
+};
+
 export type PaginationLink = {
     url: string | null;
     label: string;

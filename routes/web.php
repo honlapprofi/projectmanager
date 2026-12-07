@@ -12,6 +12,7 @@ use App\Modules\Projects\Controllers\ProjectController;
 use App\Modules\Search\Controllers\QuickController;
 use App\Modules\Search\Controllers\SearchController;
 use App\Modules\Settings\Controllers\MailSettingsController;
+use App\Modules\Snippets\Controllers\CodeSnippetController;
 use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
@@ -72,6 +73,13 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::post('templates', [TaskTemplateController::class, 'store'])->name('templates.store');
     Route::put('templates/{template}', [TaskTemplateController::class, 'update'])->name('templates.update');
     Route::delete('templates/{template}', [TaskTemplateController::class, 'destroy'])->name('templates.destroy');
+
+    // Saját kódjaim (személyes kódrészletek)
+    Route::get('snippets', [CodeSnippetController::class, 'index'])->name('snippets.index');
+    Route::post('snippets', [CodeSnippetController::class, 'store'])->name('snippets.store');
+    Route::put('snippets/{snippet}', [CodeSnippetController::class, 'update'])->name('snippets.update');
+    Route::patch('snippets/{snippet}/pin', [CodeSnippetController::class, 'pin'])->name('snippets.pin');
+    Route::delete('snippets/{snippet}', [CodeSnippetController::class, 'destroy'])->name('snippets.destroy');
 
     // Időmérés
     Route::post('tasks/{task}/timer', [TimeEntryController::class, 'start'])->name('tasks.timer.start');
