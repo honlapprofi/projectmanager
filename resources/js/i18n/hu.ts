@@ -146,6 +146,9 @@ export const hu = {
         members_hint:
             'Csak a tagok látják a projektet és a feladatait. A felelős vezető mindig tag.',
         members_count: ':count tag',
+        status_names: 'Státuszok elnevezése ebben a projektben',
+        status_names_hint:
+            'Adj saját nevet a státuszoknak ebben a projektben. A sorrend, a szín és a működés (például a Kész jelentése) nem változik. Ha üresen hagyod, a globális név látszik.',
         owner_me: 'Én vagyok a felelős',
         tasks_done: ':done / :total feladat kész',
         delete_title: 'Projekt törlése',

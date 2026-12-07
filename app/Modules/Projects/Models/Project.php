@@ -6,6 +6,7 @@ namespace App\Modules\Projects\Models;
 
 use App\Modules\Projects\Policies\ProjectPolicy;
 use App\Modules\Tasks\Models\Task;
+use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Users\Models\User;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Support\Concerns\TracksAuthors;
@@ -29,6 +30,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property string $name
  * @property string|null $description
  * @property string $color
+ * @property array<int, string>|null $status_names
  * @property CarbonImmutable|null $start_date
  * @property CarbonImmutable|null $due_date
  * @property CarbonImmutable|null $archived_at
@@ -41,7 +43,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property-read Workspace $workspace
  * @property-read User|null $owner
  */
-#[Fillable(['workspace_id', 'name', 'description', 'color', 'start_date', 'due_date', 'owner_id'])]
+#[Fillable(['workspace_id', 'name', 'description', 'color', 'status_names', 'start_date', 'due_date', 'owner_id'])]
 #[UseFactory(ProjectFactory::class)]
 #[UsePolicy(ProjectPolicy::class)]
 final class Project extends Model
@@ -61,6 +63,7 @@ final class Project extends Model
             'start_date' => 'immutable_date',
             'due_date' => 'immutable_date',
             'archived_at' => 'immutable_datetime',
+            'status_names' => 'array',
         ];
     }
 
@@ -96,6 +99,17 @@ final class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    /**
+     * A státusz ebben a projektben látható neve: a projekt egyedi neve,
+     * ha van, különben a globális név. A státusz működése nem változik.
+     */
+    public function statusName(TaskStatus $status): string
+    {
+        $name = ($this->status_names ?? [])[$status->id] ?? null;
+
+        return is_string($name) && $name !== '' ? $name : $status->name;
     }
 
     public function isArchived(): bool

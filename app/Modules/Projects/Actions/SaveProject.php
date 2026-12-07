@@ -20,7 +20,7 @@ final readonly class SaveProject
     ) {}
 
     /**
-     * @param  array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>}  $data
+     * @param  array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>}  $data
      */
     public function handle(User $actor, array $data, ?Project $project = null): Project
     {
@@ -30,6 +30,10 @@ final readonly class SaveProject
 
             $attributes = $data;
             unset($attributes['member_ids']);
+
+            if (array_key_exists('status_names', $data)) {
+                $attributes['status_names'] = $data['status_names'] === [] ? null : $data['status_names'];
+            }
             $attributes['owner_id'] = $data['owner_id'] ?? ($isNew ? $actor->id : $project->owner_id);
 
             $project->fill($attributes);

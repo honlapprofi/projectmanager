@@ -159,7 +159,9 @@ const tone: Record<GroupKey, string> = {
                                 :key="s.id"
                                 :value="s.id"
                             >
-                                {{ s.name }}
+                                {{
+                                    task.project?.status_names?.[s.id] || s.name
+                                }}
                             </option>
                         </NativeSelect>
                         <span

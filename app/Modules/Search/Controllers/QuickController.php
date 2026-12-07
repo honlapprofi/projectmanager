@@ -9,7 +9,6 @@ use App\Modules\Projects\Models\Project;
 use App\Modules\Search\Services\SearchService;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Models\Task;
-use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Resources\TaskStatusResource;
 use App\Modules\Templates\Models\TaskTemplate;
 use App\Modules\Users\Models\User;
@@ -63,7 +62,7 @@ final class QuickController extends Controller
 
         return response()->json([
             'members' => UserSummaryResource::collection($project->members)->resolve($request),
-            'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve($request),
+            'statuses' => TaskStatusResource::listFor($project, $request),
             'priorities' => TaskPriority::options(),
             'templates' => TaskTemplate::options($user),
         ]);

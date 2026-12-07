@@ -17,7 +17,6 @@ use App\Modules\Tasks\Actions\MoveTask;
 use App\Modules\Tasks\Actions\SaveTask;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Models\Task;
-use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Requests\TaskRequest;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
@@ -105,7 +104,7 @@ final class TaskController extends Controller
             'parent' => $task->parent ? ['id' => $task->parent->id, 'title' => $task->parent->title] : null,
             'subtasks' => TaskResource::collection($subtasks)->resolve(),
             'members' => UserSummaryResource::collection($task->project->members)->resolve(),
-            'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve(),
+            'statuses' => TaskStatusResource::listFor($task->project, $request),
             'priorities' => TaskPriority::options(),
             'activity' => $activity,
             'comments' => CommentResource::collection($comments)->resolve(),

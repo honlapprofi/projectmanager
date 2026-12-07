@@ -40,6 +40,8 @@ export type Project = {
     name: string;
     description: string | null;
     color: string;
+    /** Projektenkénti egyedi státusznevek, státusz azonosító szerint. */
+    status_names?: Record<number, string>;
     start_date: string | null;
     due_date: string | null;
     is_archived: boolean;
@@ -61,6 +63,8 @@ export type TaskStatus = {
     position: number;
     is_default: boolean;
     is_completed: boolean;
+    /** A globális név, ha a projekt egyedi nevet ad a státusznak. */
+    global_name?: string;
     tasks_count?: number;
 };
 

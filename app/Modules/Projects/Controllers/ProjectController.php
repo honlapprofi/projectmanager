@@ -13,7 +13,6 @@ use App\Modules\Projects\Requests\ProjectRequest;
 use App\Modules\Projects\Resources\ProjectResource;
 use App\Modules\Projects\Services\ProjectFormOptions;
 use App\Modules\Tasks\Enums\TaskPriority;
-use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
 use App\Modules\Tasks\Services\TaskFilters;
@@ -79,7 +78,7 @@ final class ProjectController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>} $data */
+        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>} $data */
         $data = $request->validated();
 
         $project = $save->handle($user, $data);
@@ -138,7 +137,7 @@ final class ProjectController extends Controller
             'month' => $month,
             'tasks' => $tasks,
             'items' => $items,
-            'statuses' => TaskStatusResource::collection(TaskStatus::query()->ordered()->get())->resolve(),
+            'statuses' => TaskStatusResource::listFor($project, $request),
             'priorities' => TaskPriority::options(),
             'templates' => TaskTemplate::options($user),
             'filters' => $filters,
@@ -166,7 +165,7 @@ final class ProjectController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>} $data */
+        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>} $data */
         $data = $request->validated();
 
         $save->handle($user, $data, $project);

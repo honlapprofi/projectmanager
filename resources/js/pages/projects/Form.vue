@@ -35,6 +35,7 @@ const props = defineProps<{
     workspaces: { id: number; name: string }[];
     users: PickUser[];
     ownerRoles: string[];
+    statuses: { id: number; name: string; color: string }[];
 }>();
 
 const form = useForm({
@@ -50,6 +51,12 @@ const form = useForm({
     due_date: props.project?.due_date ?? '',
     owner_id: props.project?.owner_id ?? null,
     member_ids: props.project?.member_ids ?? ([] as number[]),
+    status_names: Object.fromEntries(
+        props.statuses.map((s) => [
+            s.id,
+            props.project?.status_names?.[s.id] ?? '',
+        ]),
+    ) as Record<number, string>,
 });
 
 const owners = computed(() =>
@@ -194,6 +201,46 @@ function submit(): void {
                     :locked="form.owner_id ? [form.owner_id] : []"
                 />
                 <InputError :message="form.errors.member_ids" />
+            </div>
+
+            <div class="grid gap-3 rounded-xl border bg-card p-4 sm:p-6">
+                <h2 class="font-semibold">
+                    {{ t('projects.status_names') }}
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    {{ t('projects.status_names_hint') }}
+                </p>
+                <div
+                    v-for="status in statuses"
+                    :key="status.id"
+                    class="grid items-center gap-2 sm:grid-cols-[12rem_1fr]"
+                >
+                    <Label
+                        :for="`p-status-${status.id}`"
+                        class="flex items-center gap-2"
+                    >
+                        <span
+                            class="size-2.5 shrink-0 rounded-full"
+                            :style="{ backgroundColor: status.color }"
+                            aria-hidden="true"
+                        />
+                        {{ status.name }}
+                    </Label>
+                    <Input
+                        :id="`p-status-${status.id}`"
+                        v-model="form.status_names[status.id]"
+                        maxlength="60"
+                        :placeholder="status.name"
+                    />
+                    <InputError
+                        :message="
+                            (form.errors as Record<string, string>)[
+                                `status_names.${status.id}`
+                            ]
+                        "
+                        class="sm:col-start-2"
+                    />
+                </div>
             </div>
 
             <div class="flex flex-wrap gap-2">

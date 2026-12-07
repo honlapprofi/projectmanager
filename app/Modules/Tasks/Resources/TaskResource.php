@@ -30,7 +30,9 @@ final class TaskResource extends JsonResource
             'parent_id' => $this->parent_id,
             'title' => $this->title,
             'description' => $this->description,
-            'status' => $this->whenLoaded('status', fn () => TaskStatusResource::make($this->status)->resolve($request)),
+            'status' => $this->whenLoaded('status', fn () => TaskStatusResource::make($this->status)
+                ->forProject($this->relationLoaded('project') ? $this->project : null)
+                ->resolve($request)),
             'status_id' => $this->status_id,
             'priority' => $this->priority->value,
             'priority_label' => $this->priority->label(),
