@@ -10,7 +10,9 @@ import type { Task, TaskStatus } from '@/types';
 /**
  * Kanban-tábla: oszloponként egy státusz, a kártyák húzással mozgathatók
  * oszlopok között és oszlopon belül. Érintőképernyőn rövid nyomva tartás
- * után indul a húzás, így a görgetés nem akad.
+ * után indul a húzás, így a görgetés nem akad. Asztali nézetben az oszlopok
+ * egyenlő arányban kitöltik a teljes szélességet (bármennyi oszlop esetén),
+ * 16rem alá nem szűkülnek, ilyenkor vízszintesen görget a tábla.
  */
 const props = defineProps<{
     tasks: Task[];
@@ -65,12 +67,12 @@ function onEnd(event: SortableEnd): void {
 
 <template>
     <div
-        class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0"
+        class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overflow-y-hidden px-4 pb-2 md:mx-0 md:scroll-px-0 md:px-0"
     >
         <section
             v-for="column in columns"
             :key="column.status.id"
-            class="flex w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-xl border bg-muted/40 sm:w-72"
+            class="flex w-[85vw] max-w-80 shrink-0 snap-start flex-col rounded-xl border bg-muted/40 sm:w-auto sm:max-w-none sm:min-w-64 sm:flex-1 sm:basis-0"
         >
             <header class="flex items-center gap-2 px-3 py-2.5">
                 <span
