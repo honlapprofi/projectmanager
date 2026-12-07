@@ -110,3 +110,19 @@ php artisan cache:clear                                      # a túl sok prób�
 ```
 
 Ha az e-mail-cím nem létezik, a parancs kiírja a meglévő fiókokat.
+
+## Projektek átvitele egy másik telepítésből (pl. helyiből élesre)
+
+A meglévő adatokat nem írja felül: csak új sorokat hoz létre, új azonosítókkal.
+
+1. A forrásgépen: `php artisan app:export-projects` (csak bizonyos projektek: `--project=3 --project=5`). A csomag a `files/exports/` mappába kerül.
+2. A zipet töltsd fel a szerverre, például a `files/exports/` mappába.
+3. Próbafuttatás, ami semmit nem ment, csak kiírja, mi kerülne be:
+   ```bash
+   php artisan app:import-projects files/exports/projektek-....zip --dry-run
+   ```
+4. Ha rendben van, betöltés: ugyanez `--dry-run` nélkül.
+
+Mit visz át: munkatereket (azonos nevű meglévőbe tölt), projekteket a tagsággal és a projektenkénti státusznevekkel, feladatokat és részfeladatokat a felelősökkel, kommenteket, csatolmányokat a fájlokkal, lezárt időbejegyzéseket, sablonokat (az azonos nevűek kimaradnak). Nem viszi át a jelszavakat, a 2FA adatokat, az eseménynaplót, az értesítéseket és a futó időzítőket.
+
+Felhasználók: e-mail-cím szerint párosít. Akinek nincs párja, a főadminhoz kerül (`--fallback=email` másik fiókot ad meg, `--create-users` jelszó nélküli új fiókot hoz létre, ők `app:reset-password` paranccsal vagy az Admin felületről kapnak jelszót). Átirányítás: `--map=helyi@pelda.hu=eles@pelda.hu`. A státuszokat név szerint párosítja, az eltérést a próbafuttatás jelzi.
