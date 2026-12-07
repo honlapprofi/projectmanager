@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import { CodeXml, Folder, Plus, Search } from '@lucide/vue';
+import {
+    ChevronRight,
+    ChevronsDownUp,
+    ChevronsUpDown,
+    CodeXml,
+    Folder,
+    FolderOpen,
+    Plus,
+    Search,
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/app/EmptyState.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
@@ -107,6 +116,44 @@ const groups = computed(() => {
         .map(([name, items]) => ({ name, items }));
 });
 
+/**
+ * Lenyitott mappák. Alapból minden mappa össze van csukva; kereséskor vagy
+ * szűréskor a találatokat tartalmazó mappák automatikusan kinyílnak.
+ */
+const openFolders = ref(new Set<string>());
+const filtering = computed(() =>
+    Boolean(query.value.trim() || language.value || folder.value),
+);
+
+function groupKey(name: string): string {
+    return name || NO_FOLDER;
+}
+
+function isFolderOpen(name: string): boolean {
+    return filtering.value || openFolders.value.has(groupKey(name));
+}
+
+function toggleFolder(name: string): void {
+    const next = new Set(openFolders.value);
+    const key = groupKey(name);
+
+    if (next.has(key)) {
+        next.delete(key);
+    } else {
+        next.add(key);
+    }
+
+    openFolders.value = next;
+}
+
+const allOpen = computed(() => groups.value.every((g) => isFolderOpen(g.name)));
+
+function toggleAll(): void {
+    openFolders.value = allOpen.value
+        ? new Set()
+        : new Set(groups.value.map((g) => groupKey(g.name)));
+}
+
 const open = ref(false);
 const editing = ref<CodeSnippet | null>(null);
 
@@ -211,31 +258,79 @@ function submit(): void {
                 </NativeSelect>
             </div>
 
+            <div
+                v-if="filtered.length && !filtering"
+                class="-mb-2 flex justify-end"
+            >
+                <Button variant="ghost" size="sm" @click="toggleAll">
+                    <ChevronsDownUp v-if="allOpen" />
+                    <ChevronsUpDown v-else />
+                    {{
+                        allOpen
+                            ? t('snippets.collapse_all')
+                            : t('snippets.expand_all')
+                    }}
+                </Button>
+            </div>
+
             <p v-if="!filtered.length" class="text-sm text-muted-foreground">
                 {{ t('snippets.no_match') }}
             </p>
 
             <section
-                v-for="group in groups"
+                v-for="(group, gi) in groups"
                 :key="group.name || NO_FOLDER"
                 class="grid gap-2"
             >
-                <h2
-                    class="flex items-center gap-2 text-sm font-semibold text-muted-foreground"
-                >
-                    <Folder class="size-4 text-[#00a3bc]" aria-hidden="true" />
-                    {{ group.name || t('snippets.no_folder') }}
-                    <span class="font-normal">
-                        ·
-                        {{ t('snippets.count', { count: group.items.length }) }}
-                    </span>
+                <h2>
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2.5 text-left text-sm font-semibold hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        :aria-expanded="isFolderOpen(group.name)"
+                        :aria-controls="`snippet-folder-${gi}`"
+                        @click="toggleFolder(group.name)"
+                    >
+                        <ChevronRight
+                            class="size-4 shrink-0 text-muted-foreground transition-transform"
+                            :class="{ 'rotate-90': isFolderOpen(group.name) }"
+                            aria-hidden="true"
+                        />
+                        <FolderOpen
+                            v-if="isFolderOpen(group.name)"
+                            class="size-4 shrink-0 text-[#00a3bc]"
+                            aria-hidden="true"
+                        />
+                        <Folder
+                            v-else
+                            class="size-4 shrink-0 text-[#00a3bc]"
+                            aria-hidden="true"
+                        />
+                        <span class="min-w-0 flex-1 truncate">{{
+                            group.name || t('snippets.no_folder')
+                        }}</span>
+                        <span
+                            class="shrink-0 text-xs font-normal text-muted-foreground"
+                        >
+                            {{
+                                t('snippets.count', {
+                                    count: group.items.length,
+                                })
+                            }}
+                        </span>
+                    </button>
                 </h2>
-                <SnippetItem
-                    v-for="snippet in group.items"
-                    :key="snippet.id"
-                    :snippet="snippet"
-                    @edit="openDialog"
-                />
+                <div
+                    v-if="isFolderOpen(group.name)"
+                    :id="`snippet-folder-${gi}`"
+                    class="grid gap-2 pl-3 sm:pl-5"
+                >
+                    <SnippetItem
+                        v-for="snippet in group.items"
+                        :key="snippet.id"
+                        :snippet="snippet"
+                        @edit="openDialog"
+                    />
+                </div>
             </section>
         </template>
     </div>

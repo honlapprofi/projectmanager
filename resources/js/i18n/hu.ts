@@ -284,6 +284,8 @@ export const hu = {
         copied: 'A kód a vágólapra került.',
         copy_failed:
             'Nem sikerült másolni. Jelöld ki a kódot, és másold kézzel.',
+        expand_all: 'Minden mappa kinyitása',
+        collapse_all: 'Minden mappa összecsukása',
         expand: 'Kód megnyitása',
         collapse: 'Kód becsukása',
         lines: ':count sor',
