@@ -98,38 +98,40 @@
 }
 
 .dark {
-    --background: rgba(43, 43, 43, 1);
-    --foreground: oklch(0.985 0 0);
-    --card: #1a1a1a;
-    --card-foreground: oklch(0.985 0 0);
-    --popover: #1a1a1a;
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    /* Sötét navy / türkiz színvilág (a jóváhagyott minta alapján). */
+    --background: #0c2338;
+    --foreground: #e6f1fa;
+    --card: rgb(8 24 42 / 0.62);
+    --card-foreground: #e6f1fa;
+    --popover: #0d2338;
+    --popover-foreground: #e6f1fa;
+    --primary: #22c3e6;
+    --primary-foreground: #04192b;
+    --secondary: #12304a;
+    --secondary-foreground: #e6f1fa;
+    --muted: #12304a;
+    --muted-foreground: #9db4c8;
+    --accent: #143652;
+    --accent-foreground: #f2f9ff;
     --destructive: rgba(255, 0, 5, 1);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
+    --border: rgb(56 189 248 / 0.16);
+    --input: rgb(56 189 248 / 0.2);
+    --ring: #22c3e6;
+    --field: rgb(5 17 31 / 0.6);
+    --chart-1: #22c3e6;
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --sidebar: #0a1a2e;
+    --sidebar-foreground: #e6f1fa;
+    --sidebar-primary: #22c3e6;
+    --sidebar-primary-foreground: #04192b;
+    --sidebar-accent: rgb(34 195 230 / 0.18);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgb(56 189 248 / 0.12);
+    --sidebar-ring: #22c3e6;
 }
 
 @layer base {
@@ -143,47 +145,51 @@
 }
 
 /*
-| Belépési felület: sötét, lila-rózsaszín átmenetes színvilág.
+| Belépési felület: sötét navy / türkiz színvilág, hullámos háttérfénnyel.
 | Mindig sötét, a felhasználó témaválasztásától függetlenül.
 */
 .auth-theme {
-    --background: #0d0f1a;
-    --foreground: #f4f4f8;
-    --card: rgb(23 25 40 / 0.72);
-    --card-foreground: #f4f4f8;
-    --popover: #171928;
-    --popover-foreground: #f4f4f8;
-    --primary: #a855f7;
-    --primary-foreground: #ffffff;
-    --secondary: #23263a;
-    --secondary-foreground: #f4f4f8;
-    --muted: #23263a;
-    --muted-foreground: #b4b7cc;
-    --accent: #2a2d45;
+    --background: #091d33;
+    --foreground: #e6f1fa;
+    --card: rgb(8 24 42 / 0.7);
+    --card-foreground: #e6f1fa;
+    --popover: #0d2338;
+    --popover-foreground: #e6f1fa;
+    --primary: #22c3e6;
+    --primary-foreground: #04192b;
+    --secondary: #12304a;
+    --secondary-foreground: #e6f1fa;
+    --muted: #12304a;
+    --muted-foreground: #9db4c8;
+    --accent: #143652;
     --accent-foreground: #ffffff;
-    --border: rgb(255 255 255 / 0.1);
-    --input: rgb(255 255 255 / 0.14);
-    --ring: #c084fc;
+    --border: rgb(56 189 248 / 0.16);
+    --input: rgb(56 189 248 / 0.22);
+    --ring: #22c3e6;
     --destructive: rgba(255, 0, 5, 1);
 
     color-scheme: dark;
     background-color: var(--background);
     background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M0 330 C 300 250 600 390 900 300 S 1200 240 1200 240 L1200 400 L0 400 Z' fill='%2322c3e6' fill-opacity='0.06'/%3E%3Cpath d='M0 360 C 320 300 640 400 940 330 S 1200 290 1200 290 L1200 400 L0 400 Z' fill='%2322c3e6' fill-opacity='0.06'/%3E%3Cpath d='M300 330 C 560 260 860 330 1200 210' fill='none' stroke='%2367e8f9' stroke-opacity='0.16' stroke-width='2'/%3E%3C/svg%3E"),
         radial-gradient(
-            60rem 40rem at 15% -10%,
-            rgb(139 92 246 / 0.35),
+            55rem 35rem at 10% -10%,
+            rgb(30 140 190 / 0.35),
             transparent 60%
         ),
         radial-gradient(
             50rem 35rem at 100% 110%,
-            rgb(236 72 153 / 0.28),
+            rgb(34 195 230 / 0.22),
             transparent 60%
         ),
-        radial-gradient(
-            30rem 25rem at 85% 10%,
-            rgb(249 115 22 / 0.12),
-            transparent 70%
-        );
+        linear-gradient(160deg, #0f2e4b 0%, #0b2440 45%, #071a2d 100%);
+    background-repeat: no-repeat;
+    background-size:
+        100% 40%,
+        auto,
+        auto,
+        auto;
+    background-position: bottom, center, center, center;
     color: var(--foreground);
 }
 
@@ -191,33 +197,28 @@
     background: var(--card);
     border: 1px solid var(--border);
     box-shadow:
-        0 0 0 1px rgb(168 85 247 / 0.08),
-        0 30px 80px -20px rgb(124 58 237 / 0.45);
+        0 0 0 1px rgb(34 195 230 / 0.08),
+        0 30px 80px -20px rgb(8 145 178 / 0.5);
     backdrop-filter: blur(16px);
 }
 
 .auth-theme .auth-gradient-text {
-    background: linear-gradient(90deg, #c084fc 0%, #f472b6 55%, #fb923c 100%);
+    background: linear-gradient(90deg, #67e8f9 0%, #22c3e6 55%, #38bdf8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 
 .auth-theme [data-slot='input'] {
-    background-color: rgb(255 255 255 / 0.04);
+    background-color: rgb(5 17 31 / 0.6);
 }
 
 .auth-theme
     [data-slot='button']:is([data-variant='default'], :not([data-variant])) {
-    background-image: linear-gradient(
-        90deg,
-        #7c3aed 0%,
-        #c026d3 55%,
-        #db2777 100%
-    );
+    background-image: linear-gradient(135deg, #2fd0ef 0%, #18a9d8 100%);
     border: 0;
-    color: #fff;
-    box-shadow: 0 10px 30px -10px rgb(192 38 211 / 0.6);
+    color: #04192b;
+    box-shadow: 0 10px 30px -10px rgb(34 195 230 / 0.6);
     transition:
         filter 0.15s ease,
         box-shadow 0.15s ease;
@@ -229,15 +230,15 @@
         :not([data-variant])
     ):hover {
     filter: brightness(1.1);
-    box-shadow: 0 12px 34px -8px rgb(192 38 211 / 0.75);
+    box-shadow: 0 12px 34px -8px rgb(34 195 230 / 0.75);
 }
 
 .auth-theme a:not([data-slot='button']) {
-    color: #d8b4fe;
+    color: #67e8f9;
 }
 
 .auth-theme a:not([data-slot='button']):hover {
-    color: #f0abfc;
+    color: #a5f3fc;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -247,10 +248,43 @@
 }
 
 /*
-| Sötét témában a tartalmi részen az űrlapmezők a kártya színét kapják,
-| hogy ne olvadjanak bele a háttérbe. (Rétegen kívül, hogy felülírja a
-| komponensek dark:bg-input/30 osztályát.)
+| Sötét téma (rétegen kívül, hogy felülírja a komponensek dark: osztályait):
+| - a tartalmi rész háttere mély navy átmenet, a jobb alsó sarokban finom
+|   hullámos fénnyel;
+| - az űrlapmezők sötét, enyhén áttetsző háttért kapnak;
+| - a kártyák áttetszők, finom elmosással;
+| - az elsődleges gombok türkiz átmenetet kapnak;
+| - az aktív menüpont türkiz átmenetes kiemelést kap.
 */
+.dark [data-slot='sidebar-inset'] {
+    background-color: var(--background);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M0 330 C 300 250 600 390 900 300 S 1200 240 1200 240 L1200 400 L0 400 Z' fill='%2322c3e6' fill-opacity='0.05'/%3E%3Cpath d='M0 360 C 320 300 640 400 940 330 S 1200 290 1200 290 L1200 400 L0 400 Z' fill='%2322c3e6' fill-opacity='0.05'/%3E%3Cpath d='M300 330 C 560 260 860 330 1200 210' fill='none' stroke='%2367e8f9' stroke-opacity='0.12' stroke-width='2'/%3E%3C/svg%3E"),
+        radial-gradient(
+            60rem 30rem at 100% 100%,
+            rgb(34 195 230 / 0.14),
+            transparent 65%
+        ),
+        radial-gradient(
+            50rem 30rem at 0% 0%,
+            rgb(30 120 170 / 0.22),
+            transparent 60%
+        ),
+        linear-gradient(160deg, #0f2e4b 0%, #0b2440 45%, #091d33 100%);
+    background-repeat: no-repeat;
+    background-size:
+        100% 45%,
+        auto,
+        auto,
+        auto;
+    background-position:
+        bottom right,
+        center,
+        center,
+        center;
+    background-attachment: local;
+}
+
 .dark
     [data-slot='sidebar-inset']
     :is(
@@ -264,5 +298,32 @@
         textarea,
         [data-slot='select-trigger']
     ) {
-    background-color: var(--card);
+    background-color: var(--field);
+}
+
+.dark [data-slot='sidebar-inset'] .bg-card {
+    backdrop-filter: blur(6px);
+}
+
+.dark [data-slot='button']:is([data-variant='default'], :not([data-variant])) {
+    background-image: linear-gradient(135deg, #2fd0ef 0%, #18a9d8 100%);
+    color: #04192b;
+    box-shadow: 0 8px 24px -12px rgb(34 195 230 / 0.7);
+}
+
+.dark
+    [data-slot='button']:is(
+        [data-variant='default'],
+        :not([data-variant])
+    ):hover {
+    filter: brightness(1.08);
+}
+
+.dark [data-sidebar='menu-button'][data-active='true'] {
+    background-image: linear-gradient(
+        90deg,
+        rgb(14 165 200 / 0.45) 0%,
+        rgb(14 165 200 / 0.12) 100%
+    );
+    box-shadow: inset 0 0 0 1px rgb(56 189 248 / 0.18);
 }
