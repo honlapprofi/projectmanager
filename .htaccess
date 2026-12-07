@@ -1,2 +1,17 @@
-# Biztonsági háló: ha a webes gyökér tévesen a projekt mappájára mutatna.
-Require all denied
+# Biztonsági háló arra az esetre, ha a webes gyökér tévesen a projekt mappájára
+# mutatna (helyesen a public/ mappára kell). Ilyenkor itt minden kérés tiltott,
+# kivéve ami a public/ mappába esik.
+#
+# Szándékosan nem "Require all denied": az Apache és a LiteSpeed a szülőmappák
+# .htaccess fájljait is érvényesíti, így az a helyesen beállított public/
+# webgyökeret is letiltaná. Az átírási szabályokat viszont csak a legmélyebb
+# .htaccess-ből veszik, ezért ez a szabály a public/ alatt nem hat.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # mod_rewrite nélkül nincs biztonságos részleges tiltás: inkább minden zárva.
+    Require all denied
+</IfModule>

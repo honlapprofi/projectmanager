@@ -20,6 +20,12 @@ Töltsd fel a teljes projektet (a `node_modules`, `.env`, `tests` és `.git` kiv
 4. cPanel > MultiPHP INI Editor: a csatolmányokhoz `upload_max_filesize = 20M`, `post_max_size = 210M` (10 fájl egyszerre), `max_file_uploads = 20`. A limit az `.env` `ATTACHMENT_MAX_KB` értékével állítható. A fájlok a webrooton kívüli `files/attachments` mappába kerülnek, ezt a mentési tervbe is vegye bele.
 5. cPanel > SSL/TLS Status: AutoSSL tanúsítvány az aldomainre. A `public/.htaccess` HTTPS-re irányít.
 
+### A projekt gyökerében lévő .htaccess
+
+A projekt gyökerében lévő `.htaccess` biztonsági háló arra az esetre, ha a Document Root tévesen a projekt mappájára mutatna. Ilyenkor minden kérést tilt, kivéve a `public/` alattiakat. Átírási szabállyal (`RewriteRule ^ - [F]`) tilt, nem `Require all denied` sorral. Az Apache és a LiteSpeed ugyanis a szülőmappák `.htaccess` fájljait is érvényesíti, ezért a `Require all denied` a helyesen beállított `public` webgyökeret is letiltaná: minden kérésre 403 jönne. Az átírási szabályokat viszont mindkét szerver csak a legmélyebb `.htaccess`-ből veszi, így a `public/.htaccess` mellett ez a szabály nem hat. A fájlt ne töröld és ne nevezd át.
+
+Ellenőrzés a telepítés után: `curl -sI https://AZ-ALDOMAIN/robots.txt` válasza 200 legyen.
+
 ## 3. Adatbázis
 
 cPanel > MySQL Databases: új adatbázis és felhasználó, minden jogosultsággal az adatbázisra.
