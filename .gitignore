@@ -56,3 +56,6 @@ yarn-error.log
 # Naplók és helyi szerkesztő-maradványok
 *.log
 Thumbs.db
+
+# A Local (Flywheel) által generált környezeti fájl
+/.envrc
