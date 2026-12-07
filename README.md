@@ -4,15 +4,16 @@ Magyar nyelvű, ClickUp-szerű projekt- és feladatkezelő cPaneles tárhelyre.
 
 **Technológia:** PHP 8.4, Laravel 13, MySQL/MariaDB, Vue 3 + TypeScript, Inertia, Tailwind CSS 4, Vite.
 
-## Mit tud az 1. változat
+## Funkciók röviden
 
-- Belépés, kilépés, elfelejtett jelszó, kötelező kétlépcsős azonosítás (Google Authenticator és társai) helyreállító kódokkal.
-- Spamszűrés a nyilvános űrlapokon (rejtett mező és aláírt időbélyeg), belépési korlátozás, Argon2id jelszó-hash.
-- Nincs nyilvános regisztráció: az admin hozza létre a fiókokat, a felhasználó e-mailben kap beállító linket.
-- Szerepkörök: Admin, Munkatárs, Ügyfél, plusz projektszintű hozzáférés (csak a tagok látják a projektet).
-- Munkaterek, projektek (tagok, felelős, archiválás), feladatok (státusz, prioritás, határidők, felelősök, részfeladatok előkészítve).
-- Listanézet szűréssel és rendezéssel, áttekintő (dashboard), keresés.
-- Admin felület: felhasználók, feladatstátuszok, SMTP beállítás tesztlevéllel, adatbázismentés letöltéssel, eseménynapló.
+- Belépés kötelező kétlépcsős azonosítással, spamszűrés, meghívásos fiókok (nincs nyilvános regisztráció), főadmin védelem.
+- Szerepkörök: Admin, Munkatárs, Ügyfél, projektszintű hozzáféréssel. Ügyfél elől rejtett belső kommentek és csatolmányok.
+- Munkaterek, projektek (tagok, felelős, archiválás, projektenkénti egyedi státusznevek).
+- Feladatok státusszal, prioritással, határidőkkel, felelősökkel és részfeladatokkal. Lista, Kanban tábla (húzással) és naptár nézet.
+- Kommentek @említéssel és értesítéssel, csatolmányok, időmérés (start/stop és kézi), feladatsablonok, ismétlődő feladatok.
+- Saját feladataim, áttekintő, keresés, N billentyű (új feladat) és Ctrl+K parancspaletta.
+- Admin: felhasználók, feladatstátuszok, SMTP tesztlevéllel, napi és kézi adatbázismentés, eseménynapló törléssel.
+- Világos és sötét (navy/türkiz) téma.
 
 ## Dokumentáció
 
