@@ -43,3 +43,16 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Minden helyi környezeti fájl kimarad, csak a minta kerül a repóba
+.env.*
+!.env.example
+
+# Adatbázis-mentések és dumpok, bárhol is legyenek
+*.sql
+*.sql.gz
+*.dump
+
+# Naplók és helyi szerkesztő-maradványok
+*.log
+Thumbs.db
