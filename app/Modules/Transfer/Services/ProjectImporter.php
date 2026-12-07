@@ -33,6 +33,22 @@ final class ProjectImporter
      */
     public const array USER_COLUMNS = ['owner_id', 'created_by', 'updated_by', 'user_id', 'added_by', 'assigned_by'];
 
+    /**
+     * Táblánként csak ezek az oszlopok tölthetők be a csomagból; minden más
+     * kulcsot (pl. egy kézzel szerkesztett csomagban) figyelmen kívül hagyunk.
+     */
+    private const array COLUMNS = [
+        'workspaces' => ['name', 'description', 'color', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+        'projects' => ['workspace_id', 'name', 'description', 'color', 'status_names', 'start_date', 'due_date', 'archived_at', 'owner_id', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+        'project_user' => ['project_id', 'user_id', 'added_by', 'created_at', 'updated_at'],
+        'tasks' => ['project_id', 'parent_id', 'status_id', 'title', 'description', 'priority', 'recurrence', 'recurred_task_id', 'start_date', 'due_date', 'position', 'completed_at', 'owner_id', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+        'task_user' => ['task_id', 'user_id', 'assigned_by', 'created_at', 'updated_at'],
+        'task_comments' => ['task_id', 'user_id', 'body', 'is_internal', 'mentions', 'created_at', 'updated_at'],
+        'task_attachments' => ['task_id', 'comment_id', 'user_id', 'disk', 'path', 'original_name', 'mime_type', 'size', 'checksum', 'is_internal', 'created_at', 'updated_at'],
+        'time_entries' => ['task_id', 'user_id', 'started_at', 'ended_at', 'duration_seconds', 'note', 'created_at', 'updated_at'],
+        'task_templates' => ['name', 'title', 'description', 'priority', 'due_in_days', 'subtasks', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+    ];
+
     /** @var array<int, int> */
     private array $users = [];
 
@@ -252,7 +268,8 @@ final class ProjectImporter
             }
         }
 
-        $this->columns[$table] ??= Schema::getColumnListing($table);
+        // Engedélyezett oszlopok, és ezek közül is csak a céltáblában létezők.
+        $this->columns[$table] ??= array_values(array_intersect(self::COLUMNS[$table] ?? [], Schema::getColumnListing($table)));
         $values = array_intersect_key($row, array_flip($this->columns[$table]));
 
         $id = DB::table($table)->insertGetId($values);
@@ -319,7 +336,12 @@ final class ProjectImporter
      */
     private function createUser(array $source, string $email): User
     {
-        $role = RoleSlug::tryFrom(Cast::string($source['role'] ?? null)) ?? RoleSlug::Staff;
+        // A csomagban szereplő szerepkörnek nem hiszünk: admin jogot import
+        // soha nem ad. Ügyfél ügyfél marad, mindenki más munkatárs lesz;
+        // magasabb jogot csak egy admin adhat az Admin felületen.
+        $role = RoleSlug::tryFrom(Cast::string($source['role'] ?? null)) === RoleSlug::Client
+            ? RoleSlug::Client
+            : RoleSlug::Staff;
 
         $user = new User([
             'name' => Cast::string($source['name'] ?? null, $email),
@@ -328,7 +350,7 @@ final class ProjectImporter
             'role_id' => Role::idFor($role),
             'is_active' => true,
         ]);
-        $user->forceFill(['email_verified_at' => now()])->save();
+        $user->save();
 
         return $user;
     }

@@ -120,7 +120,9 @@ it('maps unknown users to the fallback, a --map target or new accounts', functio
 
     // --create-users: új fiók jön létre.
     $this->artisan('app:import-projects', ['path' => $path, '--force' => true, '--create-users' => true])->assertSuccessful();
-    expect(User::query()->where('email', $sourceEmail)->exists())->toBeTrue();
+    $created = User::query()->where('email', $sourceEmail)->sole();
+    expect($created->isAdmin())->toBeFalse()
+        ->and($created->email_verified_at)->toBeNull();
 
     @unlink($path);
 });
@@ -138,4 +140,27 @@ it('refuses to import when the target has no users or the file is not an export'
 
     @unlink($path);
     @unlink($bogus);
+});
+
+it('never grants admin rights or unknown columns from a tampered package', function (): void {
+    ['path' => $path] = exportedProject();
+
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $manifest = json_decode((string) $zip->getFromName('manifest.json'), true);
+    $manifest['users'][] = ['id' => 999999, 'name' => 'Betolakodo', 'email' => 'betolakodo@example.com', 'role' => 'admin'];
+    $manifest['tables']['task_user'][] = ['id' => 999999, 'task_id' => $manifest['tables']['tasks'][0]['id'], 'user_id' => 999999];
+    $manifest['tables']['projects'][0]['deleted_at'] = null;
+    $manifest['tables']['projects'][0]['id_hack'] = 1;
+    $manifest['tables']['tasks'][0]['deleted_at'] = '2026-01-01 00:00:00';
+    $zip->addFromString('manifest.json', json_encode($manifest));
+    $zip->close();
+
+    $this->artisan('app:import-projects', ['path' => $path, '--force' => true, '--create-users' => true])->assertSuccessful();
+
+    $intruder = User::query()->where('email', 'betolakodo@example.com')->sole();
+    expect($intruder->isAdmin())->toBeFalse()
+        ->and(Task::withTrashed()->whereNotNull('deleted_at')->count())->toBe(0);
+
+    @unlink($path);
 });
