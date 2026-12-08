@@ -100,3 +100,13 @@ it('shows an error instead of success when resending fails', function (): void {
         ->assertRedirect()
         ->assertInertiaFlash('toast.type', 'error');
 });
+
+it('uses the application name from the configuration in the subject', function (): void {
+    useArrayMailer();
+    config()->set('app.name', 'Honlap-profi Projektkezelő');
+    $user = staff();
+
+    $this->actingAs(admin())->post(route('admin.users.invitation', $user))->assertRedirect();
+
+    expect(sentEmails()[0]->getSubject())->toBe('Elkészült a fiókja: Honlap-profi Projektkezelő');
+});

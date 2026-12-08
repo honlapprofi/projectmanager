@@ -7,7 +7,7 @@ defineProps<{
     description?: string;
 }>();
 
-const appName = import.meta.env.VITE_APP_NAME || 'Projektkezelő';
+const appName = import.meta.env.VITE_APP_NAME || 'Honlap-profi Projektkezelő';
 </script>
 
 <template>
