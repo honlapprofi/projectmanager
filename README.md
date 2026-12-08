@@ -21,6 +21,7 @@ Magyar nyelvű, ClickUp-szerű projekt- és feladatkezelő cPaneles tárhelyre.
 - [Architektúra](docs/architecture.md): modulok, rétegek, adatmodell, biztonság.
 - [Fejlesztés](docs/development.md): helyi környezet, parancsok, tesztek, kódminőség.
 - [Telepítés cPanelre](docs/deployment-cpanel.md): aldomain, .env, cron, mentés, frissítés.
+- [Csomagfrissítés](docs/csomagfrissites.md): Composer és npm csomagok frissítése, biztonsági ellenőrzés.
 
 ## Gyors indulás (fejlesztés)
 

@@ -8,6 +8,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Modules\Auth\Middleware\EnsureTwoFactorIsEnabled;
 use App\Modules\Auth\Middleware\EnsureUserIsActive;
 use App\Modules\Auth\Middleware\HoneypotProtection;
+use App\Modules\Auth\Middleware\ThrottleAuthEndpoints;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -31,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(prepend: [
             SecurityHeaders::class,
         ], append: [
+            // Általános korlát minden webes kérésre (AppServiceProvider: "web").
+            'throttle:web',
+            ThrottleAuthEndpoints::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

@@ -60,14 +60,25 @@ final class TaskRequest extends FormRequest
                 'integer',
                 Rule::exists('project_user', 'user_id')->where('project_id', $project->id),
             ],
-            // Alfeladatokhoz előkészítve: a szülő ugyanabban a projektben legyen.
+            // A szülő ugyanabban a projektben lévő főfeladat legyen (egyszintű
+            // alfeladatok), és nem lehet maga a feladat: így nem jöhet létre
+            // körkörös szülő-gyerek hivatkozás.
             'parent_id' => [
                 'nullable', 'integer',
+                Rule::notIn(array_filter([$this->routeTaskId()])),
                 Rule::exists('tasks', 'id')->where(static fn (Builder $q) => $q
                     ->where('project_id', $project->id)
+                    ->whereNull('parent_id')
                     ->whereNull('deleted_at')),
             ],
         ];
+    }
+
+    private function routeTaskId(): ?int
+    {
+        $task = $this->route('task');
+
+        return $task instanceof Task ? $task->id : null;
     }
 
     public function project(): Project

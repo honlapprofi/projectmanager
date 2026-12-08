@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Transfer\Services;
 
 use App\Modules\Activity\Services\ActivityLogger;
+use App\Modules\Attachments\Actions\StoreAttachments;
 use App\Modules\Users\Enums\RoleSlug;
 use App\Modules\Users\Models\Role;
 use App\Modules\Users\Models\User;
@@ -208,7 +209,12 @@ final class ProjectImporter
                 continue;
             }
 
-            $extension = Str::lower(pathinfo(Cast::string($row['original_name'] ?? null), PATHINFO_EXTENSION));
+            // A név és a kiterjesztés a csomagból jön, ezért ugyanúgy tisztítjuk,
+            // mint egy webes feltöltésnél: a lemezre csak engedélyezett
+            // kiterjesztés kerülhet.
+            $row['original_name'] = StoreAttachments::cleanName(Cast::string($row['original_name'] ?? null));
+            $extension = Str::lower(pathinfo($row['original_name'], PATHINFO_EXTENSION));
+            $extension = in_array($extension, config()->array('projectmanager.attachments.extensions'), true) ? $extension : '';
             $path = trim($directory.'/'.Str::uuid()->toString().($extension !== '' ? '.'.$extension : ''), '/');
 
             if (! $dryRun) {

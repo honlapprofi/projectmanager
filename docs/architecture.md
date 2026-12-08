@@ -61,6 +61,7 @@ Az adatbázis UTC-ben tárol, a felület `Europe/Budapest` időzónában és mag
 - Kötelező kétlépcsős azonosítás (`AUTH_REQUIRE_2FA=all|admins|none`), helyreállító kódokkal.
 - Honeypot a belépésen, jelszó-visszaállításon és fiókbeállításon: rejtett mező és titkosított időbélyeg (min. 2 mp).
 - Belépési korlátozás e-mail + IP alapon, időzítés-kiegyenlítés nem létező fióknál, a jelszó-visszaállítás nem árulja el, létezik-e a cím.
+- Próbálkozási korlátok: általános korlát minden webes kérésre (percenként 240), és szigorúbb (percenként 10) az elfelejtett jelszó, a jelszó-visszaállítás, a jelszó-megerősítés és a kétlépcsős azonosítás kezelése útvonalain (`ThrottleAuthEndpoints`).
 - Letiltott felhasználó azonnal kijelentkeztetve; jelszócsere után a többi munkamenet törlődik.
 - Érzékeny admin műveletekhez (mentés letöltése, 2FA visszaállítása) újra meg kell adni a jelszót.
 - Titkosított munkamenet, Secure sütik, CSP noncével, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy.

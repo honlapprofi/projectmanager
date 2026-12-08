@@ -10,3 +10,32 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # PHP csomagok (composer.lock): hetente egy összevont javaslat a kisebb
+  # frissítésekről, a főverziók külön érkeznek.
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    groups:
+      composer-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Frontend csomagok (package-lock.json), ugyanígy.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"

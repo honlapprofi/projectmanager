@@ -116,6 +116,10 @@ final readonly class ProjectExporter
 
         $zip->close();
 
+        // A csomagban nevek, e-mail-címek, kommentek és fájlok vannak: csak a
+        // tulajdonos olvashatja.
+        @chmod($path, 0600);
+
         $counts = array_map(count(...), $tables);
         $counts['users'] = count($users);
         $counts['missing_files'] = $missing;
