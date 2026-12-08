@@ -6,11 +6,13 @@ namespace App\Modules\Users\Notifications;
 
 use App\Modules\Users\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-final class AccountSetupNotification extends Notification implements ShouldQueue
+/**
+ * Meghívó jelszóbeállító linkkel. Szándékosan nem sorból küldött (lásd SendAccountSetupLink).
+ */
+final class AccountSetupNotification extends Notification
 {
     use Queueable;
 

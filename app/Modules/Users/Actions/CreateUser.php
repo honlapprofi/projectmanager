@@ -6,6 +6,7 @@ namespace App\Modules\Users\Actions;
 
 use App\Modules\Activity\Services\ActivityLogger;
 use App\Modules\Users\Enums\RoleSlug;
+use App\Modules\Users\Exceptions\InvitationDeliveryFailed;
 use App\Modules\Users\Models\Role;
 use App\Modules\Users\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,12 @@ final readonly class CreateUser
     ) {}
 
     /**
+     * A felhasználó a levélküldés hibája esetén is létrejön; ilyenkor a
+     * meghívó a felhasználók listájából újraküldhető.
+     *
      * @param  array{name: string, email: string, role: string, password?: string|null, send_invitation?: bool}  $data
+     *
+     * @throws InvitationDeliveryFailed
      */
     public function handle(array $data): User
     {

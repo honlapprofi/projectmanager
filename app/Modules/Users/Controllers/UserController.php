@@ -11,6 +11,7 @@ use App\Modules\Users\Actions\ResetTwoFactor;
 use App\Modules\Users\Actions\SendAccountSetupLink;
 use App\Modules\Users\Actions\UpdateUser;
 use App\Modules\Users\Enums\RoleSlug;
+use App\Modules\Users\Exceptions\InvitationDeliveryFailed;
 use App\Modules\Users\Models\User;
 use App\Modules\Users\Requests\StoreUserRequest;
 use App\Modules\Users\Requests\UpdateUserRequest;
@@ -67,9 +68,16 @@ final class UserController extends Controller
     {
         /** @var array{name: string, email: string, role: string, password?: string|null, send_invitation?: bool} $data */
         $data = $request->validated();
-        $user = $createUser->handle($data);
 
-        $this->toast(__('users.created', ['name' => $user->name]));
+        try {
+            $user = $createUser->handle($data);
+            $this->toast(__('users.created', ['name' => $user->name]));
+        } catch (InvitationDeliveryFailed $exception) {
+            $this->toast(__('users.created_invitation_failed', [
+                'name' => $exception->user->name,
+                'error' => $exception->getMessage(),
+            ]), 'error');
+        }
 
         return to_route('admin.users.index');
     }
@@ -114,9 +122,15 @@ final class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        $sendSetupLink->handle($user);
-
-        $this->toast(__('users.invitation_sent', ['email' => $user->email]));
+        try {
+            $sendSetupLink->handle($user);
+            $this->toast(__('users.invitation_sent', ['email' => $user->email]));
+        } catch (InvitationDeliveryFailed $exception) {
+            $this->toast(__('users.invitation_failed', [
+                'email' => $user->email,
+                'error' => $exception->getMessage(),
+            ]), 'error');
+        }
 
         return back();
     }

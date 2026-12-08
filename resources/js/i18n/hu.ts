@@ -513,6 +513,7 @@ export const hu = {
                 updated: 'Felhasználó módosítva',
                 deleted: 'Felhasználó törölve',
                 invitation_sent: 'Meghívó elküldve',
+                invitation_failed: 'Meghívó küldése sikertelen',
                 two_factor_reset: 'Kétlépcsős azonosítás visszaállítva',
                 owner_set: 'Főadmin kijelölve',
             },
