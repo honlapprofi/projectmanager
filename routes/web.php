@@ -99,6 +99,12 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
         Route::post('users/{user}/invitation', [UserController::class, 'sendInvitation'])
             ->middleware('throttle:sensitive')
             ->name('users.invitation');
+        Route::post('users/{user}/suspend', [UserController::class, 'suspend'])
+            ->middleware('throttle:sensitive')
+            ->name('users.suspend');
+        Route::post('users/{user}/unsuspend', [UserController::class, 'unsuspend'])
+            ->middleware('throttle:sensitive')
+            ->name('users.unsuspend');
         Route::post('users/{user}/reset-two-factor', [UserController::class, 'resetTwoFactor'])
             ->middleware(RequirePassword::class)
             ->name('users.reset-two-factor');

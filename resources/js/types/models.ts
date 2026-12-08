@@ -22,6 +22,8 @@ export type AdminUser = UserSummary & {
     last_login_at: string | null;
     created_at: string | null;
     projects_count?: number;
+    open_tasks_count?: number;
+    can_suspend: boolean;
 };
 
 export type Workspace = {

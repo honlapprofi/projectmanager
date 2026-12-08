@@ -398,7 +398,15 @@ export const hu = {
         search_placeholder: 'Név vagy e-mail-cím…',
         all_roles: 'Minden szerepkör',
         active: 'Aktív',
-        inactive: 'Letiltva',
+        inactive: 'Felfüggesztve',
+        suspend: 'Felfüggesztés',
+        suspend_title: 'Felhasználó felfüggesztése',
+        suspend_description:
+            'A felhasználó azonnal kijelentkezik, és amíg fel nem oldod, nem tud belépni és nem kap értesítő leveleket. Semmi nem törlődik: a feladatai, hozzászólásai és projekttagságai megmaradnak.',
+        unsuspend: 'Feloldás',
+        unsuspend_title: 'Felfüggesztés feloldása',
+        unsuspend_description:
+            'A felhasználó újra be tud lépni a meglévő jelszavával és kétlépcsős azonosításával, és minden korábbi hozzáférése visszaáll.',
         last_login: 'Utolsó belépés',
         never: 'Még soha',
         two_factor: 'Kétlépcsős azonosítás',
@@ -410,7 +418,7 @@ export const hu = {
             'Csak akkor töltsd ki, ha új jelszót akarsz megadni.',
         owner: 'Főadmin',
         owner_hint:
-            'Ez a főadmin fiók: nem törölhető, nem tiltható le és nem fokozható le. Adatait csak a főadmin módosíthatja.',
+            'Ez a főadmin fiók: nem törölhető, nem függeszthető fel és nem fokozható le. Adatait csak a főadmin módosíthatja.',
         self_hint: 'A saját szerepkörödet és állapotodat nem módosíthatod.',
         send_invitation: 'Meghívó küldése',
         resend_invitation: 'Beállító link újraküldése',
@@ -420,7 +428,9 @@ export const hu = {
         actions_title: 'Fiókműveletek',
         delete_title: 'Felhasználó törlése',
         delete_description:
-            'A felhasználó nem tud többé belépni. A korábbi tevékenysége megmarad.',
+            'A felhasználó nem tud többé belépni, és a törlés a felületen nem vonható vissza. A korábbi tevékenysége megmarad. Ha csak a hozzáférését akarod megszüntetni, használd inkább a Felfüggesztést.',
+        delete_description_tasks:
+            'Figyelem: :count nyitott feladatnak felelőse, ezek törlés után felelős nélkül maradnak. A törlés a felületen nem vonható vissza. Ha csak a hozzáférését akarod megszüntetni, használd inkább a Felfüggesztést.',
         role_hint: {
             admin: 'Mindenhez hozzáfér, kezeli a felhasználókat és a rendszerbeállításokat.',
             staff: 'Projekteket hozhat létre, és dolgozhat azokban, amelyeknek tagja.',
@@ -512,6 +522,8 @@ export const hu = {
                 created: 'Felhasználó létrehozva',
                 updated: 'Felhasználó módosítva',
                 deleted: 'Felhasználó törölve',
+                suspended: 'Felhasználó felfüggesztve',
+                unsuspended: 'Felfüggesztés feloldva',
                 invitation_sent: 'Meghívó elküldve',
                 invitation_failed: 'Meghívó küldése sikertelen',
                 two_factor_reset: 'Kétlépcsős azonosítás visszaállítva',

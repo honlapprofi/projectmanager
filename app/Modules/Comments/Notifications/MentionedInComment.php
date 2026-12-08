@@ -5,18 +5,16 @@ declare(strict_types=1);
 namespace App\Modules\Comments\Notifications;
 
 use App\Modules\Users\Models\User;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Értesítés @említésről (rendszeren belül és e-mailben, sorból küldve).
+ * Értesítés @említésről (rendszeren belül és e-mailben). Nem sorból megy:
+ * a hozzászólás mentése után, a válasz elküldésekor küldjük el, mert élesben
+ * nincs megbízható sorfeldolgozó.
  */
-final class MentionedInComment extends Notification implements ShouldQueue
+final class MentionedInComment extends Notification
 {
-    use Queueable;
-
     public function __construct(
         public readonly int $commentId,
         public readonly int $taskId,

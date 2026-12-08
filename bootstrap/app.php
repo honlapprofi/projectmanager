@@ -9,6 +9,7 @@ use App\Modules\Auth\Middleware\EnsureTwoFactorIsEnabled;
 use App\Modules\Auth\Middleware\EnsureUserIsActive;
 use App\Modules\Auth\Middleware\HoneypotProtection;
 use App\Modules\Auth\Middleware\ThrottleAuthEndpoints;
+use App\Modules\Notifications\Middleware\FlushTaskChangeDigests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/Backups/Commands',
         __DIR__.'/../app/Modules/Users/Commands',
         __DIR__.'/../app/Modules/Transfer/Commands',
+        __DIR__.'/../app/Modules/Notifications/Commands',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
@@ -38,6 +40,8 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            // Esedékes e-mail értesítők a válasz után (cron nélkül is).
+            FlushTaskChangeDigests::class,
         ]);
 
         $middleware->alias([

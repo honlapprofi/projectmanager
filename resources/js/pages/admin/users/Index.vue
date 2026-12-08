@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Plus, Search, ShieldCheck, ShieldOff } from '@lucide/vue';
+import {
+    Ban,
+    Pencil,
+    Plus,
+    Search,
+    ShieldCheck,
+    ShieldOff,
+    UserCheck,
+} from '@lucide/vue';
 import { reactive, watch } from 'vue';
+import ConfirmAction from '@/components/app/ConfirmAction.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import Pagination from '@/components/app/Pagination.vue';
@@ -13,6 +22,8 @@ import {
     create as createUser,
     edit as editUser,
     index as usersIndex,
+    suspend as suspendUser,
+    unsuspend as unsuspendUser,
 } from '@/routes/admin/users';
 import type { AdminUser, Option, Paginated } from '@/types';
 
@@ -170,7 +181,44 @@ watch(filters, () => {
                                     : t('users.never')
                             }}
                         </td>
-                        <td class="px-4 py-2.5 text-right">
+                        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                            <template v-if="user.can_suspend">
+                                <ConfirmAction
+                                    v-if="user.is_active"
+                                    :action="suspendUser(user.id)"
+                                    :title="t('users.suspend_title')"
+                                    :description="
+                                        t('users.suspend_description')
+                                    "
+                                    :confirm-label="t('users.suspend')"
+                                >
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        :aria-label="t('users.suspend')"
+                                        :title="t('users.suspend')"
+                                        ><Ban
+                                    /></Button>
+                                </ConfirmAction>
+                                <ConfirmAction
+                                    v-else
+                                    :action="unsuspendUser(user.id)"
+                                    :title="t('users.unsuspend_title')"
+                                    :description="
+                                        t('users.unsuspend_description')
+                                    "
+                                    :confirm-label="t('users.unsuspend')"
+                                    :destructive="false"
+                                >
+                                    <Button
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        :aria-label="t('users.unsuspend')"
+                                        :title="t('users.unsuspend')"
+                                        ><UserCheck
+                                    /></Button>
+                                </ConfirmAction>
+                            </template>
                             <Button
                                 v-if="user.can_update"
                                 variant="ghost"

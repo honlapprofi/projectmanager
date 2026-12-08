@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tasks\Actions;
 
 use App\Modules\Activity\Services\ActivityLogger;
+use App\Modules\Notifications\Services\TaskChangeNotifier;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Tasks\Models\TaskStatus;
@@ -20,6 +21,7 @@ final readonly class SaveTask
     public function __construct(
         private ActivityLogger $activity,
         private CreateNextOccurrence $nextOccurrence,
+        private TaskChangeNotifier $notifier,
     ) {}
 
     /**
@@ -30,6 +32,7 @@ final readonly class SaveTask
         return DB::transaction(function () use ($actor, $project, $data, $task): Task {
             $isNew = $task === null;
             $task ??= new Task(['project_id' => $project->id, 'owner_id' => $actor->id]);
+            $before = $isNew ? null : $this->notifier->snapshot($task);
 
             $attributes = $data;
             unset($attributes['assignee_ids'], $attributes['template_id']);
@@ -64,6 +67,12 @@ final readonly class SaveTask
                 $task,
                 $isNew ? ['title' => $task->title] : ['changes' => $changes],
             );
+
+            if ($before === null) {
+                $this->notifier->created($task, $actor);
+            } else {
+                $this->notifier->updated($task, $before, $actor);
+            }
 
             return $task;
         });

@@ -38,6 +38,14 @@ final class UserPolicy
         return $this->canManageOther($actor, $user);
     }
 
+    /**
+     * Felfüggesztés és feloldás: saját magát és a főadmint senki nem függesztheti fel.
+     */
+    public function suspend(User $actor, User $user): bool
+    {
+        return $this->canManageOther($actor, $user);
+    }
+
     public function delete(User $actor, User $user): bool
     {
         return $this->canManageOther($actor, $user);

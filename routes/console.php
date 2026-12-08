@@ -16,6 +16,11 @@ Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
     ->everyMinute()
     ->withoutOverlapping(5);
 
+// Feladatváltozás-értesítők (tartalék: enélkül is kimennek a webes kérések végén).
+Schedule::command('notifications:send-task-changes')
+    ->everyMinute()
+    ->withoutOverlapping(5);
+
 // Napi adatbázis-mentés.
 Schedule::command('backup:database')
     ->dailyAt(config()->string('projectmanager.backup.schedule_time'))

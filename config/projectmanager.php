@@ -44,6 +44,18 @@ return [
     ],
 
     /*
+    | Feladatváltozás-értesítők. Az első változásról azonnal megy levél (a
+    | válasz elküldése után, sor és cron nélkül), az ezt követő ennyi percen
+    | belüli változások egy összefoglaló levélbe gyűlnek, így egy gyors
+    | húzogatás a Táblán nem árasztja el a címzettet.
+    */
+    'task_change_mail' => [
+        'enabled' => (bool) env('TASK_CHANGE_MAIL_ENABLED', true),
+        'window_minutes' => (int) env('TASK_CHANGE_MAIL_WINDOW', 5),
+        'max_entries' => 50,
+    ],
+
+    /*
     | Feladat-csatolmányok: a webrooton kívüli files/attachments mappában,
     | engedélyezett kiterjesztés-listával (a tartalom típusát is ellenőrizzük).
     */

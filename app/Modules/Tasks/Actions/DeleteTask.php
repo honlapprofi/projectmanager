@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tasks\Actions;
 
 use App\Modules\Activity\Services\ActivityLogger;
+use App\Modules\Notifications\Services\TaskChangeNotifier;
 use App\Modules\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
 
@@ -13,11 +14,15 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class DeleteTask
 {
-    public function __construct(private ActivityLogger $activity) {}
+    public function __construct(
+        private ActivityLogger $activity,
+        private TaskChangeNotifier $notifier,
+    ) {}
 
     public function handle(Task $task): void
     {
         DB::transaction(function () use ($task): void {
+            $this->notifier->deleted($task);
             $task->subtasks()->delete();
             $task->delete();
 

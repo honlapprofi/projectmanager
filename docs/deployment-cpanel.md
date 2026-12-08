@@ -72,7 +72,7 @@ cPanel > Cron Jobs, percenként (`* * * * *`):
 /opt/cpanel/ea-php84/root/usr/bin/php /home/FELHASZNALO/projectmanager/artisan schedule:run >> /dev/null 2>&1
 ```
 
-Ez futtatja az e-mail sort, a napi adatbázismentést (`BACKUP_SCHEDULE_TIME`, alapból 02:30 budapesti idő szerint, az utolsó `BACKUP_KEEP` darab marad meg) és a lejárt tokenek takarítását.
+Ez futtatja a háttérsort, a feladatváltozás-értesítők tartalék kiküldését (cron nélkül is kimennek), a napi adatbázismentést (`BACKUP_SCHEDULE_TIME`, alapból 02:30 budapesti idő szerint, az utolsó `BACKUP_KEEP` darab marad meg) és a lejárt tokenek takarítását.
 
 ## 7. Mentések
 

@@ -9,6 +9,7 @@ use App\Modules\Users\Actions\CreateUser;
 use App\Modules\Users\Actions\DeleteUser;
 use App\Modules\Users\Actions\ResetTwoFactor;
 use App\Modules\Users\Actions\SendAccountSetupLink;
+use App\Modules\Users\Actions\SetUserSuspension;
 use App\Modules\Users\Actions\UpdateUser;
 use App\Modules\Users\Enums\RoleSlug;
 use App\Modules\Users\Exceptions\InvitationDeliveryFailed;
@@ -86,6 +87,10 @@ final class UserController extends Controller
     {
         $this->authorize('update', $user);
 
+        $user->loadCount(['assignedTasks as open_tasks_count' => static function (Builder $query): void {
+            $query->whereNull('tasks.completed_at');
+        }]);
+
         return Inertia::render('admin/users/Form', [
             'user' => AdminUserResource::make($user)->resolve(),
             'roles' => RoleSlug::options(),
@@ -116,6 +121,28 @@ final class UserController extends Controller
         $this->toast(__('users.deleted'));
 
         return to_route('admin.users.index');
+    }
+
+    public function suspend(User $user, SetUserSuspension $suspension): RedirectResponse
+    {
+        $this->authorize('suspend', $user);
+
+        $suspension->suspend($user);
+
+        $this->toast(__('users.suspended', ['name' => $user->name]));
+
+        return back();
+    }
+
+    public function unsuspend(User $user, SetUserSuspension $suspension): RedirectResponse
+    {
+        $this->authorize('suspend', $user);
+
+        $suspension->unsuspend($user);
+
+        $this->toast(__('users.unsuspended', ['name' => $user->name]));
+
+        return back();
     }
 
     public function sendInvitation(User $user, SendAccountSetupLink $sendSetupLink): RedirectResponse

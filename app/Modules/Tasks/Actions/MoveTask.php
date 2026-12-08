@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tasks\Actions;
 
 use App\Modules\Activity\Services\ActivityLogger;
+use App\Modules\Notifications\Services\TaskChangeNotifier;
 use App\Modules\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
 
@@ -18,6 +19,7 @@ final readonly class MoveTask
         private SaveTask $saveTask,
         private ActivityLogger $activity,
         private CreateNextOccurrence $nextOccurrence,
+        private TaskChangeNotifier $notifier,
     ) {}
 
     public function handle(Task $task, int $statusId, int $index): Task
@@ -58,6 +60,7 @@ final readonly class MoveTask
 
             if ($from !== $statusId) {
                 $this->activity->log('task.status_changed', $task, ['from' => $from, 'to' => $statusId]);
+                $this->notifier->statusChanged($task, $from, $statusId);
                 $this->nextOccurrence->handle($task);
             }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { KeyRound, MailPlus, Trash2 } from '@lucide/vue';
+import { Ban, KeyRound, MailPlus, Trash2, UserCheck } from '@lucide/vue';
 import ConfirmAction from '@/components/app/ConfirmAction.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
@@ -17,6 +17,8 @@ import {
     invitation as sendInvitation,
     resetTwoFactor,
     store as storeUser,
+    suspend as suspendUser,
+    unsuspend as unsuspendUser,
     update as updateUser,
 } from '@/routes/admin/users';
 import type { AdminUser, Option } from '@/types';
@@ -221,10 +223,39 @@ function submit(): void {
                     >
                 </ConfirmAction>
                 <ConfirmAction
+                    v-if="user.can_suspend && user.is_active"
+                    :action="suspendUser(user.id)"
+                    :title="t('users.suspend_title')"
+                    :description="t('users.suspend_description')"
+                    :confirm-label="t('users.suspend')"
+                >
+                    <Button variant="outline"
+                        ><Ban /> {{ t('users.suspend') }}</Button
+                    >
+                </ConfirmAction>
+                <ConfirmAction
+                    v-if="user.can_suspend && !user.is_active"
+                    :action="unsuspendUser(user.id)"
+                    :title="t('users.unsuspend_title')"
+                    :description="t('users.unsuspend_description')"
+                    :confirm-label="t('users.unsuspend')"
+                    :destructive="false"
+                >
+                    <Button variant="outline"
+                        ><UserCheck /> {{ t('users.unsuspend') }}</Button
+                    >
+                </ConfirmAction>
+                <ConfirmAction
                     v-if="canChangeRoleOrStatus"
                     :action="destroyUser(user.id)"
                     :title="t('users.delete_title')"
-                    :description="t('users.delete_description')"
+                    :description="
+                        (user.open_tasks_count ?? 0) > 0
+                            ? t('users.delete_description_tasks', {
+                                  count: String(user.open_tasks_count),
+                              })
+                            : t('users.delete_description')
+                    "
                     :confirm-label="t('common.delete')"
                 >
                     <Button variant="outline" class="text-destructive"
