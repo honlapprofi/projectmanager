@@ -26,8 +26,9 @@ use Throwable;
 /**
  * Feladatváltozások e-mail értesítője.
  *
- * Kit értesítünk (a módosító soha nem kap levelet a saját változásáról,
- * felfüggesztett felhasználó pedig semmilyet):
+ * Kit értesítünk (a módosító adminisztrátor a saját változásairól is kap
+ * levelet (kikapcsolható), más módosító nem; felfüggesztett felhasználó
+ * pedig semmilyet):
  *  - a feladat felelőseit, létrehozóját és a projekt felelősét,
  *  - ha munkatárs vagy admin módosít: a projekt ügyfél-tagjait (a másik fél),
  *  - ha ügyfél ír: a főadmint is.
@@ -210,7 +211,15 @@ final class TaskChangeNotifier
             );
         }
 
-        $ids = array_values(array_diff(Cast::idList($ids->all()), [$actor->id, ...$skipUserIds]));
+        // Az admin a saját módosításairól is kap levelet (kikapcsolható), más módosító nem.
+        if ($actor->isAdmin() && config()->boolean('projectmanager.task_change_mail.notify_admin_actor')) {
+            $ids = $ids->push($actor->id);
+            $excluded = $skipUserIds;
+        } else {
+            $excluded = [$actor->id, ...$skipUserIds];
+        }
+
+        $ids = array_values(array_diff(Cast::idList($ids->all()), $excluded));
 
         if ($ids === []) {
             return new Collection;

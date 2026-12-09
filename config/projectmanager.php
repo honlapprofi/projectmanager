@@ -52,6 +52,8 @@ return [
     'task_change_mail' => [
         'enabled' => (bool) env('TASK_CHANGE_MAIL_ENABLED', true),
         'window_minutes' => (int) env('TASK_CHANGE_MAIL_WINDOW', 5),
+        // A módosító admin a saját változásairól is kapjon levelet.
+        'notify_admin_actor' => (bool) env('TASK_CHANGE_MAIL_NOTIFY_ADMIN_ACTOR', true),
         'max_entries' => 50,
     ],
 

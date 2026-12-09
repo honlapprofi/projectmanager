@@ -33,7 +33,7 @@ function otherStatus(): TaskStatus
     return TaskStatus::query()->whereKeyNot(TaskStatus::defaultStatus()->id)->firstOrFail();
 }
 
-it('emails the client and the assignee right away when an admin moves a task on the board', function (): void {
+it('emails the client, the assignee and the admin right away when an admin moves a task on the board', function (): void {
     Notification::fake();
     [$admin, $client, $assignee, $task] = notificationScene();
     $to = otherStatus();
@@ -47,7 +47,42 @@ it('emails the client and the assignee right away when an admin moves a task on 
         return count($mail->entries) === 1 && str_contains($line, 'Nyitóoldal') && str_contains($line, $to->name);
     });
     Notification::assertSentTo($assignee, TaskChangesDigest::class);
+    // Az admin a saját módosításáról is kap levelet.
+    Notification::assertSentTo($admin, TaskChangesDigest::class);
+});
+
+it('emails the admin about their own change when they are the only project member', function (): void {
+    Notification::fake();
+    $admin = admin();
+    $project = projectWith([$admin]);
+    $task = Task::factory()->for($project)->create(['status_id' => TaskStatus::defaultStatus()->id, 'title' => 'Tárhely']);
+
+    $this->actingAs($admin)->patch(route('tasks.move', $task), ['status_id' => otherStatus()->id, 'index' => 0])
+        ->assertSessionHasNoErrors();
+
+    Notification::assertSentTo($admin, TaskChangesDigest::class, fn (TaskChangesDigest $mail): bool => str_contains($mail->describe($mail->entries[0]), 'Tárhely'));
+});
+
+it('does not email the admin about their own change when that is switched off', function (): void {
+    Notification::fake();
+    config()->set('projectmanager.task_change_mail.notify_admin_actor', false);
+    [$admin, $client, , $task] = notificationScene();
+
+    $this->actingAs($admin)->patch(route('tasks.move', $task), ['status_id' => otherStatus()->id, 'index' => 0]);
+
     Notification::assertNotSentTo($admin, TaskChangesDigest::class);
+    Notification::assertSentTo($client, TaskChangesDigest::class);
+});
+
+it('does not email a staff member about their own change', function (): void {
+    Notification::fake();
+    [, $client, $assignee, $task] = notificationScene();
+
+    $this->actingAs($assignee)->patch(route('tasks.move', $task), ['status_id' => otherStatus()->id, 'index' => 0])
+        ->assertSessionHasNoErrors();
+
+    Notification::assertNotSentTo($assignee, TaskChangesDigest::class);
+    Notification::assertSentTo($client, TaskChangesDigest::class);
 });
 
 it('collects quick successive changes into one summary instead of many mails', function (): void {
