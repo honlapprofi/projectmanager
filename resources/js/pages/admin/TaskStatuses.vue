@@ -4,6 +4,7 @@ import { CheckCircle2, Pencil, Plus, Star, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import ColorField from '@/components/app/ColorField.vue';
 import ConfirmAction from '@/components/app/ConfirmAction.vue';
+import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/composables/useI18n';
 import {
+    approvalTargets as saveApprovalTargets,
     destroy as destroyStatus,
     index as statusesIndex,
     store as storeStatus,
@@ -32,7 +34,22 @@ defineOptions({
     },
 });
 
-const props = defineProps<{ statuses: TaskStatus[] }>();
+const props = defineProps<{
+    statuses: TaskStatus[];
+    approvalTargets: {
+        approved_status_id: number | null;
+        changes_status_id: number | null;
+    };
+}>();
+
+const targetsForm = useForm({
+    approved_status_id: props.approvalTargets.approved_status_id,
+    changes_status_id: props.approvalTargets.changes_status_id,
+});
+
+function saveTargets(): void {
+    targetsForm.submit(saveApprovalTargets(), { preserveScroll: true });
+}
 
 const open = ref(false);
 const editing = ref<TaskStatus | null>(null);
@@ -148,6 +165,59 @@ function submit(): void {
                 </ConfirmAction>
             </li>
         </ul>
+
+        <section class="max-w-2xl rounded-xl border bg-card p-4 sm:p-5">
+            <h2 class="font-semibold">
+                {{ t('tasks.approval.targets_title') }}
+            </h2>
+            <p class="mb-4 text-sm text-muted-foreground">
+                {{ t('tasks.approval.targets_hint') }}
+            </p>
+            <form
+                class="grid gap-4 sm:grid-cols-2"
+                @submit.prevent="saveTargets"
+            >
+                <div class="grid gap-2">
+                    <Label for="approval-approved">{{
+                        t('tasks.approval.approved_target')
+                    }}</Label>
+                    <NativeSelect
+                        id="approval-approved"
+                        v-model.number="targetsForm.approved_status_id"
+                        required
+                    >
+                        <option v-for="s in statuses" :key="s.id" :value="s.id">
+                            {{ s.name }}
+                        </option>
+                    </NativeSelect>
+                    <InputError
+                        :message="targetsForm.errors.approved_status_id"
+                    />
+                </div>
+                <div class="grid gap-2">
+                    <Label for="approval-changes">{{
+                        t('tasks.approval.changes_target')
+                    }}</Label>
+                    <NativeSelect
+                        id="approval-changes"
+                        v-model.number="targetsForm.changes_status_id"
+                        required
+                    >
+                        <option v-for="s in statuses" :key="s.id" :value="s.id">
+                            {{ s.name }}
+                        </option>
+                    </NativeSelect>
+                    <InputError
+                        :message="targetsForm.errors.changes_status_id"
+                    />
+                </div>
+                <div class="sm:col-span-2">
+                    <Button type="submit" :disabled="targetsForm.processing">
+                        {{ t('tasks.approval.save_targets') }}
+                    </Button>
+                </div>
+            </form>
+        </section>
     </div>
 
     <Dialog v-model:open="open">

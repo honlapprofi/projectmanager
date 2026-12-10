@@ -6,6 +6,20 @@ return [
     'created' => 'A feladat létrejött.',
     'updated' => 'A feladat mentve.',
     'deleted' => 'A feladat törölve.',
+    'approval' => [
+        'state' => [
+            'requested' => 'Jóváhagyásra vár',
+            'approved' => 'Ügyfél elfogadta',
+            'changes_requested' => 'Ügyfél javítást kért',
+        ],
+        'requested' => 'Jóváhagyást kértél az ügyféltől.',
+        'cancelled' => 'A jóváhagyás kérése visszavonva.',
+        'approved' => 'Köszönjük, a feladatot elfogadtad.',
+        'changes_sent' => 'A javításkérésedet elküldtük.',
+        'already_decided' => 'Erről a feladatról már döntöttek.',
+        'reason' => 'mit kell javítani',
+        'changes_comment' => "Javítást kérek:\n:reason",
+    ],
     'recurrence' => [
         'daily' => 'Naponta',
         'weekly' => 'Hetente',

@@ -345,6 +345,30 @@ export const hu = {
         count: ':count kód',
     },
     tasks: {
+        approval: {
+            title: 'Ügyfél jóváhagyás',
+            hint: 'Kérd meg az ügyfelet, hogy nézze át és fogadja el a feladatot.',
+            waiting: 'Az ügyfél jóváhagyására vár',
+            client_prompt: 'Kérjük, nézd át, és jelezd, elfogadod-e',
+            requested_at: 'Kérve: :date',
+            decided_at: 'Döntés: :date',
+            request: 'Jóváhagyás kérése',
+            request_again: 'Újbóli jóváhagyás kérése',
+            cancel: 'Kérés visszavonása',
+            approve: 'Elfogadom',
+            request_changes: 'Javítást kérek',
+            reason_label: 'Mit kell javítani?',
+            reason_placeholder: 'Írd le röviden, mit szeretnél másképp.',
+            reason_hint:
+                'Ez hozzászólásként megjelenik a feladatnál, a csapat látja.',
+            send_changes: 'Javításkérés elküldése',
+            targets_title: 'Ügyfél jóváhagyás',
+            targets_hint:
+                'Melyik oszlopba kerüljön a feladat, amikor az ügyfél dönt. Minden projektre érvényes.',
+            approved_target: 'Elfogadás után',
+            changes_target: 'Javításkérés után',
+            save_targets: 'Mentés',
+        },
         recurrence: {
             label: 'Ismétlődés',
             none: 'Nem ismétlődik',
@@ -601,6 +625,10 @@ export const hu = {
                 attachment_added: 'Fájl csatolva',
                 attachment_deleted: 'Csatolmány törölve',
                 recurred: 'Ismétlődő feladat új előfordulása',
+                approval_requested: 'Jóváhagyás kérve az ügyféltől',
+                approval_cancelled: 'Jóváhagyás kérése visszavonva',
+                approved: 'Ügyfél elfogadta',
+                changes_requested: 'Ügyfél javítást kért',
             },
             template: {
                 created: 'Sablon létrehozva',
@@ -614,6 +642,7 @@ export const hu = {
                 created: 'Státusz létrehozva',
                 updated: 'Státusz módosítva',
                 deleted: 'Státusz törölve',
+                approval_targets_updated: 'Jóváhagyási oszlopok módosítva',
             },
             settings: {
                 mail_updated: 'SMTP beállítások módosítva',

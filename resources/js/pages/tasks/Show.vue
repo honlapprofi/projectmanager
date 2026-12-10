@@ -17,6 +17,7 @@ import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import AttachmentList from '@/components/tasks/AttachmentList.vue';
 import CommentThread from '@/components/tasks/CommentThread.vue';
+import TaskApprovalPanel from '@/components/tasks/TaskApprovalPanel.vue';
 import TimeTracker from '@/components/tasks/TimeTracker.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,6 +37,7 @@ import type {
     Option,
     Priority,
     Task,
+    TaskApproval,
     TaskAttachment,
     TaskComment,
     TaskStatus,
@@ -62,6 +64,7 @@ const props = defineProps<{
     can_attach: boolean;
     attachment_rules: AttachmentRules;
     time: TaskTime | null;
+    approval: TaskApproval;
 }>();
 
 const editOpen = ref(false);
@@ -143,6 +146,8 @@ function changeStatus(statusId: number): void {
                         </ConfirmAction>
                     </div>
                 </div>
+
+                <TaskApprovalPanel :task="task" :approval="approval" />
 
                 <section class="rounded-xl border bg-card p-4 sm:p-6">
                     <h2

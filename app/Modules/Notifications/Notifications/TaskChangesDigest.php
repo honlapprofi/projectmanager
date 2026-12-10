@@ -70,6 +70,10 @@ final class TaskChangesDigest extends Notification
         $change = match ($type) {
             'created' => __('mail.task_changes.created'),
             'deleted' => __('mail.task_changes.deleted'),
+            'approval_requested' => __('mail.task_changes.approval_requested'),
+            'approval_cancelled' => __('mail.task_changes.approval_cancelled'),
+            'approved' => __('mail.task_changes.approved'),
+            'changes_requested' => __('mail.task_changes.changes_requested'),
             'status' => __('mail.task_changes.status', ['from' => $from, 'to' => $to]),
             'assignees' => __('mail.task_changes.assignees', ['from' => $from, 'to' => $to]),
             'due_date' => __('mail.task_changes.due_date', ['from' => $from, 'to' => $to]),

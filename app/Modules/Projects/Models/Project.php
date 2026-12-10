@@ -7,6 +7,7 @@ namespace App\Modules\Projects\Models;
 use App\Modules\Projects\Policies\ProjectPolicy;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Tasks\Models\TaskStatus;
+use App\Modules\Users\Enums\RoleSlug;
 use App\Modules\Users\Models\User;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Support\Concerns\TracksAuthors;
@@ -115,6 +116,17 @@ final class Project extends Model
     public function isArchived(): bool
     {
         return $this->archived_at !== null;
+    }
+
+    /**
+     * Van-e aktív ügyfél tag (ügyfél jóváhagyáshoz).
+     */
+    public function hasActiveClientMember(): bool
+    {
+        return $this->members()
+            ->where('users.is_active', true)
+            ->whereHas('role', static fn (Builder $role) => $role->where('slug', RoleSlug::Client->value))
+            ->exists();
     }
 
     public function hasMember(User $user): bool

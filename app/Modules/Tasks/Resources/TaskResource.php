@@ -42,6 +42,8 @@ final class TaskResource extends JsonResource
             'is_completed' => $this->isCompleted(),
             'is_overdue' => $this->isOverdue(),
             'completed_at' => $this->completed_at?->toIso8601String(),
+            'approval_state' => $this->approval_state?->value,
+            'approval_label' => $this->approval_state?->label(),
             'position' => $this->position,
             'assignees' => $this->whenLoaded('assignees', fn () => UserSummaryResource::collection($this->assignees)->resolve($request)),
             'creator' => $this->whenLoaded('creator', fn () => $this->creator !== null ? UserSummaryResource::make($this->creator)->resolve($request) : null),

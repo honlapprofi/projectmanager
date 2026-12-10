@@ -40,6 +40,27 @@ final class TaskPolicy
                 && ($task->created_by === $actor->id || $task->project->owner_id === $actor->id));
     }
 
+    /**
+     * Jóváhagyás kérése / visszavonása: aki dolgozhat a feladaton, és van a
+     * projektben ügyfél, aki dönthet.
+     */
+    public function requestApproval(User $actor, Task $task): bool
+    {
+        return $this->update($actor, $task) && $task->project->hasActiveClientMember();
+    }
+
+    /**
+     * „Elfogadom” / „Javítást kérek”: csak a projekt ügyfél tagja, csak
+     * jóváhagyásra kért feladatnál, nem archivált projektben.
+     */
+    public function decideApproval(User $actor, Task $task): bool
+    {
+        return $actor->isClient()
+            && $task->awaitsApproval()
+            && ! $task->project->isArchived()
+            && $task->project->hasMember($actor);
+    }
+
     private function canWorkIn(User $actor, Project $project): bool
     {
         return $actor->isAdmin() || ($actor->isStaff() && $project->hasMember($actor));

@@ -14,6 +14,7 @@ use App\Modules\Search\Controllers\SearchController;
 use App\Modules\Settings\Controllers\MailSettingsController;
 use App\Modules\Snippets\Controllers\CodeSnippetController;
 use App\Modules\Tasks\Controllers\MyTasksController;
+use App\Modules\Tasks\Controllers\TaskApprovalController;
 use App\Modules\Tasks\Controllers\TaskController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
 use App\Modules\Templates\Controllers\ProjectTemplateController;
@@ -63,6 +64,12 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
     Route::patch('tasks/{task}/move', [TaskController::class, 'move'])->name('tasks.move');
     Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+    // Ügyfél jóváhagyás
+    Route::post('tasks/{task}/approval', [TaskApprovalController::class, 'store'])->name('tasks.approval.store');
+    Route::delete('tasks/{task}/approval', [TaskApprovalController::class, 'destroy'])->name('tasks.approval.destroy');
+    Route::post('tasks/{task}/approval/decision', [TaskApprovalController::class, 'decide'])
+        ->middleware('throttle:comments')->name('tasks.approval.decide');
 
     // Hozzászólások
     Route::post('tasks/{task}/comments', [CommentController::class, 'store'])
@@ -117,6 +124,8 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
             ->middleware(RequirePassword::class)
             ->name('users.reset-two-factor');
 
+        Route::put('task-statuses/approval-targets', [TaskStatusController::class, 'updateApprovalTargets'])
+            ->name('task-statuses.approval-targets');
         Route::resource('task-statuses', TaskStatusController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['task-statuses' => 'taskStatus']);

@@ -4,6 +4,7 @@ import { ListTree } from '@lucide/vue';
 import AvatarStack from '@/components/app/AvatarStack.vue';
 import DueDate from '@/components/app/DueDate.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
+import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import { t } from '@/composables/useI18n';
 import { show as showTask } from '@/routes/tasks';
 import type { Task } from '@/types';
@@ -29,6 +30,11 @@ defineProps<{ task: Task; draggable?: boolean }>();
         >
         <div class="mt-2 flex flex-wrap items-center gap-2">
             <PriorityBadge :priority="task.priority" />
+            <ApprovalBadge
+                v-if="task.approval_state"
+                :state="task.approval_state"
+                :label="task.approval_label"
+            />
             <DueDate
                 v-if="task.due_date"
                 :date="task.due_date"

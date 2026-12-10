@@ -112,6 +112,12 @@ final class TaskController extends Controller
             'attachments' => AttachmentResource::collection($attachments)->resolve(),
             'can_attach' => $user->can('create', [TaskAttachment::class, $task]),
             'time' => $time,
+            'approval' => [
+                'requested_at' => $task->approval_requested_at?->toIso8601String(),
+                'decided_at' => $task->approval_decided_at?->toIso8601String(),
+                'can_request' => $user->can('requestApproval', $task),
+                'can_decide' => $user->can('decideApproval', $task),
+            ],
             'attachment_rules' => [
                 'max_kb' => config()->integer('projectmanager.attachments.max_kb'),
                 'max_files' => config()->integer('projectmanager.attachments.max_files'),

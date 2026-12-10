@@ -76,6 +76,16 @@ final class TaskChangeNotifier
     }
 
     /**
+     * Ügyfél jóváhagyás: kérés, visszavonás, elfogadás vagy javításkérés.
+     *
+     * @param  'approval_requested'|'approval_cancelled'|'approved'|'changes_requested'  $type
+     */
+    public function approval(Task $task, string $type, ?User $actor = null): void
+    {
+        $this->record($task, [['type' => $type]], $actor);
+    }
+
+    /**
      * @param  list<int>  $skipUserIds  akik erről már külön levelet kaptak (pl. @említés)
      */
     public function commented(Task $task, TaskComment $comment, User $actor, array $skipUserIds = []): void

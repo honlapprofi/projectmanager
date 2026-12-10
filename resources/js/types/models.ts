@@ -87,6 +87,8 @@ export type Task = {
     is_completed: boolean;
     is_overdue: boolean;
     completed_at: string | null;
+    approval_state: ApprovalState | null;
+    approval_label: string | null;
     position: number;
     assignees?: UserSummary[];
     creator?: UserSummary | null;
@@ -166,6 +168,15 @@ export type TaskTemplate = TemplateOption & {
     creator: string | null;
     updated_at: string | null;
     can: { update: boolean; delete: boolean };
+};
+
+export type ApprovalState = 'requested' | 'approved' | 'changes_requested';
+
+export type TaskApproval = {
+    requested_at: string | null;
+    decided_at: string | null;
+    can_request: boolean;
+    can_decide: boolean;
 };
 
 export type ProjectTemplateTask = {

@@ -24,6 +24,7 @@ import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import Pagination from '@/components/app/Pagination.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
+import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import TaskBoard from '@/components/tasks/TaskBoard.vue';
 import TaskCalendar from '@/components/tasks/TaskCalendar.vue';
@@ -545,6 +546,12 @@ function resetFilters(): void {
                                         })
                                     }}
                                 </span>
+                                <ApprovalBadge
+                                    v-if="task.approval_state"
+                                    :state="task.approval_state"
+                                    :label="task.approval_label"
+                                    class="mt-1 ml-1"
+                                />
                             </td>
                             <td class="px-4 py-2.5">
                                 <NativeSelect
@@ -630,6 +637,11 @@ function resetFilters(): void {
                                 {{ task.status?.name }}
                             </span>
                             <PriorityBadge :priority="task.priority" />
+                            <ApprovalBadge
+                                v-if="task.approval_state"
+                                :state="task.approval_state"
+                                :label="task.approval_label"
+                            />
                             <DueDate
                                 :date="task.due_date"
                                 :completed="task.is_completed"

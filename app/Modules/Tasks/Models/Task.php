@@ -8,6 +8,7 @@ use App\Modules\Attachments\Models\TaskAttachment;
 use App\Modules\Comments\Models\TaskComment;
 use App\Modules\Labels\Models\Label;
 use App\Modules\Projects\Models\Project;
+use App\Modules\Tasks\Enums\TaskApprovalState;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Enums\TaskRecurrence;
 use App\Modules\Tasks\Policies\TaskPolicy;
@@ -41,6 +42,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $due_date
  * @property int $position
  * @property CarbonImmutable|null $completed_at
+ * @property TaskApprovalState|null $approval_state
+ * @property CarbonImmutable|null $approval_requested_at
+ * @property int|null $approval_requested_by
+ * @property CarbonImmutable|null $approval_decided_at
+ * @property int|null $approval_decided_by
  * @property int|null $owner_id
  * @property int|null $created_by
  * @property int|null $updated_by
@@ -73,6 +79,9 @@ final class Task extends Model
             'start_date' => 'immutable_date',
             'due_date' => 'immutable_date',
             'completed_at' => 'immutable_datetime',
+            'approval_state' => TaskApprovalState::class,
+            'approval_requested_at' => 'immutable_datetime',
+            'approval_decided_at' => 'immutable_datetime',
             'position' => 'integer',
         ];
     }
@@ -175,6 +184,11 @@ final class Task extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(TaskAttachment::class);
+    }
+
+    public function awaitsApproval(): bool
+    {
+        return $this->approval_state === TaskApprovalState::Requested;
     }
 
     public function isCompleted(): bool
