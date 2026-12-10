@@ -17,6 +17,7 @@ final class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             TaskStatusSeeder::class,
+            ProjectTemplateSeeder::class,
         ]);
     }
 }

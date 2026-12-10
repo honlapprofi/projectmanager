@@ -26,7 +26,7 @@ import { edit as profileEdit } from '@/routes/profile';
 import { index as projectsIndex } from '@/routes/projects';
 import { mine as myTasks } from '@/routes/tasks';
 import { index as snippetsIndex } from '@/routes/snippets';
-import { index as templatesIndex } from '@/routes/templates';
+import { index as projectTemplatesIndex } from '@/routes/project-templates';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
 
@@ -48,7 +48,7 @@ export function useNavItems() {
             : [
                   {
                       title: t('nav.templates'),
-                      href: templatesIndex(),
+                      href: projectTemplatesIndex(),
                       icon: LayoutTemplate,
                   },
                   {

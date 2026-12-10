@@ -16,6 +16,7 @@ use App\Modules\Snippets\Controllers\CodeSnippetController;
 use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
+use App\Modules\Templates\Controllers\ProjectTemplateController;
 use App\Modules\Templates\Controllers\TaskTemplateController;
 use App\Modules\TimeTracking\Controllers\TimeEntryController;
 use App\Modules\Users\Controllers\UserController;
@@ -73,6 +74,13 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::post('templates', [TaskTemplateController::class, 'store'])->name('templates.store');
     Route::put('templates/{template}', [TaskTemplateController::class, 'update'])->name('templates.update');
     Route::delete('templates/{template}', [TaskTemplateController::class, 'destroy'])->name('templates.destroy');
+
+    // Projekt sablonok
+    Route::resource('project-templates', ProjectTemplateController::class)
+        ->except('show')
+        ->parameters(['project-templates' => 'projectTemplate']);
+    Route::post('projects/{project}/save-as-template', [ProjectTemplateController::class, 'fromProject'])
+        ->name('projects.save-as-template');
 
     // Saját kódjaim (személyes kódrészletek)
     Route::get('snippets', [CodeSnippetController::class, 'index'])->name('snippets.index');

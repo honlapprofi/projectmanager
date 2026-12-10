@@ -18,7 +18,7 @@ import {
     store as storeProject,
     update as updateProject,
 } from '@/routes/projects';
-import type { Project } from '@/types';
+import type { Project, ProjectTemplateOption } from '@/types';
 
 type FormProject = Project & { member_ids: number[]; owner_id: number | null };
 type PickUser = { id: number; name: string; role: string };
@@ -36,6 +36,8 @@ const props = defineProps<{
     users: PickUser[];
     ownerRoles: string[];
     statuses: { id: number; name: string; color: string }[];
+    templates: ProjectTemplateOption[];
+    defaultTemplateId: number | null;
 }>();
 
 const form = useForm({
@@ -57,7 +59,53 @@ const form = useForm({
             props.project?.status_names?.[s.id] ?? '',
         ]),
     ) as Record<number, string>,
+    template_id: null as number | null,
 });
+
+const selectedTemplate = computed(
+    () => props.templates.find((tpl) => tpl.id === form.template_id) ?? null,
+);
+
+/**
+ * Sablon választásakor a szín, a leírás (ha üres vagy az előző sablonból
+ * jött) és az oszlopnevek is a sablonból töltődnek.
+ */
+function applyTemplate(
+    next: ProjectTemplateOption | null,
+    previous: ProjectTemplateOption | null,
+): void {
+    if (!next) {
+        return;
+    }
+
+    form.color = next.color;
+
+    if (!form.description || form.description === previous?.description) {
+        form.description = next.description ?? '';
+    }
+
+    for (const status of props.statuses) {
+        form.status_names[status.id] = next.status_names[status.id] ?? '';
+    }
+}
+
+watch(
+    () => form.template_id,
+    (id, previousId) =>
+        applyTemplate(
+            props.templates.find((tpl) => tpl.id === id) ?? null,
+            props.templates.find((tpl) => tpl.id === previousId) ?? null,
+        ),
+);
+
+if (
+    !props.project &&
+    props.defaultTemplateId &&
+    props.templates.some((tpl) => tpl.id === props.defaultTemplateId)
+) {
+    form.template_id = props.defaultTemplateId;
+    applyTemplate(selectedTemplate.value, null);
+}
 
 const owners = computed(() =>
     props.users.filter((u) => props.ownerRoles.includes(u.role)),
@@ -74,10 +122,11 @@ watch(
 );
 
 function submit(): void {
-    form.transform((data) => ({
+    form.transform(({ template_id, ...data }) => ({
         ...data,
         start_date: data.start_date || null,
         due_date: data.due_date || null,
+        ...(props.project ? {} : { template_id }),
     }));
 
     if (props.project) {
@@ -98,6 +147,38 @@ function submit(): void {
         />
 
         <form class="grid max-w-3xl gap-6" @submit.prevent="submit">
+            <div
+                v-if="!project && templates.length"
+                class="grid gap-2 rounded-xl border bg-card p-4 sm:p-6"
+            >
+                <Label for="p-template">{{
+                    t('project_templates.from_template')
+                }}</Label>
+                <NativeSelect id="p-template" v-model="form.template_id">
+                    <option :value="null">
+                        {{ t('project_templates.none') }}
+                    </option>
+                    <option
+                        v-for="tpl in templates"
+                        :key="tpl.id"
+                        :value="tpl.id"
+                    >
+                        {{ tpl.name }}
+                    </option>
+                </NativeSelect>
+                <p
+                    v-if="selectedTemplate"
+                    class="text-sm text-muted-foreground"
+                >
+                    {{
+                        t('project_templates.will_create', {
+                            count: selectedTemplate.tasks_count,
+                        })
+                    }}
+                </p>
+                <InputError :message="form.errors.template_id" />
+            </div>
+
             <div class="grid gap-4 rounded-xl border bg-card p-4 sm:p-6">
                 <div class="grid gap-2">
                     <Label for="p-name">{{ t('fields.name') }}</Label>

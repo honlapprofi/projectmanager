@@ -6,6 +6,7 @@ import {
     ArrowDownUp,
     CalendarDays,
     Columns3,
+    CopyPlus,
     List,
     ListTodo,
     MoreHorizontal,
@@ -42,6 +43,7 @@ import {
     edit as editProject,
     index as projectsIndex,
     restore as restoreProject,
+    saveAsTemplate,
     show as showProject,
 } from '@/routes/projects';
 import { show as showTask, status as taskStatus } from '@/routes/tasks';
@@ -252,6 +254,14 @@ function resetFilters(): void {
                         >
                             <ArchiveRestore class="mr-2 size-4" />
                             {{ t('projects.restore') }}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            v-if="project.can?.update"
+                            class="cursor-pointer"
+                            @click="router.post(saveAsTemplate(project.id).url)"
+                        >
+                            <CopyPlus class="mr-2 size-4" />
+                            {{ t('project_templates.save_as_template') }}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

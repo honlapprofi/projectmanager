@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Projects\Requests;
 
 use App\Modules\Projects\Models\Project;
-use App\Modules\Tasks\Models\TaskStatus;
+use App\Modules\Tasks\Services\StatusNames;
 use App\Modules\Users\Enums\RoleSlug;
 use App\Support\Cast;
 use Illuminate\Database\Query\Builder;
@@ -31,42 +31,8 @@ final class ProjectRequest extends FormRequest
         ]);
 
         if ($this->has('status_names')) {
-            $this->merge(['status_names' => $this->normalizedStatusNames()]);
+            $this->merge(['status_names' => StatusNames::normalize($this->input('status_names'))]);
         }
-    }
-
-    /**
-     * Csak létező státuszok, levágott szóközökkel; az üres név törlődik,
-     * vagyis az a státusz ismét a globális nevét mutatja.
-     *
-     * @return array<int, mixed>
-     */
-    private function normalizedStatusNames(): array
-    {
-        $input = $this->input('status_names');
-
-        if (! is_array($input)) {
-            return [];
-        }
-
-        $known = TaskStatus::query()->pluck('id')->all();
-        $names = [];
-
-        foreach ($input as $id => $name) {
-            if (! is_numeric($id) || ! in_array((int) $id, $known, true)) {
-                continue;
-            }
-
-            $name = is_string($name) ? trim($name) : $name;
-
-            if ($name === '' || $name === null) {
-                continue;
-            }
-
-            $names[(int) $id] = $name;
-        }
-
-        return $names;
     }
 
     /**
@@ -97,6 +63,11 @@ final class ProjectRequest extends FormRequest
             'member_ids.*' => ['integer', $activeUser],
             'status_names' => ['sometimes', 'array', 'max:100'],
             'status_names.*' => ['string', 'max:60'],
+            // Csak új projektnél: a sablon feladatai is létrejönnek.
+            'template_id' => [
+                Rule::prohibitedIf($this->route('project') instanceof Project),
+                'nullable', 'integer', Rule::exists('project_templates', 'id'),
+            ],
         ];
     }
 }

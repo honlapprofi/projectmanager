@@ -256,6 +256,54 @@ export const hu = {
         delete_description:
             'A sablon törlődik. A belőle már létrehozott feladatok megmaradnak.',
         by: 'Készítette: :name',
+        tab_tasks: 'Feladatsablonok',
+        tab_projects: 'Projekt sablonok',
+    },
+    project_templates: {
+        title: 'Projekt sablonok',
+        description:
+            'Kész projektvázak oszlopnevekkel és feladatlistával, pl. „Új WordPress oldal” vagy „Havi karbantartás”. Egy kattintással indíthatsz belőlük projektet.',
+        create: 'Új projekt sablon',
+        edit: 'Projekt sablon szerkesztése',
+        form_description:
+            'A dátumok a projekt kezdőnapjától számítanak (ha nincs megadva, a létrehozás napjától).',
+        name: 'Sablon neve',
+        name_placeholder: 'pl. Új WordPress oldal',
+        empty: 'Még nincs projekt sablon',
+        empty_hint:
+            'Hozz létre egyet, vagy egy meglévő projekt ⋯ menüjében válaszd a „Mentés sablonként” lehetőséget.',
+        tasks_count: ':count feladat',
+        start_project: 'Projekt indítása',
+        columns: 'Oszlopnevek',
+        columns_hint:
+            'Az új projekt oszlopai ezeket a neveket kapják. Üresen hagyva a globális név marad.',
+        tasks: 'Feladatlista',
+        tasks_hint:
+            'A feladatok ebben a sorrendben jönnek létre a projektben. Az alfeladatokat soronként add meg.',
+        add_task: 'Feladat hozzáadása',
+        task_title: 'Feladat címe',
+        column: 'Oszlop',
+        start_offset: 'Kezdés (nap)',
+        due_offset: 'Határidő (nap)',
+        offset_hint: 'Nap a projekt kezdetétől',
+        recurrence: 'Ismétlődés',
+        no_recurrence: 'Nem ismétlődik',
+        subtasks: 'Alfeladatok',
+        subtasks_placeholder: 'Soronként egy alfeladat',
+        details: 'Leírás és alfeladatok',
+        move_up: 'Feljebb',
+        move_down: 'Lejjebb',
+        remove_task: 'Feladat eltávolítása',
+        no_tasks: 'Még nincs feladat a sablonban.',
+        delete_title: 'Projekt sablon törlése',
+        delete_description:
+            'A sablon törlődik. A belőle már létrehozott projektek megmaradnak.',
+        save_as_template: 'Mentés sablonként',
+        from_template: 'Sablonból',
+        none: 'Üres projekt',
+        will_create:
+            'Létrejön :count feladat a sablonból. A határidők a kezdés dátumától számítanak (ha üres, a mai naptól).',
+        by: 'Készítette: :name',
     },
     snippets: {
         title: 'Saját kódjaim',
@@ -541,6 +589,7 @@ export const hu = {
                 restored: 'Projekt visszaállítva',
                 deleted: 'Projekt törölve',
                 members_changed: 'Projekttagok módosítva',
+                template_applied: 'Projekt sablon alkalmazva',
             },
             task: {
                 created: 'Feladat létrehozva',
@@ -557,6 +606,9 @@ export const hu = {
                 created: 'Sablon létrehozva',
                 updated: 'Sablon módosítva',
                 deleted: 'Sablon törölve',
+                project_created: 'Projekt sablon létrehozva',
+                project_updated: 'Projekt sablon módosítva',
+                project_deleted: 'Projekt sablon törölve',
             },
             task_status: {
                 created: 'Státusz létrehozva',

@@ -16,6 +16,7 @@ use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
 use App\Modules\Tasks\Services\TaskFilters;
+use App\Modules\Templates\Models\ProjectTemplate;
 use App\Modules\Templates\Models\TaskTemplate;
 use App\Modules\Users\Models\User;
 use App\Modules\Workspaces\Models\Workspace;
@@ -67,9 +68,14 @@ final class ProjectController extends Controller
     {
         $this->authorize('create', Project::class);
 
+        /** @var User $user */
+        $user = $request->user();
+
         return Inertia::render('projects/Form', [
             'project' => null,
             'defaultWorkspaceId' => $request->integer('workspace') ?: null,
+            'templates' => ProjectTemplate::options($user),
+            'defaultTemplateId' => $request->integer('template') ?: null,
             ...$options->get(),
         ]);
     }
@@ -78,7 +84,7 @@ final class ProjectController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>} $data */
+        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, template_id?: int|null} $data */
         $data = $request->validated();
 
         $project = $save->handle($user, $data);
@@ -157,6 +163,8 @@ final class ProjectController extends Controller
                 'owner_id' => $project->owner_id,
             ],
             'defaultWorkspaceId' => null,
+            'templates' => [],
+            'defaultTemplateId' => null,
             ...$options->get(),
         ]);
     }
@@ -165,7 +173,7 @@ final class ProjectController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>} $data */
+        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, template_id?: int|null} $data */
         $data = $request->validated();
 
         $save->handle($user, $data, $project);

@@ -168,6 +168,40 @@ export type TaskTemplate = TemplateOption & {
     can: { update: boolean; delete: boolean };
 };
 
+export type ProjectTemplateTask = {
+    id?: number;
+    title: string;
+    description: string | null;
+    status_id: number | null;
+    priority: Priority;
+    recurrence: Recurrence | null;
+    start_offset_days: number | null;
+    due_offset_days: number | null;
+    subtasks: string[];
+};
+
+export type ProjectTemplateOption = {
+    id: number;
+    name: string;
+    description: string | null;
+    color: string;
+    status_names: Record<number, string>;
+    tasks_count: number;
+};
+
+export type ProjectTemplate = {
+    id: number;
+    name: string;
+    description: string | null;
+    color: string;
+    status_names: Record<number, string>;
+    tasks_count?: number;
+    tasks?: ProjectTemplateTask[];
+    creator: string | null;
+    updated_at: string | null;
+    can: { update: boolean; delete: boolean };
+};
+
 export type CodeSnippet = {
     id: number;
     title: string;

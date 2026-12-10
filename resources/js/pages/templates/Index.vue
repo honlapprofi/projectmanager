@@ -14,6 +14,7 @@ import EmptyState from '@/components/app/EmptyState.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
+import TemplateTabs from '@/components/app/TemplateTabs.vue';
 import TextArea from '@/components/app/TextArea.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -101,6 +102,8 @@ function submit(): void {
     <Head :title="t('nav.templates')" />
 
     <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
+        <TemplateTabs active="tasks" />
+
         <PageHeader
             :title="t('templates.title')"
             :description="t('templates.description')"
