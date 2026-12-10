@@ -8,6 +8,7 @@ use App\Modules\Auth\Controllers\AccountSetupController;
 use App\Modules\Backups\Controllers\BackupController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
+use App\Modules\Projects\Controllers\ProjectColumnController;
 use App\Modules\Projects\Controllers\ProjectController;
 use App\Modules\Search\Controllers\QuickController;
 use App\Modules\Search\Controllers\SearchController;
@@ -48,6 +49,7 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::resource('projects', ProjectController::class);
     Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('projects/{project}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
+    Route::delete('projects/{project}/columns/{taskStatus}', [ProjectColumnController::class, 'destroy'])->name('projects.columns.destroy');
 
     // Feladatok
     Route::post('projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');

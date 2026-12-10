@@ -484,6 +484,10 @@ function resetFilters(): void {
                 :tasks="items"
                 :statuses="statuses"
                 :can-move="canWork"
+                :can-manage-columns="
+                    (project.can?.update ?? false) && !project.is_archived
+                "
+                :project-id="project.id"
             />
 
             <TaskCalendar

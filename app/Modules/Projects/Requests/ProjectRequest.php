@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Modules\Projects\Requests;
 
 use App\Modules\Projects\Models\Project;
+use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Services\StatusNames;
 use App\Modules\Users\Enums\RoleSlug;
 use App\Support\Cast;
+use Closure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 final class ProjectRequest extends FormRequest
 {
@@ -32,6 +35,10 @@ final class ProjectRequest extends FormRequest
 
         if ($this->has('status_names')) {
             $this->merge(['status_names' => StatusNames::normalize($this->input('status_names'))]);
+        }
+
+        if ($this->has('hidden_status_ids')) {
+            $this->merge(['hidden_status_ids' => StatusNames::hiddenIds($this->input('hidden_status_ids'))]);
         }
     }
 
@@ -63,11 +70,53 @@ final class ProjectRequest extends FormRequest
             'member_ids.*' => ['integer', $activeUser],
             'status_names' => ['sometimes', 'array', 'max:100'],
             'status_names.*' => ['string', 'max:60'],
+            'hidden_status_ids' => ['sometimes', 'array', 'max:100'],
+            'hidden_status_ids.*' => ['integer'],
             // Csak új projektnél: a sablon feladatai is létrejönnek.
             'template_id' => [
                 Rule::prohibitedIf($this->route('project') instanceof Project),
                 'nullable', 'integer', Rule::exists('project_templates', 'id'),
             ],
         ];
+    }
+
+    /**
+     * Elrejtett oszlopok: legalább egy maradjon, és meglévő projektben csak
+     * üres oszlop rejthető el innen (feladatokkal a táblán lehet, áthelyezéssel).
+     *
+     * @return list<Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty() || ! $this->has('hidden_status_ids')) {
+                return;
+            }
+
+            $hidden = Cast::idList($this->input('hidden_status_ids', []));
+
+            if ($hidden !== [] && TaskStatus::query()->whereNotIn('id', $hidden)->doesntExist()) {
+                $validator->errors()->add('hidden_status_ids', __('projects.columns.last_column'));
+
+                return;
+            }
+
+            $project = $this->route('project');
+
+            if (! $project instanceof Project) {
+                return;
+            }
+
+            $newlyHidden = array_diff($hidden, $project->hiddenStatusIds());
+            $busy = $newlyHidden === [] ? null : TaskStatus::query()
+                ->whereIn('id', $newlyHidden)
+                ->whereHas('tasks', static fn ($q) => $q->where('project_id', $project->id))
+                ->ordered()
+                ->first();
+
+            if ($busy !== null) {
+                $validator->errors()->add('hidden_status_ids', __('projects.columns.has_tasks', ['name' => $project->statusName($busy)]));
+            }
+        }];
     }
 }

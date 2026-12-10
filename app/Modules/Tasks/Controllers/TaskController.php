@@ -145,7 +145,7 @@ final class TaskController extends Controller
         $this->authorize('update', $task);
 
         $validated = $request->validate([
-            'status_id' => ['required', 'integer', Rule::exists('task_statuses', 'id')],
+            'status_id' => ['required', 'integer', Rule::in($task->project->visibleStatusIds())],
         ]);
 
         $changeStatus->handle($task, Cast::int($validated['status_id']));
@@ -161,7 +161,7 @@ final class TaskController extends Controller
         $this->authorize('update', $task);
 
         $validated = $request->validate([
-            'status_id' => ['required', 'integer', Rule::exists('task_statuses', 'id')],
+            'status_id' => ['required', 'integer', Rule::in($task->project->visibleStatusIds())],
             'index' => ['required', 'integer', 'min:0', 'max:10000'],
         ]);
 

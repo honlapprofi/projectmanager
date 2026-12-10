@@ -89,7 +89,7 @@ final readonly class SaveTask
             return;
         }
 
-        $status = TaskStatus::defaultStatus();
+        $status = $task->project->defaultStatus();
 
         foreach ($template->subtaskTitles() as $position => $title) {
             Task::query()->create([

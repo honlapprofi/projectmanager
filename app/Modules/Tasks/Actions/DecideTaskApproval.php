@@ -56,7 +56,8 @@ final readonly class DecideTaskApproval
             $target = $approved ? $this->targets->approved() : $this->targets->changes();
 
             if ($target !== null) {
-                $this->changeStatus->handle($task, $target->id);
+                // Ha a projektben ez az oszlop el van rejtve, a legközelebbi láthatóba megy.
+                $this->changeStatus->handle($task, $task->project->closestVisibleStatus($target)->id);
             }
 
             if (! $approved && $reason !== null && trim($reason) !== '') {

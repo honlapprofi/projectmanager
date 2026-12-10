@@ -26,6 +26,7 @@ final class ProjectTemplateResource extends JsonResource
             'color' => $this->color,
             // Objektumként megy ki (a JsonResource a számkulcsos tömböt listává alakítaná).
             'status_names' => (object) $this->statusNames(),
+            'hidden_status_ids' => $this->hiddenStatusIds(),
             'tasks_count' => $this->whenCounted('tasks'),
             'tasks' => $this->whenLoaded('tasks', fn (): array => $this->tasks
                 ->map(static fn (ProjectTemplateTask $task): array => [

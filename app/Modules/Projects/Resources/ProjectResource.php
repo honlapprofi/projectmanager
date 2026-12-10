@@ -33,6 +33,7 @@ final class ProjectResource extends JsonResource
             'color' => $this->color,
             // Objektumként megy ki, hogy a JS oldalon azonosító szerint kereshető legyen.
             'status_names' => (object) ($this->status_names ?? []),
+            'hidden_status_ids' => $this->hiddenStatusIds(),
             'start_date' => $this->start_date?->toDateString(),
             'due_date' => $this->due_date?->toDateString(),
             'is_archived' => $this->isArchived(),

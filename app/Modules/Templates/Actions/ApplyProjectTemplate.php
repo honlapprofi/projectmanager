@@ -28,7 +28,7 @@ final readonly class ApplyProjectTemplate
     {
         return DB::transaction(function () use ($actor, $project, $template): int {
             $statuses = TaskStatus::query()->get()->keyBy('id');
-            $default = TaskStatus::defaultStatus();
+            $default = $project->defaultStatus();
             $base = $project->start_date ?? CarbonImmutable::today();
 
             /** @var array<int, int> $positions */
@@ -36,7 +36,9 @@ final readonly class ApplyProjectTemplate
             $count = 0;
 
             foreach ($template->tasks()->get() as $item) {
-                $status = $statuses->get($item->status_id ?? 0) ?? $default;
+                $wanted = $statuses->get($item->status_id ?? 0);
+                // A projektben elrejtett oszlop helyett a legközelebbi látható.
+                $status = $wanted !== null ? $project->closestVisibleStatus($wanted) : $default;
                 $positions[$status->id] = ($positions[$status->id] ?? $this->maxPosition($project, $status->id)) + 1;
 
                 $task = Task::query()->create([

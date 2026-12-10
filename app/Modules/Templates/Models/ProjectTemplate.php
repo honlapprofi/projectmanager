@@ -26,12 +26,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $description
  * @property string $color
  * @property array<array-key, mixed>|null $status_names
+ * @property array<array-key, mixed>|null $hidden_status_ids
  * @property int|null $created_by
  * @property CarbonImmutable|null $updated_at
  * @property-read User|null $creator
  * @property-read Collection<int, ProjectTemplateTask> $tasks
  */
-#[Fillable(['name', 'description', 'color', 'status_names'])]
+#[Fillable(['name', 'description', 'color', 'status_names', 'hidden_status_ids'])]
 #[UsePolicy(ProjectTemplatePolicy::class)]
 final class ProjectTemplate extends Model
 {
@@ -46,6 +47,7 @@ final class ProjectTemplate extends Model
     {
         return [
             'status_names' => 'array',
+            'hidden_status_ids' => 'array',
         ];
     }
 
@@ -84,9 +86,27 @@ final class ProjectTemplate extends Model
     }
 
     /**
+     * A sablonnal indított projektben elrejtett oszlopok.
+     *
+     * @return list<int>
+     */
+    public function hiddenStatusIds(): array
+    {
+        $ids = [];
+
+        foreach ($this->hidden_status_ids ?? [] as $id) {
+            if (is_numeric($id)) {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * Az új projekt űrlap sablonválasztójához.
      *
-     * @return list<array{id: int, name: string, description: string|null, color: string, status_names: array<int, string>, tasks_count: int}>
+     * @return list<array{id: int, name: string, description: string|null, color: string, status_names: array<int, string>, hidden_status_ids: list<int>, tasks_count: int}>
      */
     public static function options(User $user): array
     {
@@ -103,6 +123,7 @@ final class ProjectTemplate extends Model
                 'description' => $template->description,
                 'color' => $template->color,
                 'status_names' => $template->statusNames(),
+                'hidden_status_ids' => $template->hiddenStatusIds(),
                 'tasks_count' => Cast::int($template->getAttribute('tasks_count')),
             ];
         }

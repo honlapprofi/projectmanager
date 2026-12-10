@@ -49,7 +49,7 @@ final class ProjectTemplateController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{name: string, description?: string|null, color: string, status_names?: array<int, string>, tasks?: list<array{title: string, description?: string|null, status_id?: int|null, priority: string, recurrence?: string|null, start_offset_days?: int|null, due_offset_days?: int|null, subtasks?: list<string>}>} $data */
+        /** @var array{name: string, description?: string|null, color: string, status_names?: array<int, string>, hidden_status_ids?: list<int>, tasks?: list<array{title: string, description?: string|null, status_id?: int|null, priority: string, recurrence?: string|null, start_offset_days?: int|null, due_offset_days?: int|null, subtasks?: list<string>}>} $data */
         $data = $request->validated();
 
         $save->handle($user, $data);
@@ -72,7 +72,7 @@ final class ProjectTemplateController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{name: string, description?: string|null, color: string, status_names?: array<int, string>, tasks?: list<array{title: string, description?: string|null, status_id?: int|null, priority: string, recurrence?: string|null, start_offset_days?: int|null, due_offset_days?: int|null, subtasks?: list<string>}>} $data */
+        /** @var array{name: string, description?: string|null, color: string, status_names?: array<int, string>, hidden_status_ids?: list<int>, tasks?: list<array{title: string, description?: string|null, status_id?: int|null, priority: string, recurrence?: string|null, start_offset_days?: int|null, due_offset_days?: int|null, subtasks?: list<string>}>} $data */
         $data = $request->validated();
 
         $save->handle($user, $data, $projectTemplate);
@@ -111,13 +111,13 @@ final class ProjectTemplateController extends Controller
     }
 
     /**
-     * @return array{statuses: list<array{id: int, name: string, color: string, is_default: bool}>, priorities: list<array{value: string, label: string}>, recurrences: list<array{value: string, label: string}>}
+     * @return array{statuses: list<array{id: int, name: string, color: string, is_default: bool, is_completed: bool}>, priorities: list<array{value: string, label: string}>, recurrences: list<array{value: string, label: string}>}
      */
     private function formOptions(): array
     {
         $statuses = array_values(TaskStatus::query()->ordered()->get()
             ->map(static fn (TaskStatus $s): array => [
-                'id' => $s->id, 'name' => $s->name, 'color' => $s->color, 'is_default' => $s->is_default,
+                'id' => $s->id, 'name' => $s->name, 'color' => $s->color, 'is_default' => $s->is_default, 'is_completed' => $s->is_completed,
             ])
             ->all());
 

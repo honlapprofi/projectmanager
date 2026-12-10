@@ -21,6 +21,7 @@ use App\Modules\Templates\Models\TaskTemplate;
 use App\Modules\Users\Models\User;
 use App\Modules\Workspaces\Models\Workspace;
 use App\Modules\Workspaces\Resources\WorkspaceResource;
+use App\Support\Cast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,6 +77,7 @@ final class ProjectController extends Controller
             'defaultWorkspaceId' => $request->integer('workspace') ?: null,
             'templates' => ProjectTemplate::options($user),
             'defaultTemplateId' => $request->integer('template') ?: null,
+            'statusTaskCounts' => (object) [],
             ...$options->get(),
         ]);
     }
@@ -84,7 +86,7 @@ final class ProjectController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, template_id?: int|null} $data */
+        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, hidden_status_ids?: list<int>, template_id?: int|null} $data */
         $data = $request->validated();
 
         $project = $save->handle($user, $data);
@@ -162,6 +164,14 @@ final class ProjectController extends Controller
                 'member_ids' => $project->members->pluck('id')->all(),
                 'owner_id' => $project->owner_id,
             ],
+            // Feladatos oszlop az űrlapon nem rejthető el (a táblán, áthelyezéssel lehet).
+            'statusTaskCounts' => (object) $project->tasks()->getQuery()
+                ->toBase()
+                ->selectRaw('status_id, count(*) as aggregate')
+                ->groupBy('status_id')
+                ->pluck('aggregate', 'status_id')
+                ->map(static fn (mixed $n): int => Cast::int($n))
+                ->all(),
             'defaultWorkspaceId' => null,
             'templates' => [],
             'defaultTemplateId' => null,
@@ -173,7 +183,7 @@ final class ProjectController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, template_id?: int|null} $data */
+        /** @var array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, hidden_status_ids?: list<int>, template_id?: int|null} $data */
         $data = $request->validated();
 
         $save->handle($user, $data, $project);

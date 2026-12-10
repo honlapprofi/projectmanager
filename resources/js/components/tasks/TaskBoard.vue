@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
+import { MoreHorizontal, Trash2 } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
+import DeleteColumnDialog from '@/components/tasks/DeleteColumnDialog.vue';
 import TaskCard from '@/components/tasks/TaskCard.vue';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { t } from '@/composables/useI18n';
 import { move as moveTask } from '@/routes/tasks';
 import type { Task, TaskStatus } from '@/types';
@@ -18,7 +27,18 @@ const props = defineProps<{
     tasks: Task[];
     statuses: TaskStatus[];
     canMove: boolean;
+    /** A projekt oszlopai kezelhetők (törlés ebből a projektből). */
+    canManageColumns?: boolean;
+    projectId?: number;
 }>();
+
+const deleteOpen = ref(false);
+const deleting = ref<TaskStatus | null>(null);
+
+function askDelete(status: TaskStatus): void {
+    deleting.value = status;
+    deleteOpen.value = true;
+}
 
 type Column = { status: TaskStatus; tasks: Task[] };
 
@@ -85,6 +105,33 @@ function onEnd(event: SortableEnd): void {
                     class="ml-auto rounded-full bg-background px-2 text-xs text-muted-foreground"
                     >{{ column.tasks.length }}</span
                 >
+                <DropdownMenu
+                    v-if="canManageColumns && projectId && columns.length > 1"
+                >
+                    <DropdownMenuTrigger as-child>
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            class="-my-1 -mr-1.5"
+                            :aria-label="
+                                t('projects.columns.menu', {
+                                    name: column.status.name,
+                                })
+                            "
+                        >
+                            <MoreHorizontal />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="w-48">
+                        <DropdownMenuItem
+                            class="text-destructive focus:text-destructive"
+                            @select="askDelete(column.status)"
+                        >
+                            <Trash2 class="text-destructive" />
+                            {{ t('projects.columns.delete') }}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </header>
             <VueDraggable
                 v-model="column.tasks"
@@ -114,4 +161,12 @@ function onEnd(event: SortableEnd): void {
             </p>
         </section>
     </div>
+
+    <DeleteColumnDialog
+        v-if="canManageColumns && projectId"
+        v-model:open="deleteOpen"
+        :project-id="projectId"
+        :status="deleting"
+        :statuses="statuses"
+    />
 </template>

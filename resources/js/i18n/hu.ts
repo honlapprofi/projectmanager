@@ -147,9 +147,20 @@ export const hu = {
         members_hint:
             'Csak a tagok látják a projektet és a feladatait. A felelős vezető mindig tag.',
         members_count: ':count tag',
-        status_names: 'Státuszok elnevezése ebben a projektben',
+        status_names: 'Oszlopok ebben a projektben',
         status_names_hint:
-            'Adj saját nevet a státuszoknak ebben a projektben. A sorrend, a szín és a működés (például a Kész jelentése) nem változik. Ha üresen hagyod, a globális név látszik.',
+            'Kapcsold ki, amelyik oszlop nem kell, és adj saját nevet a többinek. A sorrend, a szín és a működés (például a Kész jelentése) nem változik. Ha a nevet üresen hagyod, a globális név látszik.',
+        column_visible: '„:name” oszlop látszik ebben a projektben',
+        column_has_tasks:
+            'Ebben az oszlopban vannak feladatok. A projekt tábláján törölheted, ott áthelyezheted őket.',
+        columns: {
+            menu: '„:name” oszlop műveletei',
+            delete: 'Oszlop törlése',
+            delete_title: '„:name” oszlop törlése',
+            delete_description:
+                'Az oszlop csak ebből a projektből tűnik el, más projekteket nem érint. A projekt szerkesztésénél visszakapcsolhatod.',
+            move_to: 'Ha vannak benne feladatok, ide kerülnek át',
+        },
         owner_me: 'Én vagyok a felelős',
         tasks_done: ':done / :total feladat kész',
         delete_title: 'Projekt törlése',
@@ -274,9 +285,9 @@ export const hu = {
             'Hozz létre egyet, vagy egy meglévő projekt ⋯ menüjében válaszd a „Mentés sablonként” lehetőséget.',
         tasks_count: ':count feladat',
         start_project: 'Projekt indítása',
-        columns: 'Oszlopnevek',
+        columns: 'Oszlopok',
         columns_hint:
-            'Az új projekt oszlopai ezeket a neveket kapják. Üresen hagyva a globális név marad.',
+            'Kapcsold ki, amelyik oszlop nem kell az ilyen projektekben. A többi ezeket a neveket kapja, üresen hagyva a globális név marad.',
         tasks: 'Feladatlista',
         tasks_hint:
             'A feladatok ebben a sorrendben jönnek létre a projektben. Az alfeladatokat soronként add meg.',
@@ -613,6 +624,7 @@ export const hu = {
                 restored: 'Projekt visszaállítva',
                 deleted: 'Projekt törölve',
                 members_changed: 'Projekttagok módosítva',
+                column_hidden: 'Oszlop törölve a projektből',
                 template_applied: 'Projekt sablon alkalmazva',
             },
             task: {

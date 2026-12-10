@@ -47,7 +47,8 @@ final class TaskRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:20000'],
-            'status_id' => ['required', 'integer', Rule::exists('task_statuses', 'id')],
+            // Csak a projektben látható oszlop (meglévő feladatnál a jelenlegi is).
+            'status_id' => ['required', 'integer', Rule::in($this->allowedStatusIds($project))],
             'priority' => ['required', Rule::enum(TaskPriority::class)],
             // Ismétlődő feladathoz határidő kell; alfeladat nem ismétlődhet.
             'recurrence' => ['nullable', Rule::enum(TaskRecurrence::class), 'prohibits:parent_id'],
@@ -72,6 +73,21 @@ final class TaskRequest extends FormRequest
                     ->whereNull('deleted_at')),
             ],
         ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function allowedStatusIds(Project $project): array
+    {
+        $ids = $project->visibleStatusIds();
+        $task = $this->route('task');
+
+        if ($task instanceof Task) {
+            $ids[] = $task->status_id;
+        }
+
+        return $ids;
     }
 
     private function routeTaskId(): ?int

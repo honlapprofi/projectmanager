@@ -74,9 +74,7 @@ function sendChanges(): void {
         "
         :aria-label="t('tasks.approval.title')"
     >
-        <div
-            class="flex flex-wrap items-center justify-between gap-3"
-        >
+        <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex min-w-[14rem] flex-1 items-start gap-3">
                 <Hourglass
                     v-if="state === 'requested'"

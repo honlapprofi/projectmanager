@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * (a sorrend az űrlap sorrendje).
  *
  * @phpstan-type TemplateTaskData array{title: string, description?: string|null, status_id?: int|null, priority: string, recurrence?: string|null, start_offset_days?: int|null, due_offset_days?: int|null, subtasks?: list<string>}
- * @phpstan-type TemplateData array{name: string, description?: string|null, color: string, status_names?: array<int, string>, tasks?: list<TemplateTaskData>}
+ * @phpstan-type TemplateData array{name: string, description?: string|null, color: string, status_names?: array<int, string>, hidden_status_ids?: list<int>, tasks?: list<TemplateTaskData>}
  */
 final readonly class SaveProjectTemplate
 {
@@ -35,6 +35,7 @@ final readonly class SaveProjectTemplate
                 'description' => $data['description'] ?? null,
                 'color' => $data['color'],
                 'status_names' => ($data['status_names'] ?? []) === [] ? null : $data['status_names'],
+                'hidden_status_ids' => ($data['hidden_status_ids'] ?? []) === [] ? null : $data['hidden_status_ids'],
             ]);
 
             if ($isNew) {

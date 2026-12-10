@@ -6,6 +6,7 @@ namespace App\Modules\Templates\Requests;
 
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Enums\TaskRecurrence;
+use App\Modules\Tasks\Models\TaskStatus;
 use App\Modules\Tasks\Services\StatusNames;
 use App\Modules\Templates\Models\ProjectTemplate;
 use Illuminate\Foundation\Http\FormRequest;
@@ -54,6 +55,7 @@ final class ProjectTemplateRequest extends FormRequest
         $this->merge([
             'name' => trim($this->string('name')->toString()),
             'status_names' => StatusNames::normalize($this->input('status_names')),
+            'hidden_status_ids' => StatusNames::hiddenIds($this->input('hidden_status_ids')),
             'tasks' => $tasks,
         ]);
     }
@@ -71,6 +73,8 @@ final class ProjectTemplateRequest extends FormRequest
             'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'status_names' => ['array', 'max:100'],
             'status_names.*' => ['string', 'max:60'],
+            'hidden_status_ids' => ['array', 'max:100'],
+            'hidden_status_ids.*' => ['integer'],
             'tasks' => ['array', 'max:'.ProjectTemplate::MAX_TASKS],
             'tasks.*.title' => ['required', 'string', 'max:255'],
             'tasks.*.description' => ['nullable', 'string', 'max:20000'],
@@ -92,6 +96,12 @@ final class ProjectTemplateRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                $hidden = (array) $this->input('hidden_status_ids', []);
+
+                if ($hidden !== [] && TaskStatus::query()->whereNotIn('id', $hidden)->doesntExist()) {
+                    $validator->errors()->add('hidden_status_ids', __('projects.columns.last_column'));
+                }
+
                 foreach ((array) $this->input('tasks', []) as $i => $task) {
                     $start = is_array($task) ? ($task['start_offset_days'] ?? null) : null;
                     $due = is_array($task) ? ($task['due_offset_days'] ?? null) : null;

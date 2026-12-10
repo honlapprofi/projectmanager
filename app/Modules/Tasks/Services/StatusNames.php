@@ -42,4 +42,30 @@ final class StatusNames
 
         return $names;
     }
+
+    /**
+     * Elrejtett oszlopok listája: csak létező státuszok, ismétlés nélkül,
+     * a státuszok sorrendjében.
+     *
+     * @return list<int>
+     */
+    public static function hiddenIds(mixed $input): array
+    {
+        if (! is_array($input)) {
+            return [];
+        }
+
+        $wanted = [];
+
+        foreach ($input as $id) {
+            if (is_numeric($id)) {
+                $wanted[] = (int) $id;
+            }
+        }
+
+        return array_values(array_map(
+            static fn (mixed $id): int => (int) (is_numeric($id) ? $id : 0),
+            TaskStatus::query()->ordered()->whereIn('id', $wanted)->pluck('id')->all(),
+        ));
+    }
 }

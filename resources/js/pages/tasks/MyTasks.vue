@@ -37,7 +37,19 @@ const collapsed = reactive<Record<string, boolean>>({ later: true });
 const total = computed(() =>
     order.reduce((sum, key) => sum + props.groups[key].length, 0),
 );
-const doneStatus = computed(() => props.statuses.find((s) => s.is_completed));
+/** A feladat projektjében látható oszlopok (a törölt oszlopok nélkül). */
+function statusesFor(task: Task): TaskStatus[] {
+    const hidden = task.project?.hidden_status_ids ?? [];
+    const visible = props.statuses.filter(
+        (s) => !hidden.includes(s.id) || s.id === task.status_id,
+    );
+
+    return visible.length ? visible : props.statuses;
+}
+
+function doneStatusFor(task: Task): TaskStatus | undefined {
+    return statusesFor(task).find((s) => s.is_completed);
+}
 
 function setStatus(task: Task, statusId: number): void {
     router.patch(
@@ -110,12 +122,12 @@ const tone: Record<GroupKey, string> = {
                         class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-sm sm:flex-nowrap"
                     >
                         <button
-                            v-if="task.can?.update && doneStatus"
+                            v-if="task.can?.update && doneStatusFor(task)"
                             type="button"
                             class="shrink-0 text-muted-foreground hover:text-primary"
                             :aria-label="t('my_tasks.complete')"
                             :title="t('my_tasks.complete')"
-                            @click="setStatus(task, doneStatus.id)"
+                            @click="setStatus(task, doneStatusFor(task)!.id)"
                         >
                             <Circle class="size-5" />
                         </button>
@@ -162,7 +174,7 @@ const tone: Record<GroupKey, string> = {
                             "
                         >
                             <option
-                                v-for="s in statuses"
+                                v-for="s in statusesFor(task)"
                                 :key="s.id"
                                 :value="s.id"
                             >

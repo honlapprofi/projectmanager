@@ -40,7 +40,7 @@ final class ProjectImporter
      */
     private const array COLUMNS = [
         'workspaces' => ['name', 'description', 'color', 'created_by', 'updated_by', 'created_at', 'updated_at'],
-        'projects' => ['workspace_id', 'name', 'description', 'color', 'status_names', 'start_date', 'due_date', 'archived_at', 'owner_id', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+        'projects' => ['workspace_id', 'name', 'description', 'color', 'status_names', 'hidden_status_ids', 'start_date', 'due_date', 'archived_at', 'owner_id', 'created_by', 'updated_by', 'created_at', 'updated_at'],
         'project_user' => ['project_id', 'user_id', 'added_by', 'created_at', 'updated_at'],
         'tasks' => ['project_id', 'parent_id', 'status_id', 'title', 'description', 'priority', 'recurrence', 'recurred_task_id', 'start_date', 'due_date', 'position', 'completed_at', 'owner_id', 'created_by', 'updated_by', 'created_at', 'updated_at'],
         'task_user' => ['task_id', 'user_id', 'assigned_by', 'created_at', 'updated_at'],
@@ -133,6 +133,7 @@ final class ProjectImporter
 
             $row['workspace_id'] = $this->ref('workspaces', $row['workspace_id'] ?? null);
             $row['status_names'] = $this->remapStatusNames($row['status_names'] ?? null);
+            $row['hidden_status_ids'] = $this->remapHiddenStatuses($row['hidden_status_ids'] ?? null);
             $this->insert('projects', $row);
         }
 
@@ -418,6 +419,32 @@ final class ProjectImporter
         }
 
         return $mapped === [] ? null : json_encode((object) $mapped, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * A régi rendszerben elrejtett oszlopok az ide leképezett státuszokra.
+     */
+    private function remapHiddenStatuses(mixed $value): ?string
+    {
+        $ids = $value === null ? null : json_decode(Cast::string($value), true);
+
+        if (! is_array($ids)) {
+            return null;
+        }
+
+        $mapped = [];
+
+        foreach ($ids as $statusId) {
+            $target = $this->statuses[Cast::int($statusId)] ?? null;
+
+            if ($target !== null) {
+                $mapped[] = $target;
+            }
+        }
+
+        $mapped = array_values(array_unique($mapped));
+
+        return $mapped === [] ? null : json_encode($mapped, JSON_THROW_ON_ERROR);
     }
 
     private function open(string $path): ZipArchive

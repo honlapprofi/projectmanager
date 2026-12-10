@@ -61,6 +61,7 @@ final readonly class CreateTemplateFromProject
             'description' => $project->description,
             'color' => $project->color,
             'status_names' => $project->status_names ?? [],
+            'hidden_status_ids' => $project->hiddenStatusIds(),
             'tasks' => $tasks,
         ]);
     }

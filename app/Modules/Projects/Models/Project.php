@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property string|null $description
  * @property string $color
  * @property array<int, string>|null $status_names
+ * @property array<array-key, mixed>|null $hidden_status_ids
  * @property CarbonImmutable|null $start_date
  * @property CarbonImmutable|null $due_date
  * @property CarbonImmutable|null $archived_at
@@ -44,7 +46,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property-read Workspace $workspace
  * @property-read User|null $owner
  */
-#[Fillable(['workspace_id', 'name', 'description', 'color', 'status_names', 'start_date', 'due_date', 'owner_id'])]
+#[Fillable(['workspace_id', 'name', 'description', 'color', 'status_names', 'hidden_status_ids', 'start_date', 'due_date', 'owner_id'])]
 #[UseFactory(ProjectFactory::class)]
 #[UsePolicy(ProjectPolicy::class)]
 final class Project extends Model
@@ -65,6 +67,7 @@ final class Project extends Model
             'due_date' => 'immutable_date',
             'archived_at' => 'immutable_datetime',
             'status_names' => 'array',
+            'hidden_status_ids' => 'array',
         ];
     }
 
@@ -111,6 +114,90 @@ final class Project extends Model
         $name = ($this->status_names ?? [])[$status->id] ?? null;
 
         return is_string($name) && $name !== '' ? $name : $status->name;
+    }
+
+    /**
+     * A projektben elrejtett (törölt) oszlopok azonosítói.
+     *
+     * @return list<int>
+     */
+    public function hiddenStatusIds(): array
+    {
+        $ids = [];
+
+        foreach ($this->hidden_status_ids ?? [] as $id) {
+            if (is_numeric($id)) {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * A projektben látható oszlopok sorrendben. Ha minden el lenne rejtve
+     * (pl. közben törölték a látható státuszt), mindet mutatjuk.
+     *
+     * @return Collection<int, TaskStatus>
+     */
+    public function visibleStatuses(): Collection
+    {
+        $all = TaskStatus::query()->ordered()->get();
+        $hidden = $this->hiddenStatusIds();
+        $visible = $all->reject(static fn (TaskStatus $s): bool => in_array($s->id, $hidden, true))->values();
+
+        return $visible->isEmpty() ? $all : $visible;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function visibleStatusIds(): array
+    {
+        return array_values($this->visibleStatuses()->pluck('id')->map(static fn (mixed $id): int => (int) (is_numeric($id) ? $id : 0))->all());
+    }
+
+    public function isStatusVisible(int $statusId): bool
+    {
+        return in_array($statusId, $this->visibleStatusIds(), true);
+    }
+
+    /**
+     * Új feladatok oszlopa ebben a projektben: a globális alapállapot, ha
+     * látható, különben az első látható, nem „kész” oszlop.
+     */
+    public function defaultStatus(): TaskStatus
+    {
+        $visible = $this->visibleStatuses();
+
+        return $visible->first(static fn (TaskStatus $s): bool => $s->is_default)
+            ?? $visible->first(static fn (TaskStatus $s): bool => ! $s->is_completed)
+            ?? $visible->firstOrFail();
+    }
+
+    /**
+     * Ha a kért oszlop ebben a projektben el van rejtve, a hozzá legközelebb
+     * álló látható oszlop: „kész” helyett az első látható „kész”, egyébként
+     * az első látható munka-oszlop (se nem alap, se nem kész), végül az alap.
+     */
+    public function closestVisibleStatus(TaskStatus $status): TaskStatus
+    {
+        $visible = $this->visibleStatuses();
+
+        if ($visible->contains('id', $status->id)) {
+            return $status;
+        }
+
+        if ($status->is_completed) {
+            return $visible->first(static fn (TaskStatus $s): bool => $s->is_completed) ?? $visible->last() ?? $status;
+        }
+
+        if ($status->is_default) {
+            return $this->defaultStatus();
+        }
+
+        return $visible->first(static fn (TaskStatus $s): bool => ! $s->is_completed && ! $s->is_default)
+            ?? $this->defaultStatus();
     }
 
     public function isArchived(): bool

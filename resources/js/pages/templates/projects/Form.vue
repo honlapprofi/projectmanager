@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ColorField from '@/components/app/ColorField.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
@@ -19,7 +19,13 @@ import {
 } from '@/routes/project-templates';
 import type { Option, Priority, ProjectTemplate, Recurrence } from '@/types';
 
-type Status = { id: number; name: string; color: string; is_default: boolean };
+type Status = {
+    id: number;
+    name: string;
+    color: string;
+    is_default: boolean;
+    is_completed: boolean;
+};
 
 /** Szerkesztés közbeni feladat: az alfeladatok egy szövegmezőben, soronként. */
 type Row = {
@@ -88,7 +94,53 @@ const form = useForm({
             props.template?.status_names?.[s.id] ?? '',
         ]),
     ) as Record<number, string>,
+    hidden_status_ids: [
+        ...(props.template?.hidden_status_ids ?? []),
+    ] as number[],
 });
+
+const visibleStatuses = computed(() => {
+    const visible = props.statuses.filter(
+        (s) => !form.hidden_status_ids.includes(s.id),
+    );
+
+    return visible.length ? visible : props.statuses;
+});
+
+/** A sablonnal indított projekt alap oszlopa (az elrejtettek nélkül). */
+const effectiveDefault = computed(
+    () =>
+        visibleStatuses.value.find((s) => s.is_default) ??
+        visibleStatuses.value.find((s) => !s.is_completed) ??
+        visibleStatuses.value[0],
+);
+
+/** Elrejtett vagy alap oszlopú feladat az „alap oszlop” (null) értéket kapja. */
+function normalizeRows(): void {
+    for (const row of rows.value) {
+        if (
+            row.status_id !== null &&
+            (row.status_id === effectiveDefault.value?.id ||
+                !visibleStatuses.value.some((s) => s.id === row.status_id))
+        ) {
+            row.status_id = null;
+        }
+    }
+}
+
+normalizeRows();
+
+function setVisible(statusId: number, visible: boolean): void {
+    const hidden = form.hidden_status_ids.filter((id) => id !== statusId);
+
+    // Legalább egy oszlop maradjon látható.
+    if (!visible && hidden.length + 1 >= props.statuses.length) {
+        return;
+    }
+
+    form.hidden_status_ids = visible ? hidden : [...hidden, statusId];
+    normalizeRows();
+}
 
 const errors = (): Record<string, string> =>
     form.errors as Record<string, string>;
@@ -236,11 +288,33 @@ function submit(): void {
                 <p class="text-sm text-muted-foreground">
                     {{ t('project_templates.columns_hint') }}
                 </p>
+                <InputError :message="form.errors.hidden_status_ids" />
                 <div
                     v-for="status in statuses"
                     :key="status.id"
-                    class="grid items-center gap-2 sm:grid-cols-[12rem_1fr]"
+                    class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_12rem_1fr]"
+                    :class="
+                        form.hidden_status_ids.includes(status.id)
+                            ? 'opacity-50'
+                            : ''
+                    "
                 >
+                    <input
+                        type="checkbox"
+                        class="size-4 accent-primary"
+                        :checked="!form.hidden_status_ids.includes(status.id)"
+                        :aria-label="
+                            t('projects.column_visible', { name: status.name })
+                        "
+                        @change="
+                            setVisible(
+                                status.id,
+                                ($event.target as HTMLInputElement).checked,
+                            );
+                            ($event.target as HTMLInputElement).checked =
+                                !form.hidden_status_ids.includes(status.id);
+                        "
+                    />
                     <Label
                         :for="`pt-status-${status.id}`"
                         class="flex items-center gap-2"
@@ -257,10 +331,12 @@ function submit(): void {
                         v-model="form.status_names[status.id]"
                         maxlength="60"
                         :placeholder="status.name"
+                        :disabled="form.hidden_status_ids.includes(status.id)"
+                        class="col-span-2 sm:col-span-1"
                     />
                     <InputError
                         :message="errors()[`status_names.${status.id}`]"
-                        class="sm:col-start-2"
+                        class="col-span-2 sm:col-start-3"
                     />
                 </div>
             </div>
@@ -365,14 +441,15 @@ function submit(): void {
                                 >
                                     <option :value="null">
                                         {{
-                                            defaultStatus
-                                                ? statusLabel(defaultStatus)
+                                            effectiveDefault
+                                                ? statusLabel(effectiveDefault)
                                                 : ''
                                         }}
                                     </option>
                                     <option
-                                        v-for="status in statuses.filter(
-                                            (s) => s.id !== defaultStatus?.id,
+                                        v-for="status in visibleStatuses.filter(
+                                            (s) =>
+                                                s.id !== effectiveDefault?.id,
                                         )"
                                         :key="status.id"
                                         :value="status.id"

@@ -6,7 +6,6 @@ namespace App\Modules\Tasks\Actions;
 
 use App\Modules\Activity\Services\ActivityLogger;
 use App\Modules\Tasks\Models\Task;
-use App\Modules\Tasks\Models\TaskStatus;
 use App\Support\Cast;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +34,7 @@ final readonly class CreateNextOccurrence
             }
 
             $recurrence = $locked->recurrence;
-            $status = TaskStatus::defaultStatus();
+            $status = $locked->project->defaultStatus();
             $maxPosition = Task::query()
                 ->where('project_id', $locked->project_id)
                 ->where('status_id', $status->id)

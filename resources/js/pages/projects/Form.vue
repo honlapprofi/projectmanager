@@ -38,6 +38,7 @@ const props = defineProps<{
     statuses: { id: number; name: string; color: string }[];
     templates: ProjectTemplateOption[];
     defaultTemplateId: number | null;
+    statusTaskCounts: Record<number, number>;
 }>();
 
 const form = useForm({
@@ -59,8 +60,30 @@ const form = useForm({
             props.project?.status_names?.[s.id] ?? '',
         ]),
     ) as Record<number, string>,
+    hidden_status_ids: [
+        ...(props.project?.hidden_status_ids ?? []),
+    ] as number[],
     template_id: null as number | null,
 });
+
+/** Meglévő projektben a feladatos oszlop innen nem kapcsolható ki. */
+function isLocked(statusId: number): boolean {
+    return (
+        !form.hidden_status_ids.includes(statusId) &&
+        (props.statusTaskCounts[statusId] ?? 0) > 0
+    );
+}
+
+function setVisible(statusId: number, visible: boolean): void {
+    const hidden = form.hidden_status_ids.filter((id) => id !== statusId);
+
+    // Legalább egy oszlop maradjon látható.
+    if (!visible && hidden.length + 1 >= props.statuses.length) {
+        return;
+    }
+
+    form.hidden_status_ids = visible ? hidden : [...hidden, statusId];
+}
 
 const selectedTemplate = computed(
     () => props.templates.find((tpl) => tpl.id === form.template_id) ?? null,
@@ -87,6 +110,8 @@ function applyTemplate(
     for (const status of props.statuses) {
         form.status_names[status.id] = next.status_names[status.id] ?? '';
     }
+
+    form.hidden_status_ids = [...(next.hidden_status_ids ?? [])];
 }
 
 watch(
@@ -291,11 +316,39 @@ function submit(): void {
                 <p class="text-sm text-muted-foreground">
                     {{ t('projects.status_names_hint') }}
                 </p>
+                <InputError :message="form.errors.hidden_status_ids" />
                 <div
                     v-for="status in statuses"
                     :key="status.id"
-                    class="grid items-center gap-2 sm:grid-cols-[12rem_1fr]"
+                    class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_12rem_1fr]"
+                    :class="
+                        form.hidden_status_ids.includes(status.id)
+                            ? 'opacity-50'
+                            : ''
+                    "
                 >
+                    <input
+                        type="checkbox"
+                        class="size-4 accent-primary disabled:cursor-not-allowed"
+                        :checked="!form.hidden_status_ids.includes(status.id)"
+                        :disabled="isLocked(status.id)"
+                        :title="
+                            isLocked(status.id)
+                                ? t('projects.column_has_tasks')
+                                : undefined
+                        "
+                        :aria-label="
+                            t('projects.column_visible', { name: status.name })
+                        "
+                        @change="
+                            setVisible(
+                                status.id,
+                                ($event.target as HTMLInputElement).checked,
+                            );
+                            ($event.target as HTMLInputElement).checked =
+                                !form.hidden_status_ids.includes(status.id);
+                        "
+                    />
                     <Label
                         :for="`p-status-${status.id}`"
                         class="flex items-center gap-2"
@@ -312,6 +365,8 @@ function submit(): void {
                         v-model="form.status_names[status.id]"
                         maxlength="60"
                         :placeholder="status.name"
+                        :disabled="form.hidden_status_ids.includes(status.id)"
+                        class="col-span-2 sm:col-span-1"
                     />
                     <InputError
                         :message="
@@ -319,7 +374,7 @@ function submit(): void {
                                 `status_names.${status.id}`
                             ]
                         "
-                        class="sm:col-start-2"
+                        class="col-span-2 sm:col-start-3"
                     />
                 </div>
             </div>

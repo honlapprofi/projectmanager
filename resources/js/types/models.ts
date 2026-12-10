@@ -44,6 +44,7 @@ export type Project = {
     color: string;
     /** Projektenkénti egyedi státusznevek, státusz azonosító szerint. */
     status_names?: Record<number, string>;
+    hidden_status_ids?: number[];
     start_date: string | null;
     due_date: string | null;
     is_archived: boolean;
@@ -197,6 +198,7 @@ export type ProjectTemplateOption = {
     description: string | null;
     color: string;
     status_names: Record<number, string>;
+    hidden_status_ids: number[];
     tasks_count: number;
 };
 
@@ -206,6 +208,7 @@ export type ProjectTemplate = {
     description: string | null;
     color: string;
     status_names: Record<number, string>;
+    hidden_status_ids: number[];
     tasks_count?: number;
     tasks?: ProjectTemplateTask[];
     creator: string | null;

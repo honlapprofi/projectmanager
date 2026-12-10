@@ -23,7 +23,7 @@ final readonly class SaveProject
     ) {}
 
     /**
-     * @param  array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, template_id?: int|null}  $data
+     * @param  array{workspace_id: int, name: string, description?: string|null, color: string, start_date?: string|null, due_date?: string|null, owner_id?: int|null, member_ids?: list<int>, status_names?: array<int, string>, hidden_status_ids?: list<int>, template_id?: int|null}  $data
      */
     public function handle(User $actor, array $data, ?Project $project = null): Project
     {
@@ -36,6 +36,10 @@ final readonly class SaveProject
 
             if (array_key_exists('status_names', $data)) {
                 $attributes['status_names'] = $data['status_names'] === [] ? null : $data['status_names'];
+            }
+
+            if (array_key_exists('hidden_status_ids', $data)) {
+                $attributes['hidden_status_ids'] = $data['hidden_status_ids'] === [] ? null : $data['hidden_status_ids'];
             }
             $attributes['owner_id'] = $data['owner_id'] ?? ($isNew ? $actor->id : $project->owner_id);
 
@@ -57,6 +61,11 @@ final readonly class SaveProject
                 : null;
 
             if ($template !== null) {
+                // Ha az űrlap nem küldte, a sablon elrejtett oszlopai érvényesek.
+                if (! array_key_exists('hidden_status_ids', $data) && $template->hiddenStatusIds() !== []) {
+                    $project->forceFill(['hidden_status_ids' => $template->hiddenStatusIds()])->save();
+                }
+
                 $this->applyTemplate->handle($actor, $project, $template);
             }
 
