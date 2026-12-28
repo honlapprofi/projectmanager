@@ -19,13 +19,14 @@ A jogosultságok részletesen: [03-jogosultsagok.md](03-jogosultsagok.md).
 - Név, leírás, szín, munkatér, kezdés, határidő, felelős vezető, tagok.
 - A felelős vezető csak admin vagy munkatárs lehet, és mindig tag. Akit kivesznek a projektből, a feladatairól is lekerül.
 - Lista: keresés névre, szűrés munkatérre és aktív vagy archivált állapotra.
-- Archiválás és visszaállítás. Törléskor a projekt és a feladatai rejtve megmaradnak az adatbázisban (soft delete), de felületről nem hozhatók vissza.
+- Archiválás és visszaállítás. Törléskor a projekt és a feladatai a Lomtárba kerülnek.
 
 ### Nézetek egy projekten belül
 
 - **Tábla** (alap): oszloponként egy státusz, húzással mozgatható kártyák oszlopok között és oszlopon belül.
 - **Naptár**: havi nézet a határidő szerint, ennek hiányában a kezdés szerint. Mobilon napokra bontott lista.
 - **Lista**: lapozható (50), státusz szerint is szűrhető, rendezhető, a kész feladatok elrejthetők.
+- **Idővonal**: a feladatok sávjai naponként vagy hetenként, a függőségek nyilakkal. Lásd lent.
 - Közös szűrők: cím, prioritás, felelős (vagy csak az enyéim), határidő (lejárt, ma, 7 napon belül, nincs).
 - A Tábla és a Naptár legfeljebb 500 főfeladatot tölt be.
 
@@ -42,6 +43,15 @@ A jogosultságok részletesen: [03-jogosultsagok.md](03-jogosultsagok.md).
 - Részfeladatok egy szinten, részfeladatnak nem lehet részfeladata.
 - „Lezáró” státuszba kerülve a feladat kész, onnan kivéve újra nyitott.
 - A feladatoldalon: szülő, részfeladatok, jóváhagyás, hozzászólások, csatolmányok, időmérés, és az utolsó 20 esemény (ügyfél az eseményeket nem látja).
+
+### Függőségek és idővonal
+
+- A feladat oldalán megadható, melyik feladatokra vár. Csak ugyanannak a projektnek a főfeladatai köthetők össze, körbeérő kapcsolat nem menthető.
+- Csak jelez, nem zárol: a várakozó feladat is mozgatható. A kártyán homokóra mutatja, hány nyitott feladatra vár.
+- Az idővonal kiszámolja a várható befejezést (`ProjectTimeline`): a nyitott feladat legkorábban ma készül el, a várakozó nem kezdődhet az előzője várható vége előtt, a hossza megmarad. Naptári napokkal számol, hétvégével együtt.
+- A „Várható csúszások” megmutatja, melyik feladat késése mit tol el és hány nappal. A feladatok dátumait soha nem írja át.
+- A szaggatott keret az eredeti terv. A 30 napnál régebben elkészült és a dátum nélküli feladat nem kap sávot.
+- A függőségek nem kerülnek át ismétlődéskor, projekt sablonba és projektátvitelkor.
 
 ### Ismétlődő feladatok
 
@@ -80,7 +90,30 @@ Nyitott feladatok csoportosítva: lejárt, ma, ezen a héten (vasárnapig), kés
 
 - Indítás és leállítás feladatonként, egyszerre egy futhat. Újat indítva az előző leáll. A futó időzítő a fejlécben látszik.
 - Kézi rögzítés: 1 perctől 24 óráig, legfeljebb egy évre visszamenőleg, megjegyzéssel.
-- A feladatnál a saját és az összes idő látszik. Projektszintű vagy havi összesítő nincs.
+- A feladatnál a saját és az összes idő látszik. Projektszintű riport nincs, a havi felhasználást a karbantartási keret mutatja.
+
+## Karbantartási keretek (`/admin/retainers`)
+
+- Havi óraszám, például ügyfelenként. Egy keret több projektet is lefedhet, egy projekt egy kerethez tartozhat.
+- A rögzített idő magától fogy belőle, a futó időzítő is. A hónap budapesti idő szerint vált, a maradék nem vihető át.
+- A projekt oldalán a munkatárs és az admin látja a felhasználást, az ügyfél nem. Az admin oldal az utolsó 6 hónapot is mutatja.
+- Figyelmeztetés a beállított szintnél (alapból 80%) és 100%-nál, szintenként havonta egyszer, az adminoknak és a projekt felelős munkatársának. A keret módosítása után újra szólhat.
+
+## Hibabejelentés (`/bug-report`)
+
+- Csak bejelentkezett ügyfélnek, a saját aktív projektjeihez. A projekt oldaláról is nyitható.
+- Rövid leírás, részletek, érintett oldal címe, sürgősség, fájlok (húzással vagy vágólapról beillesztve is).
+- Azonnal feladat lesz belőle a projekt alap oszlopában, „Hibabejelentés” jelöléssel, a projekt felelőséhez rendelve. A sürgősség a prioritás.
+
+## Értesítések (`/notifications`)
+
+- Harang a fejlécben olvasatlan számlálóval, külön oldal szűréssel és „mind olvasott” gombbal. A feladat megnyitása olvasottra állítja a hozzá tartozókat.
+- A felületen minden értesítés megjelenik, a levelek típusonként kikapcsolhatók (`/settings/notifications`).
+
+## Lomtár (`/trash`)
+
+- Törölt projektek, feladatok, munkaterek és felhasználók, visszaállítással. A projekttel vagy szülővel együtt törölt feladatok azzal együtt jönnek vissza.
+- A munkatárs csak azokat a feladatokat látja, amelyeket törölni is tudna. Véglegesen csak admin törölhet, felhasználót senki. A visszaállított felhasználó felfüggesztve tér vissza.
 
 ## Sablonok
 
@@ -104,7 +137,8 @@ Személyes kódtár szintaxiskiemeléssel, nyelvvel, mappával, kitűzéssel, m�
 - **Felhasználók**: létrehozás, szerkesztés, szerepkör, meghívó újraküldése, 2FA visszaállítása, felfüggesztés és feloldás, törlés.
 - **Feladatstátuszok**: név, szín, sorrend, alapértelmezett, lezáró; a jóváhagyás céloszlopai. Az alapértelmezett vagy használatban lévő státusz nem törölhető.
 - **Levelezés (SMTP)**: a felületen mentett érték felülírja a `.env`-et; tesztlevél küldhető.
-- **Biztonsági mentések**: kézi mentés, letöltés jelszó-megerősítéssel, törlés.
+- **Karbantartási keretek**: lásd fent.
+- **Biztonsági mentések**: kézi mentés, letöltés jelszó-megerősítéssel, törlés, Google Drive csatlakoztatása.
 - **Eseménynapló**: ki, mikor, mit csinált; szűrhető eseménytípusra; törölhető az egy hétnél, két hétnél, egy hónapnál régebbi vagy az összes bejegyzés. A törlés ténye is naplóba kerül.
 
 ## Saját beállítások (`/settings/...`)
@@ -116,4 +150,4 @@ Név módosítása (e-mail-címet csak admin cserélhet), jelszócsere, 2FA és 
 Parancssorból, zip csomaggal: `app:export-projects` és `app:import-projects`. Csak új sorokat hoz létre, meglévőt nem ír felül, és próbafuttatható.
 
 - Átviszi: munkaterek, projektek tagsággal és oszlopbeállítással, feladatok, felelősök, hozzászólások, csatolmányok, lezárt időbejegyzések, feladatsablonok.
-- Nem viszi át: projekt sablonok, jóváhagyási állapot, saját kódok, eseménynapló, értesítések, jelszó és 2FA, futó időzítő.
+- Nem viszi át: projekt sablonok, függőségek, karbantartási keretek, a hibabejelentés jelölése, jóváhagyási állapot, saját kódok, eseménynapló, értesítések, jelszó és 2FA, futó időzítő.

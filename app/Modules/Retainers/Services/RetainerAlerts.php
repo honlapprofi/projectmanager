@@ -118,7 +118,7 @@ final readonly class RetainerAlerts
 
             if ($owner !== null && $owner->is_active && $owner->isStaff() && $admins->doesntContain('id', $owner->id)) {
                 $admins->push($owner);
-                $this->deliver(new Collection([$owner]), $notification, route('projects.show', $project, false));
+                $this->deliver(new Collection([$owner]), $notification, route('projects.show', $project, false), $project->id);
             }
         }
     }
@@ -126,12 +126,14 @@ final readonly class RetainerAlerts
     /**
      * @param  Collection<int, User>  $users
      */
-    private function deliver(Collection $users, RetainerThresholdReached $notification, string $path): void
+    private function deliver(Collection $users, RetainerThresholdReached $notification, string $path, ?int $projectId = null): void
     {
         $this->inApp->send($users, NotificationCategory::Retainer, [
             'title' => $notification->name,
             'text' => $notification->summary(),
             'path' => $path,
+            // Ez alapjan szurjuk ki, ha a munkatars mar nem felelos a projektert.
+            'project_id' => $projectId,
         ]);
 
         foreach ($users->filter(static fn (User $user): bool => $user->wantsMail(NotificationCategory::Retainer)) as $user) {

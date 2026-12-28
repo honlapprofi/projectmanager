@@ -6,7 +6,7 @@ Két dolog dönt: a szerepkör és a projekttagság. A szabályok a modulok `Pol
 
 - **Admin**: minden projektet lát és kezel, és egyedül éri el az Adminisztráció menüt.
 - **Munkatárs**: projektet hozhat létre, és azokban dolgozik, amelyeknek tagja.
-- **Ügyfél**: a saját projektjeit látja. Feladatot nem hoz létre és nem módosít, de hozzászólhat, fájlt tölthet fel, és dönthet a jóváhagyásról.
+- **Ügyfél**: a saját projektjeit látja. Feladatot nem módosít, de hibát jelenthet be (ebből feladat lesz), hozzászólhat, fájlt tölthet fel, és dönthet a jóváhagyásról.
 - **Főadmin**: egy kijelölt admin (`is_owner`). Nem törölhető, nem függeszthető fel, nem fokozható le, más admin nem szerkesztheti. Az első létrehozott admin kapja, átadni csak parancssorból lehet.
 
 ## Ki mit tehet
@@ -20,6 +20,12 @@ Két dolog dönt: a szerepkör és a projekttagság. A szabályok a modulok `Pol
 | Munkatér kezelése                           | igen      | nem                                         | nem                 |
 | Feladat létrehozása, módosítása, mozgatása  | igen      | ahol tag                                    | nem                 |
 | Feladat törlése                             | igen      | ha ő hozta létre, vagy ő a projekt felelőse | nem                 |
+| Feladatfüggőség megadása, törlése           | igen      | ahol tag                                    | csak látja          |
+| Törölt elem visszaállítása                  | bármelyik | feladat, amit törölhetne                    | nem                 |
+| Végleges törlés a lomtárból                 | igen      | nem                                         | nem                 |
+| Hibabejelentés                              | nem       | nem                                         | ahol tag            |
+| Karbantartási keret felhasználása           | igen      | ahol tag                                    | nem látja           |
+| Karbantartási keret kezelése                | igen      | nem                                         | nem                 |
 | Jóváhagyás kérése, visszavonása             | igen      | ahol tag                                    | nem                 |
 | Döntés a jóváhagyásról                      | nem       | nem                                         | ahol tag            |
 | Hozzászólás                                 | igen      | ahol tag                                    | ahol tag, nem belső |
@@ -38,11 +44,13 @@ Archivált projektben senki nem módosíthat feladatot, nem írhat hozzászólá
 
 Az ügyfél nem látja mások e-mail-címét és a feladat előzményeit sem.
 
+Az értesítési központ is az aktuális jogosultság szerint szűr: akit kivettek a projektből, a korábbi értesítéseiben sem látja a feladatait.
+
 ## Fiókok
 
 - Új fiók: az admin megad egy jelszót, vagy a felhasználó e-mailben kap beállító linket (72 óráig él).
 - **Felfüggesztés**: semmi nem törlődik, de a felhasználó azonnal kijelentkezik, nem tud belépni és nem kap levelet. Feloldással minden visszaáll.
-- **Törlés**: soft delete, a korábbi munkája megmarad, de felületről nem vonható vissza.
+- **Törlés**: a Lomtárba kerül, a korábbi munkája megmarad. Admin visszaállíthatja, ilyenkor felfüggesztve tér vissza.
 - Saját magát senki nem függesztheti fel, nem törölheti, és a saját szerepkörét sem módosíthatja.
 
 ## Belépés és biztonság

@@ -26,14 +26,23 @@ final class NotificationCenter
             ->where('notifiable_type', $user->getMorphClass())
             ->where('notifiable_id', $user->id)
             // Akit kivettek a projektbol, a korabbi ertesiteseibol se olvashassa tovabb a feladatait.
+            // Alapbol tilt: ami sem lathato feladathoz, sem sajat projekt keretehez nem kotheto, nem latszik.
             ->when(! $user->isAdmin(), static fn (Builder $q) => $q->where(
-                static fn (Builder $allowed) => $allowed->whereNull('data->task_id')->orWhereExists(
-                    static fn (QueryBuilder $tasks) => $tasks->selectRaw('1')
+                static fn (Builder $allowed) => $allowed
+                    ->whereExists(static fn (QueryBuilder $tasks) => $tasks->selectRaw('1')
                         ->from('tasks')
                         ->join('project_user', 'project_user.project_id', '=', 'tasks.project_id')
                         ->where('project_user.user_id', $user->id)
-                        ->whereRaw("tasks.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(notifications.data, '$.task_id')) AS UNSIGNED)"),
-                ),
+                        ->whereRaw("tasks.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(notifications.data, '$.task_id')) AS UNSIGNED)"))
+                    // A keretet csak a projekt mostani felelos munkatarsa lathatja, ugyfel soha.
+                    ->when(! $user->isClient(), static fn (Builder $retainers) => $retainers->orWhere(
+                        static fn (Builder $own) => $own
+                            ->where('data->type', NotificationCategory::Retainer->value)
+                            ->whereExists(static fn (QueryBuilder $projects) => $projects->selectRaw('1')
+                                ->from('projects')
+                                ->where('projects.owner_id', $user->id)
+                                ->whereRaw("projects.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(notifications.data, '$.project_id')) AS UNSIGNED)")),
+                    )),
             ))
             // Ha valaki kozben ugyfel lett, a korabbi belso hozzaszolasokat mar nem lathatja.
             ->when($user->isClient(), static fn (Builder $q) => $q->where(

@@ -29,12 +29,14 @@ Minden üzleti terület külön modul az `app/Modules` alatt:
 | Activity      | Eseménynapló és törlése                                        |
 | Attachments   | Feladat-csatolmányok                                           |
 | Auth          | Belépés, honeypot, 2FA kötelezés, meghívó link, korlátok       |
-| Backups       | Adatbázismentés                                                |
+| Backups       | Adatbázismentés, másolat Google Drive-ra                       |
+| BugReports    | Ügyfél hibabejelentő űrlap                                     |
 | Comments      | Hozzászólások, @említés                                        |
 | Dashboard     | Áttekintés oldal                                               |
 | Labels        | Címkék, csak adatmodell, felület nincs                         |
-| Notifications | Feladatváltozás-értesítő levelek gyűjtése és küldése           |
+| Notifications | Értesítési központ, levelek gyűjtése és küldése                |
 | Projects      | Projektek, tagság, projektenkénti oszlopok                     |
+| Retainers     | Havi karbantartási keretek és figyelmeztetés                   |
 | Search        | Keresés, parancspaletta és gyors feladat adatai                |
 | Settings      | SMTP és egyéb, titkosítva tárolt beállítások                   |
 | Snippets      | Saját kódjaim                                                  |
@@ -42,6 +44,7 @@ Minden üzleti terület külön modul az `app/Modules` alatt:
 | Templates     | Feladatsablonok és projekt sablonok                            |
 | TimeTracking  | Időmérés                                                       |
 | Transfer      | Projektek exportja és importja telepítések között              |
+| Trash         | Lomtár: visszaállítás és végleges törlés                       |
 | Users         | Felhasználók, szerepkörök, felfüggesztés, admin parancsok      |
 | Workspaces    | Munkaterek                                                     |
 

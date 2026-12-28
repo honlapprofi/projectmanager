@@ -8,6 +8,7 @@ Minden felhasználói levél sor (queue) nélkül megy, így nem függ a crontó
 | Jelszó-visszaállítás | Elfelejtett jelszónál                        | A fiók címére    | Azonnal                                       |
 | @említés             | Hozzászólásban megemlítve                    | Az említettnek   | A válasz elküldése után, és adatbázisba is    |
 | Feladatváltozás      | Lásd lent                                    | Lásd lent        | Az első azonnal, a többi összegyűjtve         |
+| Karbantartási keret  | A beállított szintnél és 100%-nál            | Adminok, felelős | Időrögzítés után, vagy a 15 perces ellenőrzés |
 | SMTP próbalevél      | Az admin gombjára                            | Saját magának    | Azonnal                                       |
 
 ## Feladatváltozás-értesítő
@@ -34,14 +35,21 @@ Minden felhasználói levél sor (queue) nélkül megy, így nem függ a crontó
 
 Ha a küldés hibázik, a levél elvész, nincs újrapróbálás. Nyoma a rendszernaplóban és az eseménynaplóban marad (`notification.task_changes_failed`).
 
+## Értesítési központ
+
+- A harang értesítései a levelektől függetlenül, azonnal megjelennek, akkor is, ha a levelek ki vannak kapcsolva. A módosító a saját változásairól nem kap ilyet.
+- Típusok: említés, hozzászólás, jóváhagyás, státusz, egyéb feladatváltozás, karbantartási keret.
+- Levélben mindenki típusonként kikapcsolhatja (`users.muted_mails`). A meghívó és a jelszólevél nem kapcsolható ki.
+- Nincs élő kapcsolat: a számláló oldalváltáskor frissül.
+
 ## Mi nincs
 
-- Az alkalmazáson belüli értesítésnek nincs felülete. Az @említés bekerül a `notifications` táblába, de sehol nem jelenik meg.
-- Felhasználónként nem állítható, ki milyen levelet kér.
 - Határidőre emlékeztető levél nincs.
 
 ## Kód
 
+- Harang: `InAppNotifier` (írás) és `NotificationCenter` (olvasás, jogosultság)
+- Keret figyelmeztetés: `app/Modules/Retainers/Services/RetainerAlerts.php`
 - Címzettek és rögzítés: `app/Modules/Notifications/Services/TaskChangeNotifier.php`
 - Kiküldés: `app/Modules/Notifications/Services/TaskChangeDigestSender.php`
 - Szövegek: `lang/hu/mail.php`

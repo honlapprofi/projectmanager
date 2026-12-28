@@ -254,7 +254,7 @@ watch(zoom, scrollToToday);
             >
                 <div class="flex w-max min-w-full">
                     <div
-                        class="sticky left-0 z-20 w-36 shrink-0 border-r bg-card sm:w-60"
+                        class="sticky left-0 z-20 w-36 shrink-0 border-r bg-popover sm:w-60"
                     >
                         <div
                             class="flex items-end border-b px-3 pb-1.5 text-xs font-medium text-muted-foreground"

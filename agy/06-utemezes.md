@@ -7,6 +7,9 @@ A szerveren egyetlen percenkénti cron futtatja a `php artisan schedule:run` par
 | `queue:work --stop-when-empty`    | Percenként                    | A háttérsor ürítése, jelenleg semmi nem használja |
 | `notifications:send-task-changes` | Percenként                    | Esedékes feladatváltozás-levelek, tartalék út     |
 | `backup:database`                 | Naponta 02:30 (budapesti idő) | Adatbázismentés, az utolsó 14 marad meg           |
+| `backup:drive`                    | Óránként, 45 perckor          | Új mentések és csatolmányok a Google Drive-ra     |
+| `retainers:check`                 | 15 percenként                 | Karbantartási keretek figyelmeztetése             |
+| `notifications:prune`             | Naponta                       | Régi értesítések törlése                          |
 | `auth:clear-resets`               | Naponta                       | Lejárt jelszó-visszaállító tokenek törlése        |
 | `auth:clear-resets invitations`   | Naponta                       | Lejárt meghívó tokenek törlése                    |
 | `queue:prune-failed --hours=720`  | Naponta                       | 30 napnál régebbi hibás háttérfeladatok törlése   |
@@ -21,6 +24,8 @@ Cron nélkül a levelek kimennek, de nincs automatikus mentés, és a gyűjtött
 | `app:set-owner {email}`           | Főadmin kijelölése vagy átadása                                     |
 | `app:reset-password {email}`      | Jelszó beállítása; `--activate` a felfüggesztett fiókot is feloldja |
 | `backup:database`                 | Azonnali adatbázismentés                                            |
+| `backup:drive`                    | Azonnali feltöltés a Google Drive-ra                                |
+| `backup:restore-attachments`      | Hiányzó csatolmányok visszatöltése a Drive-ról                      |
 | `notifications:send-task-changes` | Esedékes értesítők kiküldése                                        |
 | `app:export-projects`             | Projektek zipbe; `--project=3` csak a megadottat                    |
 | `app:import-projects {zip}`       | Betöltés; előbb mindig `--dry-run` kapcsolóval                      |

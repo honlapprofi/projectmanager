@@ -13,16 +13,25 @@ app/
     Account/            saját profil, jelszó, 2FA oldal
     Activity/           eseménynapló (ActivityLogger szolgáltatás)
     Auth/               belépés, honeypot, 2FA-kötelezés, meghívó
-    Backups/            mysqldump mentés, letöltés, ütemezett parancs
+    Attachments/        feladat-csatolmányok
+    Backups/            mysqldump mentés, letöltés, másolat Google Drive-ra
+    BugReports/         ügyfél hibabejelentő, feladat lesz belőle
+    Comments/           hozzászólások, @említés
     Dashboard/          áttekintő
+    Notifications/      értesítési központ, összegyűjtött levelek
     Projects/           projektek, tagság
+    Retainers/          havi karbantartási keretek, figyelmeztetés
     Search/             keresés
     Settings/           SMTP beállítások (titkosítva az adatbázisban)
     Snippets/           Saját kódjaim: személyes kódrészletek (csak a tulajdonos látja)
-    Tasks/              feladatok, státuszok, szűrés
+    Tasks/              feladatok, státuszok, szűrés, függőségek, idővonal
+    Templates/          feladat- és projekt sablonok
+    TimeTracking/       időmérés
+    Transfer/           projektek exportja és importja
+    Trash/              lomtár
     Users/              felhasználók, szerepkörök, admin parancs
     Workspaces/         munkaterek
-    Comments, Attachments, Labels   adatmodell előkészítve a 3. fázishoz
+    Labels              csak adatmodell
 ```
 
 Egy modulon belül:
@@ -41,7 +50,7 @@ Egy modulon belül:
 
 - **Admin:** mindenhez hozzáfér, kezeli a felhasználókat és a rendszerbeállításokat.
 - **Munkatárs:** projektet hozhat létre, és azokban dolgozik, amelyeknek tagja. A projektet a felelőse vagy admin szerkesztheti.
-- **Ügyfél:** csak azokat a projekteket látja, amelyekhez hozzáadták, és ott csak olvas.
+- **Ügyfél:** csak azokat a projekteket látja, amelyekhez hozzáadták, ott hozzászólhat, fájlt tölthet fel, hibát jelenthet be és dönthet a jóváhagyásról.
 
 A láthatóságot minden lekérdezés a `visibleTo` scope-pal szűri, a műveleteket Policy-k védik. Archivált projektben nem lehet feladatot módosítani.
 
@@ -70,7 +79,7 @@ Az adatbázis UTC-ben tárol, a felület `Europe/Budapest` időzónában és mag
 
 ## Háttérfeladatok
 
-Websocket nincs. Az ütemezett feladatokat (napi mentés, tokentakarítás) egyetlen percenkénti cron futtatja: `php artisan schedule:run`.
+Websocket nincs. Az ütemezett feladatokat (napi mentés, óránkénti Google Drive másolat, karbantartási keretek figyelése, takarítás) egyetlen percenkénti cron futtatja: `php artisan schedule:run`.
 
 A felhasználóknak szóló levelek nem függenek a crontól: a meghívó azonnal megy, az @említés és a feladatváltozás-értesítő pedig a válasz elküldése után, ugyanabban a PHP-folyamatban, sor nélkül. Feladatváltozásnál (létrehozás, státusz, Tábla-húzás, felelős, határidő, prioritás, cím, törlés, hozzászólás) a feladat felelősei, létrehozója, a projekt felelőse és a másik fél (munkatárs módosításakor a projekt ügyfelei, ügyfél hozzászólásakor a főadmin) kapnak levelet. A módosító adminisztrátor a saját változásairól is kap levelet (kikapcsolható: `TASK_CHANGE_MAIL_NOTIFY_ADMIN_ACTOR=false`), más módosító nem, a felfüggesztett felhasználók pedig soha. Címzettenként és projektenként az első változás azonnal megy, a következő `TASK_CHANGE_MAIL_WINDOW` percben (alapból 5) érkezők egy összefoglalóba gyűlnek (`task_change_digests` tábla), amelyet bármely későbbi webes kérés vége vagy a cron (`notifications:send-task-changes`) küld ki. Kikapcsolás: `TASK_CHANGE_MAIL_ENABLED=false`.
 

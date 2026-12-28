@@ -78,7 +78,9 @@ php artisan up
 ## Mentés és visszaállítás
 
 - Napi és kézi adatbázismentés: `files/backups`, gzip, csak a tulajdonos olvashatja.
-- A mentés csak az adatbázis. A csatolmányokat (`files/attachments`) és a `.env` fájlt külön kell menteni.
+- Google Drive csatlakoztatva: óránként felkerülnek az új adatbázismentések (az utolsó 60) és a csatolmányok. Beállítás: Admin, Biztonsági mentések.
+- A `.env` (benne az `APP_KEY`) szándékosan nem kerül a Drive-ra. Egy példányát őrizd jelszókezelőben, nélküle a titkosított beállítások és a 2FA nem olvashatók.
+- Teljes visszaállítás: `.env`, adatbázis, majd `php artisan backup:restore-attachments`. Részletesen: `docs/deployment-cpanel.md`.
 - Visszaállítás phpMyAdminnal vagy `mysql` paranccsal, a felületről nincs.
 
 ## Hibakeresés

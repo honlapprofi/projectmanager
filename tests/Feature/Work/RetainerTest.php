@@ -146,6 +146,27 @@ it('respects muted retainer mails and ignores paused retainers', function (): vo
     Notification::assertNothingSent();
 });
 
+it('hides earlier retainer alerts from someone who no longer owns the project or became a client', function (): void {
+    [$admin, $owner, $next] = [admin(), staff(), staff()];
+    $project = projectWith([$owner, $next]);
+    retainerFor($project, 60);
+    worked($project, $owner, 90);
+    app(RetainerAlerts::class)->check();
+    $unread = fn (User $user): int => app(NotificationCenter::class)->unreadCount(User::query()->findOrFail($user->id));
+    expect($unread($owner))->toBe(1)->and($unread($admin))->toBe(1);
+
+    $owner->forceFill(['role_id' => client()->role_id])->save();
+    expect($unread($owner))->toBe(0);
+
+    $admin->forceFill(['role_id' => $next->role_id])->save();
+    expect($unread($admin))->toBe(0);
+
+    $owner->forceFill(['role_id' => $next->role_id])->save();
+    expect($unread($owner))->toBe(1);
+    $project->forceFill(['owner_id' => $next->id])->save();
+    expect($unread($owner))->toBe(0);
+});
+
 it('renders the warning mail', function (): void {
     $mail = (string) (new RetainerThresholdReached('ACME', RetainerAlerts::WARNING, 82, 14760, 300))
         ->withPath('/projects/1')->toMail(admin())->render();
