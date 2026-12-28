@@ -19,7 +19,7 @@ final class TaskChangeText
         $to = self::value($entry['to'] ?? null);
 
         return match ($type) {
-            'created', 'deleted', 'approval_requested', 'approval_cancelled', 'approved', 'changes_requested' => __('mail.task_changes.'.$type),
+            'created', 'reported', 'deleted', 'approval_requested', 'approval_cancelled', 'approved', 'changes_requested' => __('mail.task_changes.'.$type),
             'status', 'assignees', 'due_date', 'priority', 'title' => __('mail.task_changes.'.$type, ['from' => $from, 'to' => $to]),
             'comment' => __(($entry['internal'] ?? false) === true ? 'mail.task_changes.internal_comment' : 'mail.task_changes.comment', ['text' => $to]),
             default => __('mail.task_changes.updated'),

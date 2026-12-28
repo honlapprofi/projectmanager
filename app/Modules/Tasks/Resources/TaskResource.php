@@ -36,6 +36,7 @@ final class TaskResource extends JsonResource
             'status_id' => $this->status_id,
             'priority' => $this->priority->value,
             'priority_label' => $this->priority->label(),
+            'is_client_report' => $this->isClientReport(),
             'recurrence' => $this->recurrence?->value,
             'start_date' => $this->start_date?->toDateString(),
             'due_date' => $this->due_date?->toDateString(),
@@ -48,6 +49,8 @@ final class TaskResource extends JsonResource
             'assignees' => $this->whenLoaded('assignees', fn () => UserSummaryResource::collection($this->assignees)->resolve($request)),
             'creator' => $this->whenLoaded('creator', fn () => $this->creator !== null ? UserSummaryResource::make($this->creator)->resolve($request) : null),
             'editor' => $this->whenLoaded('editor', fn () => $this->editor !== null ? UserSummaryResource::make($this->editor)->resolve($request) : null),
+            // Hany nyitott feladatra var meg.
+            'waiting_for_count' => $this->whenCounted('waiting_for_count'),
             'subtasks_count' => $this->whenCounted('subtasks'),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

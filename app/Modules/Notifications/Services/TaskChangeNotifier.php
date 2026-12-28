@@ -57,7 +57,7 @@ final class TaskChangeNotifier
 
     public function created(Task $task, ?User $actor = null): void
     {
-        $this->record($task, [['type' => 'created']], $actor);
+        $this->record($task, [['type' => $task->isClientReport() ? 'reported' : 'created']], $actor);
     }
 
     public function deleted(Task $task, ?User $actor = null): void

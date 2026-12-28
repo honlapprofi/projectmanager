@@ -32,4 +32,8 @@ return [
         'high' => 'Magas',
         'urgent' => 'Sürgős',
     ],
+    'dependencies' => [
+        'invalid' => 'Csak ugyanannak a projektnek egy másik főfeladata választható.',
+        'cycle' => 'Ez körbeérne: a választott feladat már erre a feladatra vár.',
+    ],
 ];

@@ -7,6 +7,7 @@ namespace App\Modules\Tasks\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Activity\Models\ActivityLog;
 use App\Modules\Attachments\Models\TaskAttachment;
+use App\Modules\Attachments\Requests\AttachmentRequest;
 use App\Modules\Attachments\Resources\AttachmentResource;
 use App\Modules\Comments\Models\TaskComment;
 use App\Modules\Comments\Resources\CommentResource;
@@ -21,6 +22,7 @@ use App\Modules\Tasks\Models\Task;
 use App\Modules\Tasks\Requests\TaskRequest;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
+use App\Modules\Tasks\Services\TaskDependencies;
 use App\Modules\TimeTracking\Models\TimeEntry;
 use App\Modules\TimeTracking\Resources\TimeEntryResource;
 use App\Modules\TimeTracking\Services\TimeTracker;
@@ -49,7 +51,7 @@ final class TaskController extends Controller
         return back();
     }
 
-    public function show(Request $request, Task $task, TimeTracker $tracker, NotificationCenter $notifications): Response
+    public function show(Request $request, Task $task, TimeTracker $tracker, NotificationCenter $notifications, TaskDependencies $dependencies): Response
     {
         $task->load(['project.workspace', 'project.members', 'status', 'assignees', 'creator', 'editor', 'parent']);
         $this->authorize('view', $task);
@@ -121,11 +123,8 @@ final class TaskController extends Controller
                 'can_request' => $user->can('requestApproval', $task),
                 'can_decide' => $user->can('decideApproval', $task),
             ],
-            'attachment_rules' => [
-                'max_kb' => config()->integer('projectmanager.attachments.max_kb'),
-                'max_files' => config()->integer('projectmanager.attachments.max_files'),
-                'extensions' => config()->array('projectmanager.attachments.extensions'),
-            ],
+            'attachment_rules' => AttachmentRequest::clientRules(),
+            'dependencies' => $dependencies->forTask($task, $user->can('update', $task)),
         ]);
     }
 

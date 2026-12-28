@@ -22,6 +22,7 @@ return [
         'intro' => '{1} A(z) „:project” projektben a következő változás történt:|[2,*] A(z) „:project” projektben :count változás történt:',
         'line' => '„:task”: :change (:actor, :time)',
         'created' => 'új feladat',
+        'reported' => 'új hibabejelentés',
         'deleted' => 'törölve',
         'updated' => 'módosítva',
         'approval_requested' => 'jóváhagyást kértünk, kérjük, nézze meg, és fogadja el, vagy kérjen javítást',

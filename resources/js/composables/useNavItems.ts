@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import {
     Activity,
+    Bug,
     DatabaseBackup,
     FolderKanban,
     Gauge,
@@ -26,6 +27,7 @@ import { edit as mailSettings } from '@/routes/admin/settings/mail';
 import { index as statusesIndex } from '@/routes/admin/task-statuses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { edit as profileEdit } from '@/routes/profile';
+import { create as bugReport } from '@/routes/bug-reports';
 import { index as projectsIndex } from '@/routes/projects';
 import { mine as myTasks } from '@/routes/tasks';
 import { index as snippetsIndex } from '@/routes/snippets';
@@ -48,7 +50,7 @@ export function useNavItems() {
         { title: t('nav.projects'), href: projectsIndex(), icon: FolderKanban },
         { title: t('nav.workspaces'), href: workspacesIndex(), icon: Shapes },
         ...(isClient.value
-            ? []
+            ? [{ title: t('nav.bug_report'), href: bugReport(), icon: Bug }]
             : [
                   {
                       title: t('nav.templates'),

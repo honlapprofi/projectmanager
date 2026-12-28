@@ -25,7 +25,7 @@ final readonly class SaveTask
     ) {}
 
     /**
-     * @param  array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null}  $data
+     * @param  array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null, owner_id?: int, source?: string}  $data
      */
     public function handle(User $actor, Project $project, array $data, ?Task $task = null): Task
     {
@@ -51,6 +51,12 @@ final readonly class SaveTask
 
             $changes = array_keys($task->getDirty());
             $task->save();
+
+            // Fuggosege csak fofeladatnak lehet.
+            if (! $isNew && $task->parent_id !== null && in_array('parent_id', $changes, true)) {
+                $task->predecessors()->detach();
+                $task->successors()->detach();
+            }
 
             $task->assignees()->syncWithPivotValues($data['assignee_ids'] ?? [], ['assigned_by' => $actor->id]);
 

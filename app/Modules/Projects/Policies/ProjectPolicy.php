@@ -46,6 +46,14 @@ final class ProjectPolicy
         return $this->update($actor, $project);
     }
 
+    /**
+     * Hibat az ugyfel jelent be, a sajat, nem archivalt projektjehez.
+     */
+    public function reportBug(User $actor, Project $project): bool
+    {
+        return $actor->isClient() && ! $project->isArchived() && $project->hasMember($actor);
+    }
+
     public function delete(User $actor, Project $project): bool
     {
         return $actor->isAdmin();

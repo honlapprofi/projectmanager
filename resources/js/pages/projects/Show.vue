@@ -4,7 +4,9 @@ import {
     Archive,
     ArchiveRestore,
     ArrowDownUp,
+    Bug,
     CalendarDays,
+    CalendarRange,
     Columns3,
     CopyPlus,
     List,
@@ -28,7 +30,9 @@ import RetainerBar from '@/components/app/RetainerBar.vue';
 import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import TaskBoard from '@/components/tasks/TaskBoard.vue';
+import ClientReportBadge from '@/components/tasks/ClientReportBadge.vue';
 import TaskCalendar from '@/components/tasks/TaskCalendar.vue';
+import TaskTimeline from '@/components/tasks/TaskTimeline.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -48,6 +52,7 @@ import {
     saveAsTemplate,
     show as showProject,
 } from '@/routes/projects';
+import { create as bugReport } from '@/routes/bug-reports';
 import { show as showTask, status as taskStatus } from '@/routes/tasks';
 import type {
     TemplateOption,
@@ -58,6 +63,7 @@ import type {
     RetainerStatus,
     Task,
     TaskStatus,
+    Timeline,
 } from '@/types';
 
 type Filters = {
@@ -71,7 +77,7 @@ type Filters = {
     completed: boolean;
 };
 
-type View = 'list' | 'board' | 'calendar';
+type View = 'list' | 'board' | 'calendar' | 'timeline';
 
 const props = defineProps<{
     project: Project;
@@ -79,6 +85,8 @@ const props = defineProps<{
     month: string;
     tasks: Paginated<Task> | null;
     items: Task[] | null;
+    timeline: Timeline | null;
+    canReportBug: boolean;
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
     templates: TemplateOption[];
@@ -95,6 +103,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 const views: { value: View; icon: typeof List }[] = [
     { value: 'board', icon: Columns3 },
     { value: 'calendar', icon: CalendarDays },
+    { value: 'timeline', icon: CalendarRange },
     { value: 'list', icon: List },
 ];
 
@@ -142,7 +151,7 @@ watch(filters, () => {
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,
-                only: ['tasks', 'items', 'filters'],
+                only: ['tasks', 'items', 'timeline', 'filters'],
             },
         );
     }, 300);
@@ -208,6 +217,11 @@ function resetFilters(): void {
                 >
             </template>
             <template #actions>
+                <Button v-if="canReportBug" as-child>
+                    <Link :href="bugReport({ query: { project: project.id } })"
+                        ><Bug /> {{ t('bug_report.button') }}</Link
+                    >
+                </Button>
                 <Button v-if="canWork" @click="createOpen = true">
                     <Plus /> {{ t('tasks.create') }}
                 </Button>
@@ -507,6 +521,11 @@ function resetFilters(): void {
                 @navigate="(m) => visit('calendar', m)"
             />
 
+            <TaskTimeline
+                v-else-if="view === 'timeline' && timeline"
+                :timeline="timeline"
+            />
+
             <div
                 v-else-if="tasks && tasks.data.length"
                 class="overflow-hidden rounded-xl border bg-card"
@@ -560,6 +579,10 @@ function resetFilters(): void {
                                         })
                                     }}
                                 </span>
+                                <ClientReportBadge
+                                    v-if="task.is_client_report"
+                                    class="mt-1 ml-1"
+                                />
                                 <ApprovalBadge
                                     v-if="task.approval_state"
                                     :state="task.approval_state"

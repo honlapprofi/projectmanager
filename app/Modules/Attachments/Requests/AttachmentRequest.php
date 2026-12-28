@@ -26,17 +26,39 @@ final class AttachmentRequest extends FormRequest
      */
     public function rules(): array
     {
+        return [
+            'files' => ['required', 'array', 'min:1', 'max:'.config()->integer('projectmanager.attachments.max_files')],
+            'files.*' => self::fileRules(),
+            'is_internal' => ['boolean'],
+        ];
+    }
+
+    /**
+     * Egy feltöltött fájl szabályai (a hibabejelentő űrlap is ezt használja).
+     *
+     * @return list<mixed>
+     */
+    public static function fileRules(): array
+    {
         /** @var list<string> $extensions */
         $extensions = config()->array('projectmanager.attachments.extensions');
 
+        // A kiterjesztés és a tényleges tartalomtípus is a listán kell legyen.
         return [
-            'files' => ['required', 'array', 'min:1', 'max:'.config()->integer('projectmanager.attachments.max_files')],
-            // A kiterjesztés és a tényleges tartalomtípus is a listán kell legyen.
-            'files.*' => [
-                'required',
-                File::types($extensions)->extensions($extensions)->max(config()->integer('projectmanager.attachments.max_kb')),
-            ],
-            'is_internal' => ['boolean'],
+            'required',
+            File::types($extensions)->extensions($extensions)->max(config()->integer('projectmanager.attachments.max_kb')),
+        ];
+    }
+
+    /**
+     * @return array{max_kb: int, max_files: int, extensions: array<array-key, mixed>}
+     */
+    public static function clientRules(): array
+    {
+        return [
+            'max_kb' => config()->integer('projectmanager.attachments.max_kb'),
+            'max_files' => config()->integer('projectmanager.attachments.max_files'),
+            'extensions' => config()->array('projectmanager.attachments.extensions'),
         ];
     }
 

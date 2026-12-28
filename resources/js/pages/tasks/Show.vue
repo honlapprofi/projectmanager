@@ -16,7 +16,9 @@ import NativeSelect from '@/components/app/NativeSelect.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import AttachmentList from '@/components/tasks/AttachmentList.vue';
+import ClientReportBadge from '@/components/tasks/ClientReportBadge.vue';
 import CommentThread from '@/components/tasks/CommentThread.vue';
+import DependencyPanel from '@/components/tasks/DependencyPanel.vue';
 import TaskApprovalPanel from '@/components/tasks/TaskApprovalPanel.vue';
 import TimeTracker from '@/components/tasks/TimeTracker.vue';
 import { Button } from '@/components/ui/button';
@@ -40,6 +42,7 @@ import type {
     TaskApproval,
     TaskAttachment,
     TaskComment,
+    TaskDependencies,
     TaskStatus,
     TaskTime,
     UserSummary,
@@ -65,6 +68,7 @@ const props = defineProps<{
     attachment_rules: AttachmentRules;
     time: TaskTime | null;
     approval: TaskApproval;
+    dependencies: TaskDependencies | null;
 }>();
 
 const editOpen = ref(false);
@@ -147,6 +151,8 @@ function changeStatus(statusId: number): void {
                     </div>
                 </div>
 
+                <ClientReportBadge v-if="task.is_client_report" class="w-fit" />
+
                 <TaskApprovalPanel :task="task" :approval="approval" />
 
                 <section class="rounded-xl border bg-card p-4 sm:p-6">
@@ -227,6 +233,13 @@ function changeStatus(statusId: number): void {
                         {{ t('tasks.no_subtasks') }}
                     </p>
                 </section>
+
+                <DependencyPanel
+                    v-if="dependencies"
+                    :task-id="task.id"
+                    :completed="task.is_completed"
+                    :dependencies="dependencies"
+                />
 
                 <AttachmentList
                     :task-id="task.id"

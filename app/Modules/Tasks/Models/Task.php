@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $title
  * @property string|null $description
  * @property TaskPriority $priority
+ * @property string|null $source
  * @property TaskRecurrence|null $recurrence
  * @property int|null $recurred_task_id
  * @property CarbonImmutable|null $start_date
@@ -58,7 +59,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read TaskStatus $status
  * @property-read Task|null $parent
  */
-#[Fillable(['project_id', 'parent_id', 'status_id', 'title', 'description', 'priority', 'recurrence', 'start_date', 'due_date', 'position', 'owner_id'])]
+#[Fillable(['project_id', 'parent_id', 'status_id', 'title', 'description', 'priority', 'source', 'recurrence', 'start_date', 'due_date', 'position', 'owner_id'])]
 #[UseFactory(TaskFactory::class)]
 #[UsePolicy(TaskPolicy::class)]
 final class Task extends Model
@@ -68,6 +69,9 @@ final class Task extends Model
 
     use SoftDeletes;
     use TracksAuthors;
+
+    /** Ugyfel hibabejelentesebol lett feladat. */
+    public const string SOURCE_CLIENT_REPORT = 'client_report';
 
     /** A projektjevel egyutt kerult a lomtarba. */
     public const string TRASHED_WITH_PROJECT = 'project';
@@ -162,6 +166,26 @@ final class Task extends Model
     }
 
     /**
+     * Amikre ez a feladat var.
+     *
+     * @return BelongsToMany<Task, $this>
+     */
+    public function predecessors(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'task_dependencies', 'task_id', 'depends_on_id');
+    }
+
+    /**
+     * Amik erre a feladatra varnak.
+     *
+     * @return BelongsToMany<Task, $this>
+     */
+    public function successors(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'task_dependencies', 'depends_on_id', 'task_id');
+    }
+
+    /**
      * @return BelongsToMany<Label, $this>
      */
     public function labels(): BelongsToMany
@@ -191,6 +215,11 @@ final class Task extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(TaskAttachment::class);
+    }
+
+    public function isClientReport(): bool
+    {
+        return $this->source === self::SOURCE_CLIENT_REPORT;
     }
 
     public function awaitsApproval(): bool

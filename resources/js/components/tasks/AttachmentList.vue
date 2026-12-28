@@ -12,6 +12,7 @@ import {
 import { computed, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
 import ConfirmAction from '@/components/app/ConfirmAction.vue';
+import { acceptedTypes, validateFiles } from '@/composables/useAttachmentRules';
 import { formatBytes, formatRelative } from '@/composables/useFormat';
 import { t } from '@/composables/useI18n';
 import {
@@ -40,36 +41,7 @@ const dragging = ref(false);
 const progress = ref<number | null>(null);
 const errors = ref<string[]>([]);
 
-const accept = computed(() =>
-    props.rules.extensions.map((ext) => `.${ext}`).join(','),
-);
-
-function validate(files: File[]): string[] {
-    const problems: string[] = [];
-
-    if (files.length > props.rules.max_files) {
-        problems.push(
-            t('attachments.too_many', { count: props.rules.max_files }),
-        );
-    }
-
-    for (const file of files) {
-        const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-
-        if (!props.rules.extensions.includes(ext)) {
-            problems.push(t('attachments.bad_type', { name: file.name }));
-        } else if (file.size > props.rules.max_kb * 1024) {
-            problems.push(
-                t('attachments.too_large', {
-                    name: file.name,
-                    max: formatBytes(props.rules.max_kb * 1024),
-                }),
-            );
-        }
-    }
-
-    return problems;
-}
+const accept = computed(() => acceptedTypes(props.rules));
 
 function upload(list: FileList | null | undefined): void {
     const files = Array.from(list ?? []);
@@ -78,7 +50,7 @@ function upload(list: FileList | null | undefined): void {
         return;
     }
 
-    errors.value = validate(files);
+    errors.value = validateFiles(files, props.rules);
 
     if (errors.value.length) {
         return;

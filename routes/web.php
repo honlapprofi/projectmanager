@@ -7,6 +7,7 @@ use App\Modules\Attachments\Controllers\AttachmentController;
 use App\Modules\Auth\Controllers\AccountSetupController;
 use App\Modules\Backups\Controllers\BackupController;
 use App\Modules\Backups\Controllers\DriveBackupController;
+use App\Modules\BugReports\Controllers\BugReportController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Notifications\Controllers\NotificationController;
@@ -20,6 +21,7 @@ use App\Modules\Snippets\Controllers\CodeSnippetController;
 use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskApprovalController;
 use App\Modules\Tasks\Controllers\TaskController;
+use App\Modules\Tasks\Controllers\TaskDependencyController;
 use App\Modules\Tasks\Controllers\TaskStatusController;
 use App\Modules\Templates\Controllers\ProjectTemplateController;
 use App\Modules\Templates\Controllers\TaskTemplateController;
@@ -76,6 +78,15 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::delete('tasks/{task}/approval', [TaskApprovalController::class, 'destroy'])->name('tasks.approval.destroy');
     Route::post('tasks/{task}/approval/decision', [TaskApprovalController::class, 'decide'])
         ->middleware('throttle:comments')->name('tasks.approval.decide');
+
+    // Ugyfel hibabejelentes
+    Route::get('bug-report', [BugReportController::class, 'create'])->name('bug-reports.create');
+    Route::post('bug-report', [BugReportController::class, 'store'])->middleware('throttle:uploads')->name('bug-reports.store');
+
+    // Feladatfuggosegek
+    Route::post('tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->name('tasks.dependencies.store');
+    Route::delete('tasks/{task}/dependencies/{predecessor}', [TaskDependencyController::class, 'destroy'])
+        ->whereNumber('predecessor')->name('tasks.dependencies.destroy');
 
     // Ertesitesek
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');

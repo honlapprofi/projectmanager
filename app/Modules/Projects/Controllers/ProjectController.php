@@ -16,6 +16,7 @@ use App\Modules\Retainers\Services\RetainerUsage;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
+use App\Modules\Tasks\Services\ProjectTimeline;
 use App\Modules\Tasks\Services\TaskFilters;
 use App\Modules\Templates\Models\ProjectTemplate;
 use App\Modules\Templates\Models\TaskTemplate;
@@ -97,7 +98,7 @@ final class ProjectController extends Controller
         return to_route('projects.show', $project);
     }
 
-    public function show(Request $request, Project $project, TaskFilters $taskFilters, RetainerUsage $retainerUsage): Response
+    public function show(Request $request, Project $project, TaskFilters $taskFilters, RetainerUsage $retainerUsage, ProjectTimeline $projectTimeline): Response
     {
         $this->authorize('view', $project);
 
@@ -111,19 +112,25 @@ final class ProjectController extends Controller
 
         $tasks = null;
         $items = null;
+        $timeline = null;
+        $waiting = ['predecessors as waiting_for_count' => static fn (Builder $q) => $q->whereNull('completed_at')];
         $base = $project->tasks()->getQuery()->whereNull('parent_id');
 
         if ($view === 'list') {
             $tasks = $taskFilters
                 ->apply($base, $filters, $user)
                 ->with(['status', 'assignees'])
-                ->withCount('subtasks')
+                ->withCount(['subtasks', ...$waiting])
                 ->paginate(50)
                 ->withQueryString();
 
             // A jogosultság-ellenőrzéshez a projekt már be van töltve.
             $tasks->getCollection()->each->setRelation('project', $project);
             $tasks = TaskResource::collection($tasks);
+        } elseif ($view === 'timeline') {
+            // A csuszas minden feladatbol szamolodik, a szuro csak a megjelenitest szukiti.
+            $ids = $taskFilters->apply($base, ['status' => null, 'completed' => true] + $filters, $user)->pluck('tasks.id')->all();
+            $timeline = $projectTimeline->build($project, Cast::idList($ids));
         } else {
             // Tábla és naptár: minden státusz látszik, egyéni sorrendben.
             $query = $taskFilters->apply($base, ['status' => null, 'completed' => true, 'sort' => 'position', 'direction' => 'asc'] + $filters, $user);
@@ -135,7 +142,7 @@ final class ProjectController extends Controller
                     ->orWhereBetween('tasks.start_date', [$from, $to]));
             }
 
-            $collection = $query->with(['status', 'assignees'])->withCount('subtasks')->limit(500)->get();
+            $collection = $query->with(['status', 'assignees'])->withCount(['subtasks', ...$waiting])->limit(500)->get();
             $collection->each->setRelation('project', $project);
             $items = TaskResource::collection($collection)->resolve();
         }
@@ -146,6 +153,8 @@ final class ProjectController extends Controller
             'month' => $month,
             'tasks' => $tasks,
             'items' => $items,
+            'timeline' => $timeline,
+            'canReportBug' => $user->can('reportBug', $project),
             'statuses' => TaskStatusResource::listFor($project, $request),
             'priorities' => TaskPriority::options(),
             'templates' => TaskTemplate::options($user),

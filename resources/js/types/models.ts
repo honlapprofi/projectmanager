@@ -83,6 +83,9 @@ export type Task = {
     priority: Priority;
     priority_label: string;
     recurrence: Recurrence | null;
+    is_client_report: boolean;
+    /** Ennyi nyitott feladatra var meg. */
+    waiting_for_count?: number;
     start_date: string | null;
     due_date: string | null;
     is_completed: boolean;
@@ -319,4 +322,44 @@ export type Retainer = RetainerStatus & {
     note: string | null;
     months: { month: string; seconds: number; percent: number }[];
     projects: { id: number; name: string }[];
+};
+
+export type DependencyTask = {
+    id: number;
+    title: string;
+    is_completed: boolean;
+    due_date: string | null;
+};
+
+export type TaskDependencies = {
+    predecessors: DependencyTask[];
+    successors: DependencyTask[];
+    candidates: { id: number; title: string }[];
+    can_manage: boolean;
+};
+
+export type TimelineItem = {
+    id: number;
+    title: string;
+    color: string;
+    is_completed: boolean;
+    start: string;
+    end: string;
+    planned_start: string | null;
+    planned_end: string | null;
+    delay_days: number;
+    pushed_by: number | null;
+    depends_on: number[];
+};
+
+export type Timeline = {
+    today: string;
+    items: TimelineItem[];
+    unscheduled: { id: number; title: string }[];
+    delays: {
+        id: number;
+        title: string;
+        days: number;
+        affected: { id: number; title: string; days: number }[];
+    }[];
 };
