@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Comments\Notifications;
 
+use App\Modules\Notifications\Enums\NotificationCategory;
 use App\Modules\Users\Models\User;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -28,7 +29,7 @@ final class MentionedInComment extends Notification
      */
     public function via(User $notifiable): array
     {
-        return ['database', 'mail'];
+        return $notifiable->wantsMail(NotificationCategory::Mention) ? ['database', 'mail'] : ['database'];
     }
 
     public function toMail(User $notifiable): MailMessage
@@ -52,6 +53,7 @@ final class MentionedInComment extends Notification
             'task_id' => $this->taskId,
             'task_title' => $this->taskTitle,
             'author' => $this->authorName,
+            'internal' => $this->isInternal,
             'url' => $this->url(),
         ];
     }

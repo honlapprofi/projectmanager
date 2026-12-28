@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Notifications\Services;
 
 use App\Modules\Comments\Models\TaskComment;
+use App\Modules\Notifications\Enums\NotificationCategory;
 use App\Modules\Notifications\Models\TaskChangeDigest;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Models\Task;
@@ -24,7 +25,8 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Feladatváltozások e-mail értesítője.
+ * Feladatváltozások értesítője: a felületen (harang) és e-mailben.
+ * E-mailt csak az kap, aki az adott fajtát nem kapcsolta ki magának.
  *
  * Kit értesítünk (a módosító adminisztrátor a saját változásairól is kap
  * levelet (kikapcsolható), más módosító nem; felfüggesztett felhasználó
@@ -50,6 +52,7 @@ final class TaskChangeNotifier
         private readonly AuthFactory $auth,
         private readonly Application $app,
         private readonly TaskChangeDigestSender $sender,
+        private readonly InAppNotifier $inApp,
     ) {}
 
     public function created(Task $task, ?User $actor = null): void
@@ -162,7 +165,7 @@ final class TaskChangeNotifier
      */
     private function record(Task $task, array $changes, ?User $actor, bool $internal = false, array $skipUserIds = [], array $extraRecipientIds = []): void
     {
-        if ($changes === [] || ! config()->boolean('projectmanager.task_change_mail.enabled')) {
+        if ($changes === []) {
             return;
         }
 
@@ -188,8 +191,35 @@ final class TaskChangeNotifier
                 'at' => $now->toIso8601String(),
             ], $changes);
 
-            foreach ($this->recipients($task, $project, $actor, $internal, $skipUserIds, $extraRecipientIds) as $recipient) {
-                $this->append($recipient, $project, $entries, $now);
+            $recipients = $this->recipients($task, $project, $actor, $internal, $skipUserIds, $extraRecipientIds);
+
+            // A feluleten a sajat modositasarol senki nem kap ertesitest.
+            $this->inApp->send(
+                $recipients->reject(static fn (User $user): bool => $user->id === $actor->id),
+                NotificationCategory::fromChangeType($changes[0]['type']),
+                [
+                    'task_id' => $task->id,
+                    'task_title' => $task->title,
+                    'project' => $project->name,
+                    'actor' => $actor->name,
+                    'internal' => $internal,
+                    'changes' => $changes,
+                ],
+            );
+
+            if (! config()->boolean('projectmanager.task_change_mail.enabled')) {
+                return;
+            }
+
+            foreach ($recipients as $recipient) {
+                $wanted = array_values(array_filter(
+                    $entries,
+                    static fn (array $entry): bool => $recipient->wantsMail(NotificationCategory::fromChangeType($entry['type'])),
+                ));
+
+                if ($wanted !== []) {
+                    $this->append($recipient, $project, $wanted, $now);
+                }
             }
 
             $this->scheduleFlush();

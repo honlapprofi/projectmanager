@@ -21,6 +21,7 @@ final readonly class TimeTracker
         return TimeEntry::query()
             ->running()
             ->where('user_id', $user->id)
+            ->whereHas('task')
             ->with('task:id,title,project_id')
             ->latest('started_at')
             ->first();
@@ -61,6 +62,18 @@ final readonly class TimeTracker
 
             return $stopped;
         });
+    }
+
+    /**
+     * A lomtarba kerulo feladatokon futo meresek lezarasa.
+     *
+     * @param  list<int>  $taskIds
+     */
+    public function stopForTasks(array $taskIds): void
+    {
+        foreach (TimeEntry::query()->running()->whereIn('task_id', $taskIds)->lockForUpdate()->get() as $entry) {
+            $this->close($entry);
+        }
     }
 
     public function addManual(User $user, Task $task, int $minutes, CarbonImmutable $date, ?string $note): TimeEntry

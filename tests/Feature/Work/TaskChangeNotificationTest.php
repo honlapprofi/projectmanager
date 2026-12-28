@@ -114,6 +114,8 @@ it('collects quick successive changes into one summary instead of many mails', f
 it('describes field changes made on the edit form', function (): void {
     Notification::fake();
     [$admin, $client, $assignee, $task] = notificationScene();
+    // A gyar veletlen hatarideje neha epp a lenti datum lenne, akkor nincs valtozas.
+    $task->forceFill(['due_date' => '2026-12-01', 'priority' => 'normal'])->save();
     $newAssignee = staff(['name' => 'Új Felelős']);
     $task->project->members()->attach($newAssignee->id);
 

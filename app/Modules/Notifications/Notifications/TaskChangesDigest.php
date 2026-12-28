@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Notifications\Notifications;
 
+use App\Modules\Notifications\Services\TaskChangeText;
 use App\Modules\Users\Models\User;
 use App\Support\Cast;
 use Carbon\CarbonImmutable;
@@ -63,29 +64,9 @@ final class TaskChangesDigest extends Notification
      */
     public function describe(array $entry): string
     {
-        $type = is_string($entry['type'] ?? null) ? $entry['type'] : '';
-        $from = $this->value($entry['from'] ?? null);
-        $to = $this->value($entry['to'] ?? null);
-
-        $change = match ($type) {
-            'created' => __('mail.task_changes.created'),
-            'deleted' => __('mail.task_changes.deleted'),
-            'approval_requested' => __('mail.task_changes.approval_requested'),
-            'approval_cancelled' => __('mail.task_changes.approval_cancelled'),
-            'approved' => __('mail.task_changes.approved'),
-            'changes_requested' => __('mail.task_changes.changes_requested'),
-            'status' => __('mail.task_changes.status', ['from' => $from, 'to' => $to]),
-            'assignees' => __('mail.task_changes.assignees', ['from' => $from, 'to' => $to]),
-            'due_date' => __('mail.task_changes.due_date', ['from' => $from, 'to' => $to]),
-            'priority' => __('mail.task_changes.priority', ['from' => $from, 'to' => $to]),
-            'title' => __('mail.task_changes.title', ['from' => $from, 'to' => $to]),
-            'comment' => __(($entry['internal'] ?? false) === true ? 'mail.task_changes.internal_comment' : 'mail.task_changes.comment', ['text' => $to]),
-            default => __('mail.task_changes.updated'),
-        };
-
         return __('mail.task_changes.line', [
             'task' => is_string($entry['task_title'] ?? null) ? $entry['task_title'] : '',
-            'change' => $change,
+            'change' => TaskChangeText::describe($entry),
             'actor' => is_string($entry['actor'] ?? null) ? $entry['actor'] : '',
             'time' => $this->time($entry['at'] ?? null),
         ]);
@@ -106,11 +87,6 @@ final class TaskChangesDigest extends Notification
         }
 
         return [__('mail.task_changes.open_project'), route('projects.show', $this->projectId)];
-    }
-
-    private function value(mixed $value): string
-    {
-        return is_string($value) && $value !== '' ? $value : __('mail.task_changes.none');
     }
 
     private function time(mixed $at): string

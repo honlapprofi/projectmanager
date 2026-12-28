@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Modules\Notifications\Services\NotificationCenter;
 use App\Modules\TimeTracking\Services\TimeTracker;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\Request;
@@ -45,6 +46,7 @@ final class HandleInertiaRequests extends Middleware
             ],
             // A futó időmérés a fejlécben látszik (ügyfélnél nincs).
             'timer' => fn (): ?array => $this->runningTimer($user),
+            'unreadNotifications' => static fn (): int => $user instanceof User ? app(NotificationCenter::class)->unreadCount($user) : 0,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

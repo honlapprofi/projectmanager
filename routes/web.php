@@ -9,6 +9,7 @@ use App\Modules\Backups\Controllers\BackupController;
 use App\Modules\Backups\Controllers\DriveBackupController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
+use App\Modules\Notifications\Controllers\NotificationController;
 use App\Modules\Projects\Controllers\ProjectColumnController;
 use App\Modules\Projects\Controllers\ProjectController;
 use App\Modules\Search\Controllers\QuickController;
@@ -74,6 +75,12 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::delete('tasks/{task}/approval', [TaskApprovalController::class, 'destroy'])->name('tasks.approval.destroy');
     Route::post('tasks/{task}/approval/decision', [TaskApprovalController::class, 'decide'])
         ->middleware('throttle:comments')->name('tasks.approval.decide');
+
+    // Ertesitesek
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/latest', [NotificationController::class, 'latest'])->name('notifications.latest');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->name('notifications.read');
 
     // Lomtar
     Route::get('trash', [TrashController::class, 'index'])->name('trash.index');

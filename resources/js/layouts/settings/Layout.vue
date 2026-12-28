@@ -7,6 +7,7 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { t } from '@/composables/useI18n';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editNotifications } from '@/routes/notification-preferences';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
@@ -19,6 +20,10 @@ const sidebarNavItems: NavItem[] = [
     {
         title: t('settings.nav.security'),
         href: editSecurity(),
+    },
+    {
+        title: t('settings.nav.notifications'),
+        href: editNotifications(),
     },
     {
         title: t('settings.nav.appearance'),

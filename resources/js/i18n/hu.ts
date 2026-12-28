@@ -715,6 +715,40 @@ export const hu = {
             },
         },
     },
+    notifications: {
+        title: 'Értesítések',
+        description: 'A feladataidhoz és projektjeidhez tartozó változások.',
+        bell: 'Értesítések',
+        bell_unread: 'Értesítések, :count olvasatlan',
+        mark_all: 'Mind olvasott',
+        view_all: 'Összes értesítés',
+        filter_all: 'Összes',
+        filter_unread: 'Olvasatlan',
+        unread: 'Olvasatlan',
+        empty: 'Nincs értesítés',
+        empty_hint: 'Itt látod majd, ha történik valami a feladataiddal.',
+        load_error: 'Az értesítéseket most nem sikerült betölteni.',
+        preferences: 'Beállítások',
+        mail_title: 'E-mail értesítések',
+        mail_description:
+            'Válaszd ki, miről kérsz levelet. A harang ikonnál minden értesítés megjelenik, akkor is, ha a levelet kikapcsolod.',
+        categories: {
+            mention: 'Megemlítések',
+            comment: 'Hozzászólások',
+            approval: 'Jóváhagyások',
+            status: 'Státuszváltások',
+            task: 'Feladatok változásai',
+            retainer: 'Karbantartási keretek',
+        },
+        category_hints: {
+            mention: 'Valaki @névvel megemlít egy hozzászólásban.',
+            comment: 'Új hozzászólás egy feladatodnál.',
+            approval: 'Jóváhagyás kérése, elfogadás vagy javításkérés.',
+            status: 'Egy feladatod másik oszlopba kerül.',
+            task: 'Új vagy törölt feladat, új felelős, határidő, prioritás vagy cím.',
+            retainer: 'Egy keret eléri a figyelmeztetési szintet vagy elfogy.',
+        },
+    },
     trash: {
         title: 'Lomtár',
         description:
@@ -844,6 +878,7 @@ export const hu = {
         nav: {
             profile: 'Profil',
             security: 'Biztonság',
+            notifications: 'Értesítések',
             appearance: 'Megjelenés',
         },
     },

@@ -10,6 +10,7 @@ use App\Modules\Attachments\Models\TaskAttachment;
 use App\Modules\Attachments\Resources\AttachmentResource;
 use App\Modules\Comments\Models\TaskComment;
 use App\Modules\Comments\Resources\CommentResource;
+use App\Modules\Notifications\Services\NotificationCenter;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Actions\ChangeTaskStatus;
 use App\Modules\Tasks\Actions\DeleteTask;
@@ -48,13 +49,15 @@ final class TaskController extends Controller
         return back();
     }
 
-    public function show(Request $request, Task $task, TimeTracker $tracker): Response
+    public function show(Request $request, Task $task, TimeTracker $tracker, NotificationCenter $notifications): Response
     {
         $task->load(['project.workspace', 'project.members', 'status', 'assignees', 'creator', 'editor', 'parent']);
         $this->authorize('view', $task);
 
         /** @var User $user */
         $user = $request->user();
+
+        $notifications->markTaskRead($user, $task->id);
 
         $subtasks = $task->subtasks()->with(['status', 'assignees'])->orderBy('position')->get();
         $subtasks->each->setRelation('project', $task->project);

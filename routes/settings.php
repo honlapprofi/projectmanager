@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Account\Controllers\ProfileController;
 use App\Modules\Account\Controllers\SecurityController;
+use App\Modules\Notifications\Controllers\NotificationPreferenceController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,9 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
+
+    Route::get('settings/notifications', [NotificationPreferenceController::class, 'edit'])->name('notification-preferences.edit');
+    Route::put('settings/notifications', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
 });

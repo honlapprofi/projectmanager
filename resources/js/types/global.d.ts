@@ -24,6 +24,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             timer: RunningTimer | null;
+            unreadNotifications: number;
             [key: string]: unknown;
         };
     }

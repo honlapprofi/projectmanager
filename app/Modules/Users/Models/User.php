@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Users\Models;
 
+use App\Modules\Notifications\Enums\NotificationCategory;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Users\Enums\RoleSlug;
@@ -30,6 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property bool $is_active
  * @property bool $is_owner
+ * @property array<array-key, mixed>|null $muted_mails
  * @property CarbonImmutable|null $last_login_at
  * @property string|null $last_login_ip
  * @property CarbonImmutable|null $two_factor_confirmed_at
@@ -69,6 +71,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'is_owner' => 'boolean',
+            'muted_mails' => 'array',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
@@ -128,6 +131,14 @@ class User extends Authenticatable
     public function isClient(): bool
     {
         return $this->hasRole(RoleSlug::Client);
+    }
+
+    /**
+     * Ker-e e-mailt az adott fajta ertesitesrol (a feluleten mindig megjelenik).
+     */
+    public function wantsMail(NotificationCategory $category): bool
+    {
+        return ! in_array($category->value, $this->muted_mails ?? [], true);
     }
 
     public function hasTwoFactorEnabled(): bool

@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { Command, Plus, Search } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import NotificationBell from '@/components/app/NotificationBell.vue';
 import RunningTimer from '@/components/app/RunningTimer.vue';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -88,5 +89,6 @@ function submit(): void {
         >
             <Plus />
         </Button>
+        <NotificationBell />
     </header>
 </template>

@@ -131,3 +131,13 @@ it('does not purge live items, users or a workspace that still has projects', fu
 
     expect($project->workspace()->withTrashed()->exists())->toBeTrue();
 });
+
+it('stops a timer running on a deleted task, so the pages keep working', function (): void {
+    $staff = staff();
+    $task = Task::factory()->for(projectWith([$staff]))->create();
+    $this->actingAs($staff)->post(route('tasks.timer.start', $task));
+    trashTask($task);
+
+    expect(DB::table('time_entries')->whereNull('ended_at')->count())->toBe(0);
+    $this->actingAs($staff)->get(route('dashboard'))->assertOk();
+});

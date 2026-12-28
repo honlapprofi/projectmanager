@@ -285,3 +285,22 @@ export type DriveBackup = {
     files_count: number;
     files_size: number;
 };
+
+export type NotificationCategory =
+    | 'mention'
+    | 'comment'
+    | 'approval'
+    | 'status'
+    | 'task'
+    | 'retainer';
+
+export type AppNotification = {
+    id: string;
+    category: NotificationCategory;
+    title: string;
+    text: string;
+    context: string | null;
+    url: string | null;
+    is_read: boolean;
+    created_at: string | null;
+};
