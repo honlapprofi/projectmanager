@@ -9,6 +9,7 @@ use App\Modules\Tasks\Models\Task;
 use App\Modules\Users\Models\User;
 use App\Support\Cast;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Notifications\DatabaseNotification;
 
 /**
@@ -24,6 +25,16 @@ final class NotificationCenter
         return DatabaseNotification::query()
             ->where('notifiable_type', $user->getMorphClass())
             ->where('notifiable_id', $user->id)
+            // Akit kivettek a projektbol, a korabbi ertesiteseibol se olvashassa tovabb a feladatait.
+            ->when(! $user->isAdmin(), static fn (Builder $q) => $q->where(
+                static fn (Builder $allowed) => $allowed->whereNull('data->task_id')->orWhereExists(
+                    static fn (QueryBuilder $tasks) => $tasks->selectRaw('1')
+                        ->from('tasks')
+                        ->join('project_user', 'project_user.project_id', '=', 'tasks.project_id')
+                        ->where('project_user.user_id', $user->id)
+                        ->whereRaw("tasks.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(notifications.data, '$.task_id')) AS UNSIGNED)"),
+                ),
+            ))
             // Ha valaki kozben ugyfel lett, a korabbi belso hozzaszolasokat mar nem lathatja.
             ->when($user->isClient(), static fn (Builder $q) => $q->where(
                 static fn (Builder $visible) => $visible->whereNull('data->internal')->orWhere('data->internal', false),

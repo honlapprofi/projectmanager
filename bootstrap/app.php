@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/Users/Commands',
         __DIR__.'/../app/Modules/Transfer/Commands',
         __DIR__.'/../app/Modules/Notifications/Commands',
+        __DIR__.'/../app/Modules/Retainers/Commands',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);

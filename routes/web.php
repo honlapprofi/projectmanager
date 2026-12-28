@@ -12,6 +12,7 @@ use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Notifications\Controllers\NotificationController;
 use App\Modules\Projects\Controllers\ProjectColumnController;
 use App\Modules\Projects\Controllers\ProjectController;
+use App\Modules\Retainers\Controllers\RetainerController;
 use App\Modules\Search\Controllers\QuickController;
 use App\Modules\Search\Controllers\SearchController;
 use App\Modules\Settings\Controllers\MailSettingsController;
@@ -145,6 +146,9 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
         Route::resource('task-statuses', TaskStatusController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['task-statuses' => 'taskStatus']);
+
+        // Karbantartasi keretek
+        Route::resource('retainers', RetainerController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::get('settings/mail', [MailSettingsController::class, 'edit'])->name('settings.mail.edit');
         Route::put('settings/mail', [MailSettingsController::class, 'update'])->name('settings.mail.update');

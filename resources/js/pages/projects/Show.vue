@@ -24,6 +24,7 @@ import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import Pagination from '@/components/app/Pagination.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
+import RetainerBar from '@/components/app/RetainerBar.vue';
 import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import TaskBoard from '@/components/tasks/TaskBoard.vue';
@@ -54,6 +55,7 @@ import type {
     Paginated,
     Priority,
     Project,
+    RetainerStatus,
     Task,
     TaskStatus,
 } from '@/types';
@@ -81,6 +83,7 @@ const props = defineProps<{
     priorities: Option<Priority>[];
     templates: TemplateOption[];
     filters: Filters;
+    retainer: RetainerStatus | null;
 }>();
 
 const filters = reactive<Filters>({ ...props.filters });
@@ -318,6 +321,13 @@ function resetFilters(): void {
                 </dd>
             </div>
         </dl>
+
+        <RetainerBar
+            v-if="retainer"
+            class="rounded-xl border bg-card p-4"
+            :retainer="retainer"
+            :label="t('retainers.project_bar', { name: retainer.name })"
+        />
 
         <section class="flex flex-col gap-4">
             <div

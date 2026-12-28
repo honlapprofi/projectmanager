@@ -12,6 +12,7 @@ use App\Modules\Projects\Models\Project;
 use App\Modules\Projects\Requests\ProjectRequest;
 use App\Modules\Projects\Resources\ProjectResource;
 use App\Modules\Projects\Services\ProjectFormOptions;
+use App\Modules\Retainers\Services\RetainerUsage;
 use App\Modules\Tasks\Enums\TaskPriority;
 use App\Modules\Tasks\Resources\TaskResource;
 use App\Modules\Tasks\Resources\TaskStatusResource;
@@ -96,7 +97,7 @@ final class ProjectController extends Controller
         return to_route('projects.show', $project);
     }
 
-    public function show(Request $request, Project $project, TaskFilters $taskFilters): Response
+    public function show(Request $request, Project $project, TaskFilters $taskFilters, RetainerUsage $retainerUsage): Response
     {
         $this->authorize('view', $project);
 
@@ -149,6 +150,8 @@ final class ProjectController extends Controller
             'priorities' => TaskPriority::options(),
             'templates' => TaskTemplate::options($user),
             'filters' => $filters,
+            // Munkaidot ugyfel nem lat.
+            'retainer' => $user->isClient() ? null : $retainerUsage->forProject($project),
         ]);
     }
 

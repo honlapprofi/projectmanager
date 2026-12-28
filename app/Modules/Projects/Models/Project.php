@@ -29,6 +29,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 /**
  * @property int $id
  * @property int $workspace_id
+ * @property int|null $retainer_id
  * @property string $name
  * @property string|null $description
  * @property string $color

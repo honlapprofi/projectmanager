@@ -126,6 +126,20 @@ it('hides internal comments when a staff member becomes a client', function (): 
         ->assertInertia(fn ($page) => $page->has('items', 0))->assertDontSee('Belső titok');
 });
 
+it('hides task notifications from someone removed from the project', function (): void {
+    Notification::fake();
+    [$admin, , $staff, $task] = centerScene();
+    $this->actingAs($admin)->post(route('tasks.comments.store', $task), ['body' => 'Bizalmas', 'is_internal' => false]);
+    $id = DB::table('notifications')->where('notifiable_id', $staff->id)->value('id');
+    expect(unreadOf($staff))->toBe(1);
+
+    $task->project->members()->detach($staff->id);
+
+    expect(unreadOf($staff))->toBe(0);
+    $this->actingAs($staff)->getJson(route('notifications.latest'))->assertJsonCount(0, 'items')->assertDontSee('Bizalmas');
+    $this->actingAs($staff)->post(route('notifications.read', $id))->assertNotFound();
+});
+
 it('does not link to a deleted task and lists only unread ones on request', function (): void {
     Notification::fake();
     [$admin, , $staff, $task] = centerScene();

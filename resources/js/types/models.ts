@@ -304,3 +304,19 @@ export type AppNotification = {
     is_read: boolean;
     created_at: string | null;
 };
+
+export type RetainerStatus = {
+    name: string;
+    used_seconds: number;
+    monthly_minutes: number;
+    percent: number;
+    warning_percent: number;
+};
+
+export type Retainer = RetainerStatus & {
+    id: number;
+    is_active: boolean;
+    note: string | null;
+    months: { month: string; seconds: number; percent: number }[];
+    projects: { id: number; name: string }[];
+};

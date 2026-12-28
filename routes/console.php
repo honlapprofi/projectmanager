@@ -39,5 +39,8 @@ Schedule::command('auth:clear-resets', ['name' => 'invitations'])->daily()->time
 // Régi, lejárt munkamenetek és sikertelen sorfeladatok takarítása.
 Schedule::command('queue:prune-failed --hours=720')->daily()->timezone($timezone);
 
+// Karbantartasi keretek figyelese (futo idomeres kozben is).
+Schedule::command('retainers:check')->everyFifteenMinutes()->withoutOverlapping(10);
+
 // Regi, mar olvasott ertesitesek takaritasa.
 Schedule::command('notifications:prune')->daily()->timezone($timezone);
