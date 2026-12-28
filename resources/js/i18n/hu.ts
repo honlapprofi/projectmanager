@@ -543,7 +543,7 @@ export const hu = {
     backups: {
         title: 'Biztonsági mentések',
         description:
-            'Automatikus adatbázismentés minden nap :time órakor, az utolsó :keep mentés marad meg.',
+            'Automatikus adatbázismentés minden nap :time órakor, az utolsó :keep nap mentései maradnak meg.',
         create: 'Mentés most',
         download: 'Letöltés',
         empty: 'Még nincs biztonsági mentés.',
@@ -554,7 +554,7 @@ export const hu = {
         drive: {
             title: 'Google Drive másolat',
             description:
-                'Az adatbázismentések és a csatolmányok óránként felkerülnek a Google Drive-odra. Az alkalmazás csak a saját mappáját látja, a Drive többi részét nem.',
+                'Az adatbázismentések és a csatolmányok óránként felkerülnek a Google Drive-odra. Az adatbázismentésekből itt is ugyanannyi nap marad meg, a csatolmányok nem törlődnek. Az alkalmazás csak a saját mappáját látja, a Drive többi részét nem.',
             connected: 'Csatlakoztatva',
             not_connected: 'Nincs csatlakoztatva',
             account: 'Google-fiók',

@@ -211,21 +211,17 @@ final readonly class DriveBackupService
     }
 
     /**
-     * A Drive-on csak a legutobbi N adatbazismentes marad.
+     * A Drive-on is a szerver megorzesi szabalya ervenyes, csak az adatbazismentesekre.
      */
     private function pruneDatabases(): void
     {
+        $stored = RemoteBackupFile::query()->where('kind', RemoteBackupFile::DATABASE)->get();
+        $names = array_values($stored->map(static fn (RemoteBackupFile $file): string => $file->path)->all());
+
         // A helyben meg meglevo mentest nem toroljuk, kulonben ujra felkerulne.
-        $keep = max(1, config()->integer('projectmanager.backup.keep'), config()->integer('projectmanager.backup.drive.keep_databases'));
+        $expired = array_diff($this->databases->expired($names), array_column($this->databases->list(), 'name'));
 
-        $old = RemoteBackupFile::query()
-            ->where('kind', RemoteBackupFile::DATABASE)
-            ->orderByDesc('path')
-            ->offset($keep)
-            ->limit(1000)
-            ->get();
-
-        foreach ($old as $file) {
+        foreach ($stored->whereIn('path', $expired) as $file) {
             $this->drive->delete($file->remote_id);
             $file->delete();
         }

@@ -136,19 +136,35 @@ final readonly class DatabaseBackupService
     }
 
     /**
-     * Csak a legutóbbi N mentés marad meg.
+     * Csak a legutóbbi N nap mentései maradnak meg.
      */
     public function prune(): int
     {
-        $keep = max(1, config()->integer('projectmanager.backup.keep'));
-        $deleted = 0;
+        $expired = $this->expired(array_column($this->list(), 'name'));
 
-        foreach (array_slice($this->list(), $keep) as $backup) {
-            $this->disk()->delete($this->directory().'/'.$backup['name']);
-            $deleted++;
+        foreach ($expired as $name) {
+            $this->disk()->delete($this->directory().'/'.$name);
         }
 
-        return $deleted;
+        return count($expired);
+    }
+
+    /**
+     * A megőrzési időn túli mentések (a szerveren és a Drive-on is ez a szabály).
+     * Azokat a napokat számolja, amelyeken készült mentés: így egy kézi mentés
+     * nem szorít ki egy napit, és ha a cron leáll, a meglévők nem fogynak el.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public function expired(array $names): array
+    {
+        $day = static fn (string $name): string => substr($name, strlen('backup-'), 10);
+        $days = array_unique(array_map($day, $names));
+        rsort($days);
+        $kept = array_slice($days, 0, max(1, config()->integer('projectmanager.backup.keep')));
+
+        return array_values(array_filter($names, static fn (string $name): bool => ! in_array($day($name), $kept, true)));
     }
 
     public function isValidName(string $name): bool

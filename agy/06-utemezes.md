@@ -6,7 +6,7 @@ A szerveren egyetlen percenkénti cron futtatja a `php artisan schedule:run` par
 | --------------------------------- | ----------------------------- | ------------------------------------------------- |
 | `queue:work --stop-when-empty`    | Percenként                    | A háttérsor ürítése, jelenleg semmi nem használja |
 | `notifications:send-task-changes` | Percenként                    | Esedékes feladatváltozás-levelek, tartalék út     |
-| `backup:database`                 | Naponta 02:30 (budapesti idő) | Adatbázismentés, az utolsó 14 marad meg           |
+| `backup:database`                 | Naponta 02:30 (budapesti idő) | Adatbázismentés, az utolsó 14 nap marad meg       |
 | `backup:drive`                    | Óránként, 45 perckor          | Új mentések és csatolmányok a Google Drive-ra     |
 | `retainers:check`                 | 15 percenként                 | Karbantartási keretek figyelmeztetése             |
 | `notifications:prune`             | Naponta                       | Régi értesítések törlése                          |

@@ -220,19 +220,26 @@ it('uploads again what was removed from drive', function (): void {
     expect(app(DriveBackupService::class)->sync(60)['uploaded'])->toBe(1);
 });
 
-it('prunes only old database dumps on drive', function (): void {
-    config(['projectmanager.backup.keep' => 1, 'projectmanager.backup.drive.keep_databases' => 2]);
+it('keeps the same days on drive as on the server and never deletes attachments', function (): void {
+    config(['projectmanager.backup.keep' => 2]);
     connectedDrive();
     $drive = fakeDrive();
-
+    $disk = Storage::disk('private');
+    $disk->put('attachments/1/1/regi.pdf', 'regi');
     foreach (['01', '02', '03'] as $day) {
-        Storage::disk('private')->put("backups/backup-2026-12-{$day}_023000.sql.gz", $day);
+        $disk->put("backups/backup-2026-12-{$day}_023000.sql.gz", $day);
     }
 
+    // Amig a szerveren megvan, a Drive-on is marad.
+    app(DriveBackupService::class)->sync(60);
+    expect(driveFile($drive, 'backup-2026-12-01_023000.sql.gz'))->not->toBeNull();
+
+    $disk->delete(['backups/backup-2026-12-01_023000.sql.gz', 'attachments/1/1/regi.pdf']);
+    $this->travel(60)->days();
     app(DriveBackupService::class)->sync(60);
 
     expect(RemoteBackupFile::query()->pluck('path')->sort()->values()->all())
-        ->toBe(['backup-2026-12-02_023000.sql.gz', 'backup-2026-12-03_023000.sql.gz'])
+        ->toBe(['attachments/1/1/regi.pdf', 'backup-2026-12-02_023000.sql.gz', 'backup-2026-12-03_023000.sql.gz'])
         ->and(driveFile($drive, 'backup-2026-12-01_023000.sql.gz'))->toBeNull();
 });
 

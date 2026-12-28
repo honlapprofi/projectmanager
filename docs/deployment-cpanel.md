@@ -72,7 +72,7 @@ cPanel > Cron Jobs, percenként (`* * * * *`):
 /opt/cpanel/ea-php84/root/usr/bin/php /home/FELHASZNALO/projectmanager/artisan schedule:run >> /dev/null 2>&1
 ```
 
-Ez futtatja a háttérsort, a feladatváltozás-értesítők tartalék kiküldését (cron nélkül is kimennek), a napi adatbázismentést (`BACKUP_SCHEDULE_TIME`, alapból 02:30 budapesti idő szerint, az utolsó `BACKUP_KEEP` darab marad meg), az óránkénti Google Drive feltöltést, a karbantartási keretek figyelését és a lejárt tokenek takarítását.
+Ez futtatja a háttérsort, a feladatváltozás-értesítők tartalék kiküldését (cron nélkül is kimennek), a napi adatbázismentést (`BACKUP_SCHEDULE_TIME`, alapból 02:30 budapesti idő szerint, az utolsó `BACKUP_KEEP` nap, alapból 14, mentései maradnak meg), az óránkénti Google Drive feltöltést, a karbantartási keretek figyelését és a lejárt tokenek takarítását.
 
 ## 7. Mentések
 
@@ -87,7 +87,7 @@ Admin > Biztonsági mentések > Google Drive másolat. Az oldal lépésenként l
 3. Hozz létre webalkalmazás típusú OAuth klienst az oldalon látható átirányítási címmel.
 4. Az azonosítót és a titkot az oldalon add meg, majd csatlakoztasd a fiókot.
 
-Ezután óránként felkerülnek az új adatbázismentések (az utolsó `BACKUP_DRIVE_KEEP`, alapból 60) és a csatolmányok. Az alkalmazás csak a saját maga által létrehozott fájlokat látja a Drive-on. Ha a feltöltés hibázik, ezen az oldalon látszik.
+Ezután óránként felkerülnek az új adatbázismentések és a csatolmányok. Az adatbázismentésekből a Drive-on is az utolsó `BACKUP_KEEP` nap marad meg, a csatolmányok nem törlődnek. Az alkalmazás csak a saját maga által létrehozott fájlokat látja a Drive-on. Ha a feltöltés hibázik, ezen az oldalon látszik.
 
 **A `.env` fájl nem kerül fel**, mert a benne lévő `APP_KEY` nyitja a titkosított adatokat. Egy példányát őrizd jelszókezelőben: nélküle a 2FA titkok és az SMTP jelszó nem olvashatók vissza.
 

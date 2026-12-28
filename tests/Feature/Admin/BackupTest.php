@@ -62,6 +62,18 @@ it('prunes old backups beyond the retention limit', function (): void {
     Storage::disk('private')->assertMissing('backups/backup-2026-12-01_023000.sql.gz');
 });
 
+it('keeps every backup of the last days, so manual ones never push out a daily one', function (): void {
+    config(['projectmanager.backup.keep' => 2]);
+    foreach (['01_013000', '05_013000', '08_013000', '08_100000', '08_110000'] as $moment) {
+        fakeBackup("backup-2026-12-{$moment}.sql.gz");
+    }
+
+    expect(app(DatabaseBackupService::class)->prune())->toBe(1);
+    expect(array_column(app(DatabaseBackupService::class)->list(), 'name'))->toBe([
+        'backup-2026-12-08_110000.sql.gz', 'backup-2026-12-08_100000.sql.gz', 'backup-2026-12-08_013000.sql.gz', 'backup-2026-12-05_013000.sql.gz',
+    ]);
+});
+
 it('is forbidden for non admins', function (): void {
     $this->actingAs(staff())->get(route('admin.backups.index'))->assertForbidden();
 });
