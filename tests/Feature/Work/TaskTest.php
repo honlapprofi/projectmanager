@@ -5,20 +5,6 @@ declare(strict_types=1);
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Tasks\Models\TaskStatus;
 
-function taskPayload(array $overrides = []): array
-{
-    return $overrides + [
-        'title' => 'Arculati kézikönyv átnézése',
-        'description' => 'Színek, betűtípusok',
-        'status_id' => TaskStatus::defaultStatus()->id,
-        'priority' => 'high',
-        'start_date' => null,
-        'due_date' => '2026-12-20',
-        'assignee_ids' => [],
-        'parent_id' => null,
-    ];
-}
-
 it('lets project members create tasks with assignees', function (): void {
     $staff = staff();
     $colleague = staff();

@@ -6,6 +6,7 @@ use App\Modules\Activity\Controllers\ActivityLogController;
 use App\Modules\Attachments\Controllers\AttachmentController;
 use App\Modules\Auth\Controllers\AccountSetupController;
 use App\Modules\Backups\Controllers\BackupController;
+use App\Modules\Backups\Controllers\DriveBackupController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Projects\Controllers\ProjectColumnController;
@@ -21,6 +22,7 @@ use App\Modules\Tasks\Controllers\TaskStatusController;
 use App\Modules\Templates\Controllers\ProjectTemplateController;
 use App\Modules\Templates\Controllers\TaskTemplateController;
 use App\Modules\TimeTracking\Controllers\TimeEntryController;
+use App\Modules\Trash\Controllers\TrashController;
 use App\Modules\Users\Controllers\UserController;
 use App\Modules\Workspaces\Controllers\WorkspaceController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -72,6 +74,11 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::delete('tasks/{task}/approval', [TaskApprovalController::class, 'destroy'])->name('tasks.approval.destroy');
     Route::post('tasks/{task}/approval/decision', [TaskApprovalController::class, 'decide'])
         ->middleware('throttle:comments')->name('tasks.approval.decide');
+
+    // Lomtar
+    Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
+    Route::post('trash/{type}/{id}/restore', [TrashController::class, 'restore'])->whereNumber('id')->name('trash.restore');
+    Route::delete('trash/{type}/{id}', [TrashController::class, 'destroy'])->whereNumber('id')->name('trash.destroy');
 
     // Hozzászólások
     Route::post('tasks/{task}/comments', [CommentController::class, 'store'])
@@ -142,6 +149,15 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
         Route::post('backups', [BackupController::class, 'store'])
             ->middleware('throttle:sensitive')
             ->name('backups.store');
+        // Kulso masolat (Google Drive); a {backup} utvonalak elott kell allnia.
+        Route::prefix('backups/drive')->name('backups.drive.')->middleware('throttle:sensitive')->group(function (): void {
+            Route::put('/', [DriveBackupController::class, 'update'])->name('update');
+            Route::get('connect', [DriveBackupController::class, 'connect'])
+                ->middleware(RequirePassword::class)->name('connect');
+            Route::get('callback', [DriveBackupController::class, 'callback'])->name('callback');
+            Route::post('sync', [DriveBackupController::class, 'sync'])->name('sync');
+            Route::delete('/', [DriveBackupController::class, 'destroy'])->name('destroy');
+        });
         Route::get('backups/{backup}/download', [BackupController::class, 'download'])
             ->middleware(RequirePassword::class)
             ->where('backup', '[A-Za-z0-9_.\-]+')

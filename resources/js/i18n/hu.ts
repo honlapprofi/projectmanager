@@ -11,6 +11,7 @@ export const hu = {
         templates: 'Sablonok',
         snippets: 'Saját kódjaim',
         search: 'Keresés',
+        trash: 'Lomtár',
         workspaces: 'Munkaterek',
         projects: 'Projektek',
         users: 'Felhasználók',
@@ -165,7 +166,7 @@ export const hu = {
         tasks_done: ':done / :total feladat kész',
         delete_title: 'Projekt törlése',
         delete_description:
-            'A projekt és minden feladata a lomtárba kerül. Biztosan folytatod?',
+            'A projekt és minden feladata a lomtárba kerül, onnan visszaállítható.',
     },
     quick: {
         new_task: 'Új feladat',
@@ -427,7 +428,7 @@ export const hu = {
         updated_by: 'Utoljára módosította: :name, :date',
         delete_title: 'Feladat törlése',
         delete_description:
-            'A feladat és részfeladatai törlődnek. Biztosan folytatod?',
+            'A feladat a részfeladataival együtt a lomtárba kerül, onnan visszaállítható.',
         filter: {
             all_statuses: 'Minden státusz',
             all_priorities: 'Minden prioritás',
@@ -511,9 +512,9 @@ export const hu = {
         actions_title: 'Fiókműveletek',
         delete_title: 'Felhasználó törlése',
         delete_description:
-            'A felhasználó nem tud többé belépni, és a törlés a felületen nem vonható vissza. A korábbi tevékenysége megmarad. Ha csak a hozzáférését akarod megszüntetni, használd inkább a Felfüggesztést.',
+            'A felhasználó nem tud többé belépni, és a lomtárba kerül. A korábbi tevékenysége megmarad. Ha csak a hozzáférését akarod megszüntetni, használd inkább a Felfüggesztést.',
         delete_description_tasks:
-            'Figyelem: :count nyitott feladatnak felelőse, ezek törlés után felelős nélkül maradnak. A törlés a felületen nem vonható vissza. Ha csak a hozzáférését akarod megszüntetni, használd inkább a Felfüggesztést.',
+            'Figyelem: :count nyitott feladatnak felelőse, ezek törlés után felelős nélkül maradnak. A fiók a lomtárból visszaállítható. Ha csak a hozzáférését akarod megszüntetni, használd inkább a Felfüggesztést.',
         role_hint: {
             admin: 'Mindenhez hozzáfér, kezeli a felhasználókat és a rendszerbeállításokat.',
             staff: 'Projekteket hozhat létre, és dolgozhat azokban, amelyeknek tagja.',
@@ -547,6 +548,40 @@ export const hu = {
             'Az első mentés az ütemezett időpontban készül el, vagy indítsd el most.',
         security_note:
             'A mentések a webes könyvtáron kívül tárolódnak. Letöltéshez újra meg kell adnod a jelszavadat.',
+        drive: {
+            title: 'Google Drive másolat',
+            description:
+                'Az adatbázismentések és a csatolmányok óránként felkerülnek a Google Drive-odra. Az alkalmazás csak a saját mappáját látja, a Drive többi részét nem.',
+            connected: 'Csatlakoztatva',
+            not_connected: 'Nincs csatlakoztatva',
+            account: 'Google-fiók',
+            last_success: 'Utolsó sikeres feltöltés',
+            never: 'Még nem volt',
+            stored: 'Feltöltve',
+            stored_value: ':count fájl, :size',
+            remaining: 'Hátra van még :count fájl, óránként folytatódik.',
+            error: 'Az utolsó feltöltés hibája: :error',
+            sync: 'Feltöltés most',
+            connect: 'Google Drive csatlakoztatása',
+            reconnect: 'Újracsatlakoztatás',
+            disconnect: 'Leválasztás',
+            disconnect_title: 'Google Drive leválasztása',
+            disconnect_description:
+                'Új mentés nem kerül fel többé. A már feltöltött fájlok a Drive-on maradnak.',
+            setup_title: 'Google adatok',
+            step_project:
+                'A Google Cloud Console-ban hozz létre egy projektet, és kapcsold be benne a Google Drive API-t.',
+            step_consent:
+                'Az OAuth hozzájárulási képernyőnél válaszd a külső (External) típust, majd az alkalmazást tedd közzé (In production). Teszt állapotban a hozzáférés 7 naponta lejár.',
+            step_client:
+                'Hozz létre egy webalkalmazás típusú OAuth klienst, és add meg benne ezt az átirányítási címet:',
+            step_save:
+                'A kapott azonosítót és titkot másold ide, mentsd el, majd csatlakoztasd a fiókot.',
+            client_id: 'Kliensazonosító (Client ID)',
+            client_secret: 'Klienstitok (Client secret)',
+            secret_kept: 'Hagyd üresen, ha a mentettet megtartanád',
+            open_console: 'Google Cloud Console megnyitása',
+        },
         delete_title: 'Mentés törlése',
         delete_description:
             'A mentésfájl véglegesen törlődik. Biztosan folytatod?',
@@ -605,6 +640,7 @@ export const hu = {
                 created: 'Felhasználó létrehozva',
                 updated: 'Felhasználó módosítva',
                 deleted: 'Felhasználó törölve',
+                restored: 'Felhasználó visszaállítva a lomtárból',
                 suspended: 'Felhasználó felfüggesztve',
                 unsuspended: 'Felfüggesztés feloldva',
                 invitation_sent: 'Meghívó elküldve',
@@ -616,6 +652,8 @@ export const hu = {
                 created: 'Munkatér létrehozva',
                 updated: 'Munkatér módosítva',
                 deleted: 'Munkatér törölve',
+                restored: 'Munkatér visszaállítva a lomtárból',
+                purged: 'Munkatér véglegesen törölve',
             },
             project: {
                 created: 'Projekt létrehozva',
@@ -623,6 +661,8 @@ export const hu = {
                 archived: 'Projekt archiválva',
                 restored: 'Projekt visszaállítva',
                 deleted: 'Projekt törölve',
+                untrashed: 'Projekt visszaállítva a lomtárból',
+                purged: 'Projekt véglegesen törölve',
                 members_changed: 'Projekttagok módosítva',
                 column_hidden: 'Oszlop törölve a projektből',
                 template_applied: 'Projekt sablon alkalmazva',
@@ -632,6 +672,8 @@ export const hu = {
                 updated: 'Feladat módosítva',
                 status_changed: 'Státusz módosítva',
                 deleted: 'Feladat törölve',
+                restored: 'Feladat visszaállítva a lomtárból',
+                purged: 'Feladat véglegesen törölve',
                 comment_added: 'Hozzászólás írva',
                 comment_deleted: 'Hozzászólás törölve',
                 attachment_added: 'Fájl csatolva',
@@ -664,8 +706,33 @@ export const hu = {
                 created: 'Mentés elkészült',
                 downloaded: 'Mentés letöltve',
                 deleted: 'Mentés törölve',
+                drive_configured: 'Google Drive adatok mentve',
+                drive_connected: 'Google Drive csatlakoztatva',
+                drive_disconnected: 'Google Drive leválasztva',
+                drive_synced: 'Mentés feltöltve a Google Drive-ra',
+                attachments_restored:
+                    'Csatolmányok visszatöltve a Google Drive-ról',
             },
         },
+    },
+    trash: {
+        title: 'Lomtár',
+        description:
+            'A törölt elemek itt maradnak, amíg vissza nem állítod vagy véglegesen nem törlöd őket.',
+        tabs: {
+            tasks: 'Feladatok',
+            projects: 'Projektek',
+            workspaces: 'Munkaterek',
+            users: 'Felhasználók',
+        },
+        deleted_at: 'Törölve: :date',
+        restore: 'Visszaállítás',
+        purge: 'Végleges törlés',
+        purge_title: 'Végleges törlés: :name',
+        purge_description:
+            'A feladatok, hozzászólások, munkaidők és csatolt fájlok is véglegesen törlődnek a szerverről, ez nem vonható vissza. A Google Drive-ra már feltöltött másolatok ott maradnak.',
+        empty: 'A lomtár üres',
+        empty_hint: 'Itt jelennek meg a törölt elemek.',
     },
     search: {
         title: 'Keresés',

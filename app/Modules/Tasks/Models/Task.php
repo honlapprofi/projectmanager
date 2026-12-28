@@ -53,6 +53,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
+ * @property string|null $trashed_via
  * @property-read Project $project
  * @property-read TaskStatus $status
  * @property-read Task|null $parent
@@ -67,6 +68,12 @@ final class Task extends Model
 
     use SoftDeletes;
     use TracksAuthors;
+
+    /** A projektjevel egyutt kerult a lomtarba. */
+    public const string TRASHED_WITH_PROJECT = 'project';
+
+    /** A szulo feladataval egyutt kerult a lomtarba. */
+    public const string TRASHED_WITH_PARENT = 'parent';
 
     /**
      * @return array<string, string>

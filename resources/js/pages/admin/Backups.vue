@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import { DatabaseBackup, Download, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import ConfirmAction from '@/components/app/ConfirmAction.vue';
+import DriveBackupCard from '@/components/app/DriveBackupCard.vue';
 import EmptyState from '@/components/app/EmptyState.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import {
     index as backupsIndex,
     store as storeBackup,
 } from '@/routes/admin/backups';
+import type { DriveBackup } from '@/types';
 
 defineOptions({
     layout: {
@@ -26,6 +28,7 @@ defineProps<{
     backups: { name: string; size: number; created_at: string }[];
     keep: number;
     scheduleTime: string;
+    drive: DriveBackup;
 }>();
 
 const creating = ref(false);
@@ -60,6 +63,8 @@ function create(): void {
                 </Button>
             </template>
         </PageHeader>
+
+        <DriveBackupCard :drive="drive" />
 
         <ul
             v-if="backups.length"

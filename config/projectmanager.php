@@ -83,6 +83,15 @@ return [
         'keep' => (int) env('BACKUP_KEEP', 14),
         'schedule_time' => env('BACKUP_SCHEDULE_TIME', '02:30'),
         'timeout' => (int) env('BACKUP_TIMEOUT', 600),
+        // Kulso masolat a Google Drive-on (a kapcsolatot az admin allitja be a feluleten).
+        'drive' => [
+            'folder' => env('BACKUP_DRIVE_FOLDER', 'Projektkezelo mentes'),
+            'keep_databases' => (int) env('BACKUP_DRIVE_KEEP', 60),
+            // Egy futas ennyi ideig tolt fel, a maradek a kovetkezo futasra marad.
+            'time_budget' => (int) env('BACKUP_DRIVE_TIME_BUDGET', 600),
+            // 256 KB tobbszorose kell legyen (Google eloiras).
+            'chunk_bytes' => 8 * 1024 * 1024,
+        ],
     ],
 
     /*

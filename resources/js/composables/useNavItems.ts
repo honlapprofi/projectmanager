@@ -12,6 +12,7 @@ import {
     Search,
     Settings,
     Shapes,
+    Trash2,
     Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -27,6 +28,7 @@ import { index as projectsIndex } from '@/routes/projects';
 import { mine as myTasks } from '@/routes/tasks';
 import { index as snippetsIndex } from '@/routes/snippets';
 import { index as projectTemplatesIndex } from '@/routes/project-templates';
+import { index as trashIndex } from '@/routes/trash';
 import { index as workspacesIndex } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
 
@@ -58,6 +60,9 @@ export function useNavItems() {
                   },
               ]),
         { title: t('nav.search'), href: search(), icon: Search },
+        ...(isClient.value
+            ? []
+            : [{ title: t('nav.trash'), href: trashIndex(), icon: Trash2 }]),
     ]);
 
     const adminNavItems = computed<NavItem[]>(() =>

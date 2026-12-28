@@ -27,6 +27,11 @@ Schedule::command('backup:database')
     ->timezone($timezone)
     ->withoutOverlapping(60);
 
+// Az uj mentesek es csatolmanyok masolata a Google Drive-ra (ha csatlakoztatva van).
+Schedule::command('backup:drive')
+    ->hourlyAt(45)
+    ->withoutOverlapping(60);
+
 // Lejárt jelszó-visszaállító tokenek takarítása.
 Schedule::command('auth:clear-resets')->daily()->timezone($timezone);
 Schedule::command('auth:clear-resets', ['name' => 'invitations'])->daily()->timezone($timezone);

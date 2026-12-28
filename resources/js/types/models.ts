@@ -271,3 +271,17 @@ export type HoneypotData = {
     timeField: string;
     token: string;
 };
+
+export type DriveBackup = {
+    client_id: string;
+    has_secret: boolean;
+    configured: boolean;
+    connected: boolean;
+    account: string | null;
+    last_success_at: string | null;
+    last_error: string | null;
+    remaining: number;
+    redirect_uri: string;
+    files_count: number;
+    files_size: number;
+};

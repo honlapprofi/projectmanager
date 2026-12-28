@@ -6,7 +6,10 @@ namespace App\Modules\Backups\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Activity\Services\ActivityLogger;
+use App\Modules\Backups\Models\RemoteBackupFile;
 use App\Modules\Backups\Services\DatabaseBackupService;
+use App\Modules\Backups\Services\DriveSettings;
+use App\Support\Cast;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,12 +23,18 @@ final class BackupController extends Controller
         private readonly ActivityLogger $activity,
     ) {}
 
-    public function index(): Response
+    public function index(DriveSettings $drive): Response
     {
         return Inertia::render('admin/Backups', [
             'backups' => $this->backups->list(),
             'keep' => config()->integer('projectmanager.backup.keep'),
             'scheduleTime' => config()->string('projectmanager.backup.schedule_time'),
+            'drive' => [
+                ...$drive->forPage(),
+                'redirect_uri' => route('admin.backups.drive.callback'),
+                'files_count' => RemoteBackupFile::query()->count(),
+                'files_size' => Cast::int(RemoteBackupFile::query()->sum('size')),
+            ],
         ]);
     }
 

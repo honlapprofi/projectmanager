@@ -23,6 +23,8 @@ final readonly class DeleteTask
     {
         DB::transaction(function () use ($task): void {
             $this->notifier->deleted($task);
+            // A visszaallitas csak azt hozza vissza, ami most, ezzel egyutt torlodott.
+            $task->subtasks()->update(['trashed_via' => Task::TRASHED_WITH_PARENT]);
             $task->subtasks()->delete();
             $task->delete();
 
