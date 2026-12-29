@@ -16,6 +16,7 @@ app/
     Attachments/        feladat-csatolmányok
     Backups/            mysqldump mentés, letöltés, másolat Google Drive-ra
     BugReports/         ügyfél hibabejelentő, feladat lesz belőle
+    Calendar/           közös naptár az összes látható projekt dátumaival
     Comments/           hozzászólások, @említés
     Dashboard/          áttekintő
     Notifications/      értesítési központ, összegyűjtött levelek

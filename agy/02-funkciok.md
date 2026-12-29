@@ -126,6 +126,13 @@ Nyitott feladatok csoportosítva: lejárt, ma, ezen a héten (vasárnapig), kés
 
 Személyes kódtár szintaxiskiemeléssel, nyelvvel, mappával, kitűzéssel, másolás gombbal. Mindenki csak a sajátját látja, az admin sem másét. Legfeljebb 1000 kód jelenik meg.
 
+## Naptár (`/calendar`)
+
+- Havi nézet az összes látható, nem archivált projekt időpontjaival: a projektek, a feladatok és a részfeladatok kezdése és határideje.
+- Ami kezdést és határidőt is kapott, több napon átmenő csík a projekt színével. Ahol csak az egyik dátum van meg, az egynapos bejegyzés.
+- A csík akkor is látszik, ha a hónap előtt kezdődik vagy utána ér véget. A kész feladat áthúzva, a lejárt piros jelzéssel jelenik meg.
+- Mobilon időrendi lista. Projektből és feladatból havonta legfeljebb 1000-1000 fér bele, a túllépést felirat jelzi.
+
 ## Keresés és gyors műveletek
 
 - **Keresés** (`/search`): projekt neve és leírása, feladat címe és leírása, legalább 2 karaktertől. Hozzászólásban, fájlnévben nem keres.

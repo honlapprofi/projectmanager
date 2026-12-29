@@ -10,6 +10,7 @@ export const hu = {
         my_tasks: 'Saját feladataim',
         templates: 'Sablonok',
         snippets: 'Saját kódjaim',
+        calendar: 'Naptár',
         search: 'Keresés',
         trash: 'Lomtár',
         bug_report: 'Hibabejelentés',
@@ -203,6 +204,22 @@ export const hu = {
         empty: 'Még nincs rögzített idő.',
         delete_title: 'Időbejegyzés törlése',
         delete_description: 'A bejegyzés véglegesen törlődik.',
+    },
+    calendar: {
+        title: 'Naptár',
+        description:
+            'Az összes projekted időpontjai együtt. A több napos időszakokat átmenő csík jelzi.',
+        today: 'Ma',
+        previous: 'Előző hónap',
+        next: 'Következő hónap',
+        empty: 'Ebben a hónapban nincs megadott időpont.',
+        project_event: 'projekt',
+        task_event: 'feladat',
+        overdue: 'lejárt',
+        completed: 'kész',
+        legend: 'Projektek színei',
+        truncated:
+            'Túl sok időpont esik erre a hónapra, ezért nem mind látható.',
     },
     my_tasks: {
         title: 'Saját feladataim',

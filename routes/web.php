@@ -8,6 +8,7 @@ use App\Modules\Auth\Controllers\AccountSetupController;
 use App\Modules\Backups\Controllers\BackupController;
 use App\Modules\Backups\Controllers\DriveBackupController;
 use App\Modules\BugReports\Controllers\BugReportController;
+use App\Modules\Calendar\Controllers\CalendarController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
 use App\Modules\Notifications\Controllers\NotificationController;
@@ -46,6 +47,7 @@ Route::middleware(['guest', 'honeypot'])->group(function (): void {
 
 Route::middleware(['auth', 'active', 'two-factor.required'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('calendar', CalendarController::class)->name('calendar');
     Route::get('search', SearchController::class)->name('search');
 
     // Munkaterületek

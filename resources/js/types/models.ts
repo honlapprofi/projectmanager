@@ -363,3 +363,16 @@ export type Timeline = {
         affected: { id: number; title: string; days: number }[];
     }[];
 };
+
+/** A kozos naptar egy bejegyzese; a datumok mindket vege beleszamit. */
+export type CalendarEvent = {
+    key: string;
+    type: 'project' | 'task';
+    id: number;
+    title: string;
+    project: { id: number; name: string; color: string };
+    start: string;
+    end: string;
+    is_completed: boolean;
+    is_overdue: boolean;
+};
