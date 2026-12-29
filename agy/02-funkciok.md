@@ -24,7 +24,7 @@ A jogosultságok részletesen: [03-jogosultsagok.md](03-jogosultsagok.md).
 ### Nézetek egy projekten belül
 
 - **Tábla** (alap): oszloponként egy státusz, húzással mozgatható kártyák oszlopok között és oszlopon belül.
-- **Naptár**: havi nézet a határidő szerint, ennek hiányában a kezdés szerint. Mobilon napokra bontott lista.
+- **Naptár**: havi nézet. A kezdéssel és határidővel is rendelkező feladat több napon átmenő csík a státusza színével, a többi egynapos. Mobilon időrendi lista.
 - **Lista**: lapozható (50), státusz szerint is szűrhető, rendezhető, a kész feladatok elrejthetők.
 - **Idővonal**: a feladatok sávjai naponként vagy hetenként, a függőségek nyilakkal. Lásd lent.
 - Közös szűrők: cím, prioritás, felelős (vagy csak az enyéim), határidő (lejárt, ma, 7 napon belül, nincs).

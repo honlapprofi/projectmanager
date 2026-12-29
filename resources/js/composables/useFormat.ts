@@ -72,16 +72,20 @@ export function formatRelative(value: string | null | undefined): string {
     return formatter.format(Math.round(diffSeconds), 'second');
 }
 
+/** A mai nap 'YYYY-MM-DD' alakban, a megjelenitesi idozonaban. */
+export function todayIso(): string {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: timezone() }).format(
+        new Date(),
+    );
+}
+
 /** Hány nap van hátra a határidőig (negatív = lejárt). */
 export function daysUntil(value: string | null | undefined): number | null {
     if (!value) {
         return null;
     }
 
-    const today = new Intl.DateTimeFormat('en-CA', {
-        timeZone: timezone(),
-    }).format(new Date());
-    const [y1, m1, d1] = today.split('-').map(Number);
+    const [y1, m1, d1] = todayIso().split('-').map(Number);
     const [y2, m2, d2] = value.slice(0, 10).split('-').map(Number);
 
     return Math.round(

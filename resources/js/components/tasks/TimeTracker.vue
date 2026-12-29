@@ -89,7 +89,10 @@ function addManual(): void {
                 <Clock class="size-4" aria-hidden="true" />
                 {{ t('time.title') }}
             </h2>
-            <div v-if="time.can_track" class="flex items-center gap-2">
+            <div
+                v-if="time.can_track"
+                class="flex flex-wrap items-center gap-2"
+            >
                 <Button
                     size="sm"
                     variant="outline"

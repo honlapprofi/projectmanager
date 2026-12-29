@@ -1,4 +1,4 @@
-import type { CalendarEvent } from '@/types';
+import type { CalendarItem } from '@/types';
 
 /**
  * Havi naptarracs szamitasa. A datumok 'EEEE-HH-NN' szovegek, a szamolas
@@ -7,7 +7,7 @@ import type { CalendarEvent } from '@/types';
 const DAY = 86400000;
 
 export type CalendarSegment = {
-    event: CalendarEvent;
+    event: CalendarItem;
     /** Hetfo = 0, vasarnap = 6. */
     column: number;
     span: number;
@@ -44,12 +44,12 @@ export function monthBounds(month: string): { first: string; last: string } {
     return { first: `${month}-01`, last: toIso(Date.UTC(y, m, 0)) };
 }
 
-export function isMultiDay(event: CalendarEvent): boolean {
+export function isMultiDay(event: CalendarItem): boolean {
     return event.end > event.start;
 }
 
 /** Elorebb a korabban kezdodo, azonos napon a hosszabb. */
-function compare(a: CalendarEvent, b: CalendarEvent): number {
+function compare(a: CalendarItem, b: CalendarItem): number {
     return (
         a.start.localeCompare(b.start) ||
         b.end.localeCompare(a.end) ||
@@ -58,7 +58,7 @@ function compare(a: CalendarEvent, b: CalendarEvent): number {
 }
 
 function weekSegments(
-    events: CalendarEvent[],
+    events: CalendarItem[],
     from: string,
     to: string,
 ): CalendarSegment[] {
@@ -89,7 +89,7 @@ function weekSegments(
 
 export function buildWeeks(
     month: string,
-    events: CalendarEvent[],
+    events: CalendarItem[],
 ): CalendarWeek[] {
     const { first, last } = monthBounds(month);
     const sorted = [...events].sort(compare);
@@ -123,8 +123,8 @@ export function buildWeeks(
 /** A honapba eso bejegyzesek idorendben (mobil lista). */
 export function eventsInMonth(
     month: string,
-    events: CalendarEvent[],
-): CalendarEvent[] {
+    events: CalendarItem[],
+): CalendarItem[] {
     const { first, last } = monthBounds(month);
 
     return events

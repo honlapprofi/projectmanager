@@ -214,7 +214,6 @@ export const hu = {
         next: 'Következő hónap',
         empty: 'Ebben a hónapban nincs megadott időpont.',
         project_event: 'projekt',
-        task_event: 'feladat',
         overdue: 'lejárt',
         completed: 'kész',
         legend: 'Projektek színei',
@@ -419,12 +418,6 @@ export const hu = {
         },
         board: {
             empty_column: 'Nincs feladat ebben az oszlopban.',
-        },
-        calendar: {
-            today: 'Ma',
-            previous: 'Előző hónap',
-            next: 'Következő hónap',
-            empty: 'Ebben a hónapban nincs határidős feladat.',
         },
         create: 'Új feladat',
         create_title: 'Új feladat létrehozása',

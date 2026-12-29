@@ -376,3 +376,9 @@ export type CalendarEvent = {
     is_completed: boolean;
     is_overdue: boolean;
 };
+
+/** A havi racs egy eleme, a hasznalo oldal adja a szinet es a feliratat. */
+export type CalendarItem = Omit<CalendarEvent, 'project'> & {
+    color: string;
+    caption: string;
+};

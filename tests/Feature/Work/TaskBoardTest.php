@@ -102,6 +102,19 @@ it('renders the calendar view limited to the month', function (): void {
             ->has('items', 1));
 });
 
+it('includes ranges passing through the month in the calendar view', function (): void {
+    $staff = staff();
+    $project = projectWith([$staff]);
+    $through = Task::factory()->for($project)->create(['start_date' => '2026-01-05', 'due_date' => '2026-06-20']);
+    Task::factory()->for($project)->create(['start_date' => '2026-01-05', 'due_date' => '2026-02-10']);
+
+    $this->actingAs($staff)->get(route('projects.show', ['project' => $project, 'view' => 'calendar', 'month' => '2026-03']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('items', 1)
+            ->where('items.0.id', $through->id));
+});
+
 it('opens the board view by default and for unknown views', function (): void {
     $staff = staff();
     $project = projectWith([$staff]);

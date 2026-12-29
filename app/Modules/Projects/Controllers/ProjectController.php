@@ -137,9 +137,10 @@ final class ProjectController extends Controller
 
             if ($view === 'calendar') {
                 [$from, $to] = $taskFilters->calendarRange($month);
-                $query->where(static fn ($q) => $q
-                    ->whereBetween('tasks.due_date', [$from, $to])
-                    ->orWhereBetween('tasks.start_date', [$from, $to]));
+                // Az is kell, ami csak atnyulik a honapon.
+                $query
+                    ->whereRaw('COALESCE(tasks.start_date, tasks.due_date) <= ?', [$to])
+                    ->whereRaw('COALESCE(tasks.due_date, tasks.start_date) >= ?', [$from]);
             }
 
             $collection = $query->with(['status', 'assignees'])->withCount(['subtasks', ...$waiting])->limit(500)->get();

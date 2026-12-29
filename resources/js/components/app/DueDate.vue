@@ -53,8 +53,10 @@ const hint = computed(() => {
             tone,
         ]"
     >
-        <CalendarClock class="size-3.5" aria-hidden="true" />
-        {{ formatDate(date) }}
+        <span class="inline-flex items-center gap-1">
+            <CalendarClock class="size-3.5 shrink-0" aria-hidden="true" />
+            {{ formatDate(date) }}
+        </span>
         <span v-if="hint">({{ hint }})</span>
     </span>
     <span v-else class="text-xs text-muted-foreground">{{

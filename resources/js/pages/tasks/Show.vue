@@ -358,6 +358,7 @@ function changeStatus(statusId: number): void {
                                 <DueDate
                                     :date="task.due_date"
                                     :completed="task.is_completed"
+                                    class="flex-wrap"
                                 />
                             </dd>
                         </div>

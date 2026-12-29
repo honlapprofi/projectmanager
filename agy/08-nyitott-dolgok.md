@@ -16,7 +16,6 @@ A `feladat.txt` négy fázisából ezek nem készültek el:
 - **Határidő-emlékeztető**: nincs.
 - **Google Drive mentés**: valódi Google fiókkal még nem volt kipróbálva, a tesztek szimulált Google válaszokkal futnak. Sikertelen feltöltésről nem megy értesítés, a hiba a Biztonsági mentések oldalon látszik.
 - **Karbantartási keret**: a fel nem használt idő nem vihető át, díjszámítás és ügyfélnek szóló kimutatás nincs.
-- **Időmérés kártya**: keskenyebb ablakban a feladat oldalán az „Indítás” gomb kilóg a kártyából.
 - **Export és import**: a projekt sablonok, a jóváhagyási állapot és a saját kódok nem mennek át.
 
 ## Talált eltérések a kód és a leírás között
