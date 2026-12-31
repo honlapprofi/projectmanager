@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import {
+    AlarmClock,
     AtSign,
     BadgeCheck,
     Columns3,
@@ -25,6 +26,7 @@ const icons: Record<NotificationCategory, Component> = {
     approval: BadgeCheck,
     status: Columns3,
     task: ListTodo,
+    deadline: AlarmClock,
     retainer: Gauge,
 };
 

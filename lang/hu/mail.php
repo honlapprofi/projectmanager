@@ -17,6 +17,25 @@ return [
         'intro' => ':author megemlítette Önt egy hozzászólásban a(z) „:task” feladatnál.',
         'action' => 'Hozzászólás megnyitása',
     ],
+    'deadlines' => [
+        'subject' => 'Határidők: :summary',
+        'intro' => 'Ezeknek a feladatoknak lejárt a határidejük, vagy hamarosan esedékesek:',
+        'groups' => [
+            'overdue' => 'Lejárt (:count)',
+            'today' => 'Ma esedékes (:count)',
+            'tomorrow' => 'Holnap esedékes (:count)',
+        ],
+        'short' => [
+            'overdue' => ':count lejárt',
+            'today' => ':count mai',
+            'tomorrow' => ':count holnapi',
+        ],
+        'line' => ':title (:project)',
+        'line_overdue' => ':title (:project), határidő: :due',
+        'more' => '…és még :count feladat.',
+        'action' => 'Saját feladataim megnyitása',
+        'footer' => 'Ezt a levelet a Beállítások, Értesítések oldalon lehet kikapcsolni.',
+    ],
     'task_changes' => [
         'subject' => 'Változás a(z) „:project” projektben',
         'intro' => '{1} A(z) „:project” projektben a következő változás történt:|[2,*] A(z) „:project” projektben :count változás történt:',

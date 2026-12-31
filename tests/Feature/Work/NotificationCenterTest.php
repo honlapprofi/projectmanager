@@ -67,7 +67,7 @@ it('sends no mail about muted categories, only about the rest', function (): voi
 
     $this->actingAs($staff)->put(route('notification-preferences.update'), ['enabled' => ['comment', 'task']])
         ->assertSessionHasNoErrors();
-    expect($staff->fresh()->muted_mails)->toEqualCanonicalizing(['mention', 'approval', 'status', 'retainer']);
+    expect($staff->fresh()->muted_mails)->toEqualCanonicalizing(['mention', 'approval', 'status', 'deadline', 'retainer']);
 
     $this->actingAs($admin)->patch(route('tasks.move', $task), moveToOther($task));
     Notification::assertNotSentTo($staff, TaskChangesDigest::class);

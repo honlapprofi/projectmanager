@@ -890,6 +890,7 @@ export const hu = {
             approval: 'Jóváhagyások',
             status: 'Státuszváltások',
             task: 'Feladatok változásai',
+            deadline: 'Határidő-emlékeztető',
             retainer: 'Karbantartási keretek',
         },
         category_hints: {
@@ -898,6 +899,8 @@ export const hu = {
             approval: 'Jóváhagyás kérése, elfogadás vagy javításkérés.',
             status: 'Egy feladatod másik oszlopba kerül.',
             task: 'Új vagy törölt feladat, új felelős, határidő, prioritás vagy cím.',
+            deadline:
+                'Reggelente egy levél a lejárt, a mai és a holnapi feladataidról. Ha nincs ilyen, nem küldünk semmit.',
             retainer: 'Egy keret eléri a figyelmeztetési szintet vagy elfogy.',
         },
     },

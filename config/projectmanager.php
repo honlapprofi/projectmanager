@@ -58,6 +58,15 @@ return [
     ],
 
     /*
+    | Reggeli hatarido-emlekezteto (helyi ido szerint). Ha a cron vagy a
+    | levelezes epp nem mukodik, a rendszer 3 oran at negyedorankent ujraprobalja.
+    */
+    'deadline_reminder' => [
+        'enabled' => (bool) env('DEADLINE_REMINDER_ENABLED', true),
+        'time' => env('DEADLINE_REMINDER_TIME', '07:00'),
+    ],
+
+    /*
     | Feladat-csatolmányok: a webrooton kívüli files/attachments mappában,
     | engedélyezett kiterjesztés-listával (a tartalom típusát is ellenőrizzük).
     */

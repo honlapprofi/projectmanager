@@ -16,6 +16,7 @@ enum NotificationCategory: string
     case Approval = 'approval';
     case Status = 'status';
     case Task = 'task';
+    case Deadline = 'deadline';
     case Retainer = 'retainer';
 
     /**
@@ -25,7 +26,7 @@ enum NotificationCategory: string
     {
         $categories = [self::Mention, self::Comment, self::Approval, self::Status, self::Task];
 
-        return $user->isClient() ? $categories : [...$categories, self::Retainer];
+        return $user->isClient() ? $categories : [...$categories, self::Deadline, self::Retainer];
     }
 
     /**

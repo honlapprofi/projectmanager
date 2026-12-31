@@ -299,6 +299,7 @@ export type NotificationCategory =
     | 'approval'
     | 'status'
     | 'task'
+    | 'deadline'
     | 'retainer';
 
 export type AppNotification = {

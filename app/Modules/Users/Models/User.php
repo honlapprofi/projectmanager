@@ -32,6 +32,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $is_active
  * @property bool $is_owner
  * @property array<array-key, mixed>|null $muted_mails
+ * @property CarbonImmutable|null $deadline_reminded_on
  * @property CarbonImmutable|null $last_login_at
  * @property string|null $last_login_ip
  * @property CarbonImmutable|null $two_factor_confirmed_at
@@ -72,6 +73,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'is_owner' => 'boolean',
             'muted_mails' => 'array',
+            'deadline_reminded_on' => 'immutable_date',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
