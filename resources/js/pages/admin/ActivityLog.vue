@@ -58,9 +58,13 @@ const groups = [
     'project',
     'task',
     'task_status',
+    'label',
+    'retainer',
     'template',
     'settings',
     'backup',
+    'notification',
+    'projects',
 ];
 
 function details(log: Log): string {

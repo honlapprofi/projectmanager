@@ -720,9 +720,12 @@ export const hu = {
             task: 'Feladatok',
             task_status: 'Feladatstátuszok',
             label: 'Címkék',
+            retainer: 'Karbantartási keretek',
             template: 'Sablonok',
             settings: 'Beállítások',
             backup: 'Mentések',
+            notification: 'Értesítő levelek',
+            projects: 'Projektek importja',
         },
         events: {
             activity: {
@@ -829,6 +832,12 @@ export const hu = {
                 drive_synced: 'Mentés feltöltve a Google Drive-ra',
                 attachments_restored:
                     'Csatolmányok visszatöltve a Google Drive-ról',
+            },
+            notification: {
+                task_changes_failed: 'Értesítő levél küldése sikertelen',
+            },
+            projects: {
+                imported: 'Projektek importálva',
             },
         },
     },
