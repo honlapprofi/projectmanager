@@ -9,6 +9,7 @@ import PageHeader from '@/components/app/PageHeader.vue';
 import Pagination from '@/components/app/Pagination.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useFreshOnReturn } from '@/composables/useFreshOnReturn';
 import { t } from '@/composables/useI18n';
 import {
     create as createProject,
@@ -33,6 +34,8 @@ const props = defineProps<{
     };
     can: { create: boolean };
 }>();
+
+useFreshOnReturn(['projects', 'workspaces']);
 
 const filters = reactive({ ...props.filters });
 let timer: ReturnType<typeof setTimeout> | undefined;

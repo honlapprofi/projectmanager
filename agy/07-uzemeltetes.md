@@ -88,6 +88,7 @@ php artisan up
 
 - Napló: `files/logs/laravel-DÁTUM.log`
 - 403 minden oldalon: a Document Root vagy a gyökér `.htaccess` hibás.
+- 503 csak teljes oldalfrissítéskor: túl hosszú válaszfejléc. A Vite `Link` előtöltési fejléce ezért ki van kapcsolva (`bootstrap/app.php`), a `ResponseHeaderSizeTest` figyeli a méretet.
 - 500 telepítés után: a `storage`, `bootstrap/cache`, `files` jogosultsága, majd `php artisan optimize`.
 - Nem megy ki levél: Admin, Levelezés, tesztlevél. A hibaüzenet ott látszik.
 - Valaki nem tud belépni: `php artisan app:reset-password email`, túl sok próbálkozásnál `php artisan cache:clear`.

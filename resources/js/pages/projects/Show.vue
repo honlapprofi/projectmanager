@@ -42,6 +42,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { formatDate } from '@/composables/useFormat';
+import { useFreshOnReturn } from '@/composables/useFreshOnReturn';
 import { t } from '@/composables/useI18n';
 import {
     archive as archiveProject,
@@ -93,6 +94,16 @@ const props = defineProps<{
     filters: Filters;
     retainer: RetainerStatus | null;
 }>();
+
+// Masik lapon tortent valtozas (pl. visszaallitas a Lomtarbol) is latszodjon.
+useFreshOnReturn([
+    'project',
+    'tasks',
+    'items',
+    'timeline',
+    'statuses',
+    'retainer',
+]);
 
 const filters = reactive<Filters>({ ...props.filters });
 const createOpen = ref(false);

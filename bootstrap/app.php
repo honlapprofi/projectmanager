@@ -13,7 +13,6 @@ use App\Modules\Notifications\Middleware\FlushTaskChangeDigests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -40,7 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ThrottleAuthEndpoints::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
-            AddLinkHeadersForPreloadedAssets::class,
+            // AddLinkHeadersForPreloadedAssets szandekosan nincs itt: a Link fejlec a projekt
+            // oldalon 8 KB fole nott, amire a LiteSpeed 503-at ad. A HTML-ben ott az elotoltes.
             // Esedékes e-mail értesítők a válasz után (cron nélkül is).
             FlushTaskChangeDigests::class,
         ]);

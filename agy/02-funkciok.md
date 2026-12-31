@@ -114,6 +114,7 @@ Nyitott feladatok csoportosítva: lejárt, ma, ezen a héten (vasárnapig), kés
 
 - Törölt projektek, feladatok, munkaterek és felhasználók, visszaállítással. A projekttel vagy szülővel együtt törölt feladatok azzal együtt jönnek vissza.
 - A munkatárs csak azokat a feladatokat látja, amelyeket törölni is tudna. Véglegesen csak admin törölhet, felhasználót senki. A visszaállított felhasználó felfüggesztve tér vissza.
+- A projekt oldala és a projektlista magától frissül, amikor visszatérsz a böngészőlapjára vagy a Vissza gombbal lépsz rá, így a másik lapon visszaállított elem azonnal látszik.
 
 ## Sablonok
 
