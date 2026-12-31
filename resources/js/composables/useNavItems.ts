@@ -15,6 +15,7 @@ import {
     Search,
     Settings,
     Shapes,
+    Tags,
     Trash2,
     Users,
 } from '@lucide/vue';
@@ -23,6 +24,7 @@ import { t } from '@/composables/useI18n';
 import { calendar, dashboard, search } from '@/routes';
 import { index as activityIndex } from '@/routes/admin/activity';
 import { index as backupsIndex } from '@/routes/admin/backups';
+import { index as labelsIndex } from '@/routes/admin/labels';
 import { index as retainersIndex } from '@/routes/admin/retainers';
 import { edit as mailSettings } from '@/routes/admin/settings/mail';
 import { index as statusesIndex } from '@/routes/admin/task-statuses';
@@ -79,6 +81,11 @@ export function useNavItems() {
                       title: t('nav.task_statuses'),
                       href: statusesIndex(),
                       icon: ListChecks,
+                  },
+                  {
+                      title: t('nav.labels'),
+                      href: labelsIndex(),
+                      icon: Tags,
                   },
                   {
                       title: t('nav.retainers'),

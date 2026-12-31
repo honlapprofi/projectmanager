@@ -11,6 +11,7 @@ use App\Modules\BugReports\Controllers\BugReportController;
 use App\Modules\Calendar\Controllers\CalendarController;
 use App\Modules\Comments\Controllers\CommentController;
 use App\Modules\Dashboard\Controllers\DashboardController;
+use App\Modules\Labels\Controllers\LabelController;
 use App\Modules\Notifications\Controllers\NotificationController;
 use App\Modules\Projects\Controllers\ProjectColumnController;
 use App\Modules\Projects\Controllers\ProjectController;
@@ -159,6 +160,9 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
         Route::resource('task-statuses', TaskStatusController::class)
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['task-statuses' => 'taskStatus']);
+
+        // Feladatcimkek
+        Route::resource('labels', LabelController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // Karbantartasi keretek
         Route::resource('retainers', RetainerController::class)->only(['index', 'store', 'update', 'destroy']);

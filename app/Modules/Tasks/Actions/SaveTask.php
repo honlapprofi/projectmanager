@@ -25,7 +25,7 @@ final readonly class SaveTask
     ) {}
 
     /**
-     * @param  array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null, owner_id?: int, source?: string}  $data
+     * @param  array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, label_ids?: list<int>, parent_id?: int|null, template_id?: int|null, owner_id?: int, source?: string}  $data
      */
     public function handle(User $actor, Project $project, array $data, ?Task $task = null): Task
     {
@@ -35,7 +35,7 @@ final readonly class SaveTask
             $before = $isNew ? null : $this->notifier->snapshot($task);
 
             $attributes = $data;
-            unset($attributes['assignee_ids'], $attributes['template_id']);
+            unset($attributes['assignee_ids'], $attributes['label_ids'], $attributes['template_id']);
 
             // Alfeladat nem ismétlődhet.
             if (($attributes['parent_id'] ?? $task->parent_id) !== null) {
@@ -59,6 +59,11 @@ final readonly class SaveTask
             }
 
             $task->assignees()->syncWithPivotValues($data['assignee_ids'] ?? [], ['assigned_by' => $actor->id]);
+
+            // Ha a hivo nem kuld cimkeket, a meglevok maradnak.
+            if (isset($data['label_ids']) && array_filter($task->labels()->sync($data['label_ids'])) !== []) {
+                $changes[] = 'labels';
+            }
 
             if ($isNew && ($data['template_id'] ?? null) !== null) {
                 $this->createTemplateSubtasks($task, (int) $data['template_id']);

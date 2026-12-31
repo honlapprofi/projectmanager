@@ -6,6 +6,7 @@ import DueDate from '@/components/app/DueDate.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import ClientReportBadge from '@/components/tasks/ClientReportBadge.vue';
+import LabelBadges from '@/components/tasks/LabelBadges.vue';
 import { t } from '@/composables/useI18n';
 import { show as showTask } from '@/routes/tasks';
 import type { Task } from '@/types';
@@ -31,6 +32,7 @@ defineProps<{ task: Task; draggable?: boolean }>();
         >
         <div class="mt-2 flex flex-wrap items-center gap-2">
             <PriorityBadge :priority="task.priority" />
+            <LabelBadges :labels="task.labels" />
             <ClientReportBadge v-if="task.is_client_report" />
             <ApprovalBadge
                 v-if="task.approval_state"

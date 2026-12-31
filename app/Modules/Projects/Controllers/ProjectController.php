@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Projects\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Labels\Models\Label;
 use App\Modules\Projects\Actions\DeleteProject;
 use App\Modules\Projects\Actions\SaveProject;
 use App\Modules\Projects\Actions\SetProjectArchived;
@@ -119,7 +120,7 @@ final class ProjectController extends Controller
         if ($view === 'list') {
             $tasks = $taskFilters
                 ->apply($base, $filters, $user)
-                ->with(['status', 'assignees'])
+                ->with(['status', 'assignees', 'labels'])
                 ->withCount(['subtasks', ...$waiting])
                 ->paginate(50)
                 ->withQueryString();
@@ -143,7 +144,7 @@ final class ProjectController extends Controller
                     ->whereRaw('COALESCE(tasks.due_date, tasks.start_date) >= ?', [$from]);
             }
 
-            $collection = $query->with(['status', 'assignees'])->withCount(['subtasks', ...$waiting])->limit(500)->get();
+            $collection = $query->with(['status', 'assignees', 'labels'])->withCount(['subtasks', ...$waiting])->limit(500)->get();
             $collection->each->setRelation('project', $project);
             $items = TaskResource::collection($collection)->resolve();
         }
@@ -158,6 +159,7 @@ final class ProjectController extends Controller
             'canReportBug' => $user->can('reportBug', $project),
             'statuses' => TaskStatusResource::listFor($project, $request),
             'priorities' => TaskPriority::options(),
+            'labels' => Label::options($user),
             'templates' => TaskTemplate::options($user),
             'filters' => $filters,
             // Munkaidot ugyfel nem lat.

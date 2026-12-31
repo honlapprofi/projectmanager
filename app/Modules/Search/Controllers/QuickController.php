@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Search\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Labels\Models\Label;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Search\Services\SearchService;
 use App\Modules\Tasks\Enums\TaskPriority;
@@ -64,6 +65,7 @@ final class QuickController extends Controller
             'members' => UserSummaryResource::collection($project->members)->resolve($request),
             'statuses' => TaskStatusResource::listFor($project, $request),
             'priorities' => TaskPriority::options(),
+            'labels' => Label::options($user),
             'templates' => TaskTemplate::options($user),
         ]);
     }

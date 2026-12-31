@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tasks\Resources;
 
+use App\Modules\Labels\Models\Label;
 use App\Modules\Projects\Resources\ProjectResource;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\Users\Models\User;
@@ -47,6 +48,11 @@ final class TaskResource extends JsonResource
             'approval_label' => $this->approval_state?->label(),
             'position' => $this->position,
             'assignees' => $this->whenLoaded('assignees', fn () => UserSummaryResource::collection($this->assignees)->resolve($request)),
+            // A cimkek belsok, ugyfel nem kapja meg oket.
+            'labels' => $this->when(
+                $this->relationLoaded('labels') && $viewer instanceof User && ! $viewer->isClient(),
+                fn (): array => $this->labels->sortBy('name')->map(static fn (Label $label): array => $label->summary())->values()->all(),
+            ),
             'creator' => $this->whenLoaded('creator', fn () => $this->creator !== null ? UserSummaryResource::make($this->creator)->resolve($request) : null),
             'editor' => $this->whenLoaded('editor', fn () => $this->editor !== null ? UserSummaryResource::make($this->editor)->resolve($request) : null),
             // Hany nyitott feladatra var meg.

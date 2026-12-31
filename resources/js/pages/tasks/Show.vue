@@ -19,6 +19,7 @@ import AttachmentList from '@/components/tasks/AttachmentList.vue';
 import ClientReportBadge from '@/components/tasks/ClientReportBadge.vue';
 import CommentThread from '@/components/tasks/CommentThread.vue';
 import DependencyPanel from '@/components/tasks/DependencyPanel.vue';
+import LabelBadges from '@/components/tasks/LabelBadges.vue';
 import TaskApprovalPanel from '@/components/tasks/TaskApprovalPanel.vue';
 import TimeTracker from '@/components/tasks/TimeTracker.vue';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ import type {
     TaskAttachment,
     TaskComment,
     TaskDependencies,
+    TaskLabel,
     TaskStatus,
     TaskTime,
     UserSummary,
@@ -55,6 +57,7 @@ const props = defineProps<{
     members: UserSummary[];
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
+    labels: TaskLabel[];
     activity: {
         id: number;
         event: string;
@@ -329,6 +332,14 @@ function changeStatus(statusId: number): void {
                         </dt>
                         <dd><PriorityBadge :priority="task.priority" /></dd>
                     </div>
+                    <div v-if="task.labels?.length" class="grid gap-1.5">
+                        <dt class="text-muted-foreground">
+                            {{ t('fields.labels') }}
+                        </dt>
+                        <dd class="flex flex-wrap gap-1.5">
+                            <LabelBadges :labels="task.labels" />
+                        </dd>
+                    </div>
                     <div v-if="task.recurrence" class="grid gap-1.5">
                         <dt class="text-muted-foreground">
                             {{ t('tasks.recurrence.label') }}
@@ -429,6 +440,7 @@ function changeStatus(statusId: number): void {
             :statuses="statuses"
             :priorities="priorities"
             :members="members"
+            :labels="labels"
         />
         <TaskFormDialog
             v-model:open="subtaskOpen"
@@ -437,6 +449,7 @@ function changeStatus(statusId: number): void {
             :statuses="statuses"
             :priorities="priorities"
             :members="members"
+            :labels="labels"
         />
     </template>
 </template>

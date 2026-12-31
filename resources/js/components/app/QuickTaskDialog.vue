@@ -13,6 +13,7 @@ import {
 import type {
     Option,
     Priority,
+    TaskLabel,
     TaskStatus,
     TemplateOption,
     UserSummary,
@@ -28,6 +29,7 @@ type TaskOptions = {
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
     templates: TemplateOption[];
+    labels: TaskLabel[];
 };
 
 const STORAGE_KEY = 'pm.quick_task_project';
@@ -39,6 +41,7 @@ const options = ref<TaskOptions>({
     statuses: [],
     priorities: [],
     templates: [],
+    labels: [],
 });
 
 const ready = computed(
@@ -99,6 +102,7 @@ watch(projectId, async (id) => {
         :priorities="options.priorities"
         :members="options.members"
         :templates="options.templates"
+        :labels="options.labels"
     >
         <template #before>
             <div class="grid gap-2">

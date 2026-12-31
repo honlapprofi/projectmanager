@@ -18,6 +18,7 @@ export const hu = {
         projects: 'Projektek',
         users: 'Felhasználók',
         task_statuses: 'Feladatstátuszok',
+        labels: 'Címkék',
         retainers: 'Karbantartási keretek',
         mail_settings: 'Levelezés (SMTP)',
         backups: 'Biztonsági mentések',
@@ -58,6 +59,7 @@ export const hu = {
         from_address: 'Feladó e-mail-címe',
         from_name: 'Feladó neve',
         host: 'Szerver (host)',
+        labels: 'Címkék',
         name: 'Név',
         new_password: 'Új jelszó',
         owner: 'Felelős vezető',
@@ -446,6 +448,7 @@ export const hu = {
             all_statuses: 'Minden státusz',
             all_priorities: 'Minden prioritás',
             all_assignees: 'Minden felelős',
+            all_labels: 'Minden címke',
             mine: 'Csak az enyéim',
             any_due: 'Bármilyen határidő',
             overdue: 'Lejárt',
@@ -466,6 +469,22 @@ export const hu = {
             asc: 'Növekvő',
             desc: 'Csökkenő',
         },
+    },
+    labels: {
+        title: 'Címkék',
+        description:
+            'Színes címkék a feladatokhoz, minden projektben ugyanazok. Az ügyfelek nem látják őket.',
+        create: 'Új címke',
+        edit: 'Címke szerkesztése',
+        form_description: 'A név és a szín minden projektben megjelenik.',
+        name_placeholder: 'pl. hiba, tartalom, sürgős',
+        tasks_count: ':count feladat',
+        empty: 'Még nincs címke',
+        empty_hint:
+            'Hozz létre néhányat, például: hiba, tartalom, sürgős. Utána a feladatok űrlapján választhatók, és a projekt oldalán szűrni is lehet rájuk.',
+        delete_title: '„:name” címke törlése',
+        delete_description:
+            'A címke lekerül minden feladatról. A feladatok megmaradnak.',
     },
     statuses: {
         title: 'Feladatstátuszok',
@@ -629,6 +648,7 @@ export const hu = {
             project: 'Projektek',
             task: 'Feladatok',
             task_status: 'Feladatstátuszok',
+            label: 'Címkék',
             template: 'Sablonok',
             settings: 'Beállítások',
             backup: 'Mentések',
@@ -712,6 +732,11 @@ export const hu = {
                 updated: 'Státusz módosítva',
                 deleted: 'Státusz törölve',
                 approval_targets_updated: 'Jóváhagyási oszlopok módosítva',
+            },
+            label: {
+                created: 'Címke létrehozva',
+                updated: 'Címke módosítva',
+                deleted: 'Címke törölve',
             },
             settings: {
                 mail_updated: 'SMTP beállítások módosítva',

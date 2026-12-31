@@ -31,6 +31,7 @@ import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
 import TaskBoard from '@/components/tasks/TaskBoard.vue';
 import ClientReportBadge from '@/components/tasks/ClientReportBadge.vue';
+import LabelBadges from '@/components/tasks/LabelBadges.vue';
 import TaskCalendar from '@/components/tasks/TaskCalendar.vue';
 import TaskTimeline from '@/components/tasks/TaskTimeline.vue';
 import { Button } from '@/components/ui/button';
@@ -63,6 +64,7 @@ import type {
     Project,
     RetainerStatus,
     Task,
+    TaskLabel,
     TaskStatus,
     Timeline,
 } from '@/types';
@@ -73,6 +75,7 @@ type Filters = {
     priority: string | null;
     assignee: string | null;
     due: string | null;
+    label: number | null;
     sort: string;
     direction: string;
     completed: boolean;
@@ -90,6 +93,7 @@ const props = defineProps<{
     canReportBug: boolean;
     statuses: TaskStatus[];
     priorities: Option<Priority>[];
+    labels: TaskLabel[];
     templates: TemplateOption[];
     filters: Filters;
     retainer: RetainerStatus | null;
@@ -128,6 +132,7 @@ function visit(view: View, month?: string): void {
                 priority: filters.priority || undefined,
                 assignee: filters.assignee || undefined,
                 due: filters.due || undefined,
+                label: filters.label || undefined,
             },
         }).url,
         {},
@@ -148,6 +153,7 @@ watch(filters, () => {
                     priority: filters.priority || undefined,
                     assignee: filters.assignee || undefined,
                     due: filters.due || undefined,
+                    label: filters.label || undefined,
                     sort:
                         filters.sort !== 'position' ? filters.sort : undefined,
                     direction:
@@ -182,9 +188,22 @@ const hasFilters = computed(() =>
         filters.status ||
         filters.priority ||
         filters.assignee ||
-        filters.due,
+        filters.due ||
+        filters.label,
     ),
 );
+
+/** A szurok szama nezetenkent mas, es cimke nelkul az a valaszto elmarad. */
+const filterColumns = computed(() => {
+    const count =
+        3 + (props.view === 'list' ? 1 : 0) + (props.labels.length ? 1 : 0);
+
+    return {
+        3: 'lg:grid-cols-[1fr_repeat(3,minmax(0,10rem))]',
+        4: 'lg:grid-cols-[1fr_repeat(4,minmax(0,10rem))]',
+        5: 'lg:grid-cols-[1fr_repeat(5,minmax(0,9rem))]',
+    }[count];
+});
 
 function resetFilters(): void {
     Object.assign(filters, {
@@ -193,6 +212,7 @@ function resetFilters(): void {
         priority: null,
         assignee: null,
         due: null,
+        label: null,
     });
 }
 </script>
@@ -378,14 +398,7 @@ function resetFilters(): void {
                     {{ t(`tasks.views.${option.value}`) }}
                 </button>
             </div>
-            <div
-                class="grid gap-2 sm:grid-cols-2"
-                :class="
-                    view === 'list'
-                        ? 'lg:grid-cols-[1fr_repeat(4,minmax(0,10rem))]'
-                        : 'lg:grid-cols-[1fr_repeat(3,minmax(0,10rem))]'
-                "
-            >
+            <div class="grid gap-2 sm:grid-cols-2" :class="filterColumns">
                 <div class="relative sm:col-span-2 lg:col-span-1">
                     <Search
                         class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -455,6 +468,18 @@ function resetFilters(): void {
                     <option value="today">{{ t('tasks.filter.today') }}</option>
                     <option value="week">{{ t('tasks.filter.week') }}</option>
                     <option value="none">{{ t('tasks.filter.no_due') }}</option>
+                </NativeSelect>
+                <NativeSelect
+                    v-if="labels.length"
+                    v-model="filters.label"
+                    :aria-label="t('fields.labels')"
+                >
+                    <option :value="null">
+                        {{ t('tasks.filter.all_labels') }}
+                    </option>
+                    <option v-for="l in labels" :key="l.id" :value="l.id">
+                        {{ l.name }}
+                    </option>
                 </NativeSelect>
             </div>
             <div
@@ -600,6 +625,11 @@ function resetFilters(): void {
                                     :label="task.approval_label"
                                     class="mt-1 ml-1"
                                 />
+                                <span
+                                    v-if="task.labels?.length"
+                                    class="mt-1 flex flex-wrap gap-1"
+                                    ><LabelBadges :labels="task.labels"
+                                /></span>
                             </td>
                             <td class="px-4 py-2.5">
                                 <NativeSelect
@@ -685,6 +715,7 @@ function resetFilters(): void {
                                 {{ task.status?.name }}
                             </span>
                             <PriorityBadge :priority="task.priority" />
+                            <LabelBadges :labels="task.labels" />
                             <ApprovalBadge
                                 v-if="task.approval_state"
                                 :state="task.approval_state"
@@ -740,5 +771,6 @@ function resetFilters(): void {
         :priorities="priorities"
         :members="members"
         :templates="templates"
+        :labels="labels"
     />
 </template>

@@ -11,6 +11,7 @@ use App\Modules\Attachments\Requests\AttachmentRequest;
 use App\Modules\Attachments\Resources\AttachmentResource;
 use App\Modules\Comments\Models\TaskComment;
 use App\Modules\Comments\Resources\CommentResource;
+use App\Modules\Labels\Models\Label;
 use App\Modules\Notifications\Services\NotificationCenter;
 use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Actions\ChangeTaskStatus;
@@ -41,7 +42,7 @@ final class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null} $data */
+        /** @var array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, label_ids?: list<int>, parent_id?: int|null, template_id?: int|null} $data */
         $data = $request->validated();
 
         $save->handle($user, $project, $data);
@@ -53,7 +54,7 @@ final class TaskController extends Controller
 
     public function show(Request $request, Task $task, TimeTracker $tracker, NotificationCenter $notifications, TaskDependencies $dependencies): Response
     {
-        $task->load(['project.workspace', 'project.members', 'status', 'assignees', 'creator', 'editor', 'parent']);
+        $task->load(['project.workspace', 'project.members', 'status', 'assignees', 'labels', 'creator', 'editor', 'parent']);
         $this->authorize('view', $task);
 
         /** @var User $user */
@@ -111,6 +112,7 @@ final class TaskController extends Controller
             'members' => UserSummaryResource::collection($task->project->members)->resolve(),
             'statuses' => TaskStatusResource::listFor($task->project, $request),
             'priorities' => TaskPriority::options(),
+            'labels' => Label::options($user),
             'activity' => $activity,
             'comments' => CommentResource::collection($comments)->resolve(),
             'can_comment' => $user->can('create', [TaskComment::class, $task]),
@@ -132,7 +134,7 @@ final class TaskController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        /** @var array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, parent_id?: int|null, template_id?: int|null} $data */
+        /** @var array{title: string, description?: string|null, status_id: int, priority: string, recurrence?: string|null, start_date?: string|null, due_date?: string|null, assignee_ids?: list<int>, label_ids?: list<int>, parent_id?: int|null, template_id?: int|null} $data */
         $data = $request->validated();
 
         $save->handle($user, $task->project, $data, $task);

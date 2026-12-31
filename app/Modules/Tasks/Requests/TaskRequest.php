@@ -34,6 +34,8 @@ final class TaskRequest extends FormRequest
         $this->merge([
             'title' => trim($this->string('title')->toString()),
             'assignee_ids' => Cast::idList($this->input('assignee_ids', [])),
+            // Csak akkor nyulunk a cimkekhez, ha az urlap kuldte oket.
+            ...($this->has('label_ids') ? ['label_ids' => Cast::idList($this->input('label_ids'))] : []),
         ]);
     }
 
@@ -61,6 +63,8 @@ final class TaskRequest extends FormRequest
                 'integer',
                 Rule::exists('project_user', 'user_id')->where('project_id', $project->id),
             ],
+            'label_ids' => ['sometimes', 'array', 'max:20'],
+            'label_ids.*' => ['integer', Rule::exists('labels', 'id')],
             // A szülő ugyanabban a projektben lévő főfeladat legyen (egyszintű
             // alfeladatok), és nem lehet maga a feladat: így nem jöhet létre
             // körkörös szülő-gyerek hivatkozás.

@@ -6,6 +6,7 @@ import InputError from '@/components/InputError.vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import TextArea from '@/components/app/TextArea.vue';
 import UserPicker from '@/components/app/UserPicker.vue';
+import LabelPicker from '@/components/tasks/LabelPicker.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -26,6 +27,7 @@ import type {
     Priority,
     Recurrence,
     Task,
+    TaskLabel,
     TaskStatus,
     TemplateOption,
     UserSummary,
@@ -42,6 +44,7 @@ const props = defineProps<{
     priorities: Option<Priority>[];
     members: UserSummary[];
     templates?: TemplateOption[];
+    labels?: TaskLabel[];
 }>();
 
 const open = defineModel<boolean>('open', { required: true });
@@ -59,6 +62,7 @@ function initialData() {
         start_date: props.task?.start_date ?? '',
         due_date: props.task?.due_date ?? '',
         assignee_ids: props.task?.assignees?.map((u) => u.id) ?? [],
+        label_ids: props.task?.labels?.map((l) => l.id) ?? [],
         parent_id: props.task?.parent_id ?? props.parentId ?? null,
         recurrence: (props.task?.recurrence ?? null) as Recurrence | null,
         template_id: null as number | null,
@@ -308,6 +312,14 @@ function submit(): void {
                     }}</span>
                     <UserPicker v-model="form.assignee_ids" :users="members" />
                     <InputError :message="form.errors.assignee_ids" />
+                </div>
+
+                <div v-if="labels?.length" class="grid gap-2">
+                    <span class="text-sm font-medium">{{
+                        t('fields.labels')
+                    }}</span>
+                    <LabelPicker v-model="form.label_ids" :labels="labels" />
+                    <InputError :message="form.errors.label_ids" />
                 </div>
 
                 <DialogFooter class="gap-2">

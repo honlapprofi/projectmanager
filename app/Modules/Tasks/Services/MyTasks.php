@@ -31,7 +31,7 @@ final readonly class MyTasks
         $weekEnd = $now->endOfWeek(CarbonInterface::SUNDAY)->toDateString();
 
         $tasks = $this->query($user)
-            ->with(['status', 'project', 'assignees'])
+            ->with(['status', 'project', 'assignees', 'labels'])
             ->orderByRaw('due_date IS NULL')
             ->orderBy('due_date')
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END")

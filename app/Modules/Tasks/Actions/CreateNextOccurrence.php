@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Ismétlődő feladat befejezésekor létrehozza a következő előfordulást
- * (eltolt dátumokkal, ugyanazokkal a felelősökkel, alapállapotban).
+ * (eltolt dátumokkal, ugyanazokkal a felelősökkel és címkékkel, alapállapotban).
  * Feladatonként legfeljebb egyszer: újranyitás és ismételt befejezés
  * után sem keletkezik másodpéldány.
  */
@@ -59,6 +59,7 @@ final readonly class CreateNextOccurrence
                 $assignees[Cast::int($row->user_id)] = ['assigned_by' => $row->assigned_by];
             }
             $next->assignees()->sync($assignees);
+            $next->labels()->sync($locked->labels()->pluck('labels.id')->all());
 
             $locked->recurred_task_id = $next->id;
             $locked->saveQuietly();

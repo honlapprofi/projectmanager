@@ -71,6 +71,8 @@ export type TaskStatus = {
     tasks_count?: number;
 };
 
+export type TaskLabel = { id: number; name: string; color: string };
+
 export type Task = {
     id: number;
     project_id: number;
@@ -95,6 +97,8 @@ export type Task = {
     approval_label: string | null;
     position: number;
     assignees?: UserSummary[];
+    /** Csak a csapat kapja meg, ugyfel nem. */
+    labels?: TaskLabel[];
     creator?: UserSummary | null;
     editor?: UserSummary | null;
     subtasks_count?: number;

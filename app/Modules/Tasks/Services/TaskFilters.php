@@ -66,7 +66,7 @@ final readonly class TaskFilters
     }
 
     /**
-     * @return array{search: string, status: int|null, priority: string|null, assignee: string|null, due: string|null, sort: string, direction: string, completed: bool}
+     * @return array{search: string, status: int|null, priority: string|null, assignee: string|null, due: string|null, label: int|null, sort: string, direction: string, completed: bool}
      */
     public function fromRequest(Request $request): array
     {
@@ -81,6 +81,8 @@ final readonly class TaskFilters
             'priority' => TaskPriority::tryFrom($request->string('priority')->toString())?->value,
             'assignee' => ($assignee === 'me' || ctype_digit($assignee)) ? $assignee : null,
             'due' => in_array($due, ['overdue', 'today', 'week', 'none'], true) ? $due : null,
+            // Ugyfel nem lat cimket, ezert szurni sem tud ra.
+            'label' => $request->user()?->isClient() ? null : ($request->integer('label') ?: null),
             'sort' => in_array($sort, self::SORTS, true) ? $sort : 'position',
             'direction' => $direction === 'desc' ? 'desc' : 'asc',
             'completed' => $request->boolean('completed', true),
@@ -89,7 +91,7 @@ final readonly class TaskFilters
 
     /**
      * @param  Builder<Task>  $query
-     * @param  array{search: string, status: int|null, priority: string|null, assignee: string|null, due: string|null, sort: string, direction: string, completed: bool}  $filters
+     * @param  array{search: string, status: int|null, priority: string|null, assignee: string|null, due: string|null, label: int|null, sort: string, direction: string, completed: bool}  $filters
      * @return Builder<Task>
      */
     public function apply(Builder $query, array $filters, User $viewer): Builder
@@ -105,6 +107,7 @@ final readonly class TaskFilters
                 $userId = $filters['assignee'] === 'me' ? $viewer->id : (int) $filters['assignee'];
                 $q->whereHas('assignees', static fn (Builder $u) => $u->whereKey($userId));
             })
+            ->when($filters['label'] !== null, static fn (Builder $q) => $q->whereHas('labels', static fn (Builder $l) => $l->whereKey($filters['label'])))
             ->when($filters['due'] !== null, static function (Builder $q) use ($filters, $today): void {
                 match ($filters['due']) {
                     'overdue' => $q->whereNull('tasks.completed_at')->where('tasks.due_date', '<', $today),

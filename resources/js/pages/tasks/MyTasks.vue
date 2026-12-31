@@ -8,6 +8,7 @@ import NativeSelect from '@/components/app/NativeSelect.vue';
 import PageHeader from '@/components/app/PageHeader.vue';
 import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
+import LabelBadges from '@/components/tasks/LabelBadges.vue';
 import { t } from '@/composables/useI18n';
 import { show as showProject } from '@/routes/projects';
 import {
@@ -149,6 +150,7 @@ const tone: Record<GroupKey, string> = {
                                 >{{ task.project.name }}</Link
                             >
                         </div>
+                        <LabelBadges :labels="task.labels" />
                         <ApprovalBadge
                             v-if="task.approval_state"
                             :state="task.approval_state"

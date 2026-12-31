@@ -96,6 +96,8 @@ return [
         'member_ids.*' => 'tag',
         'assignee_ids' => 'felelősök',
         'assignee_ids.*' => 'felelős',
+        'label_ids' => 'címkék',
+        'label_ids.*' => 'címke',
         'status_id' => 'állapot',
         'priority' => 'prioritás',
         'start_date' => 'kezdési dátum',
