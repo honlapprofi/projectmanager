@@ -6,17 +6,15 @@ A `feladat.txt` négy fázisából ezek nem készültek el:
 
 | Funkció                | Fázis | Állapot                                                                                         |
 | ---------------------- | ----- | ----------------------------------------------------------------------------------------------- |
-| Feladatcímkék          | 3     | Tábla és modell kész, felület, útvonal és szűrés nincs                                          |
 | Kikapcsolható riportok | 4     | Nincs. Az időmérés adatai megvannak hozzá, összesítő nincs                                      |
 | Automatizmusok         | 4     | Általános szabálymotor nincs. Fix automatizmus az ismétlődés és a jóváhagyás utáni oszlopváltás |
 
 ## Félkész vagy hiányzó részek
 
 - **Hozzászólás szerkesztése**: nincs, csak törlés.
-- **Határidő-emlékeztető**: nincs.
 - **Google Drive mentés**: valódi Google fiókkal még nem volt kipróbálva, a tesztek szimulált Google válaszokkal futnak. Sikertelen feltöltésről nem megy értesítés, a hiba a Biztonsági mentések oldalon látszik.
 - **Karbantartási keret**: a fel nem használt idő nem vihető át, díjszámítás és ügyfélnek szóló kimutatás nincs.
-- **Export és import**: a projekt sablonok, a jóváhagyási állapot és a saját kódok nem mennek át.
+- **Export és import**: a címkék, a projekt sablonok, a jóváhagyási állapot és a saját kódok nem mennek át.
 
 ## Talált eltérések a kód és a leírás között
 

@@ -6,7 +6,24 @@ A jogosultságok részletesen: [03-jogosultsagok.md](03-jogosultsagok.md).
 
 - Négy szám: aktív projektek, nyitott, lejárt és a következő 7 napban esedékes feladatok.
 - Közelgő határidők (10), legutóbb módosított feladatok (8), aktív projektek haladással (8).
-- Munkatársnál és adminnál a hozzá rendelt feladatokból számol, ügyfélnél a látható projektek összes feladatából.
+- A bejelentkezett csapattaghoz rendelt feladatokból számol.
+
+### Ügyfél kezdőlap
+
+Az ügyfél ugyanezen a címen saját oldalt kap (`ClientHome`):
+
+- **Rád vár**: a döntésére váró jóváhagyások, legfelül, egy gombbal.
+- **Ezen dolgozunk**: nyitott főfeladatok (10), elöl az, amin már folyik a munka. A döntésére váró itt nem szerepel még egyszer.
+- **Elkészült az elmúlt 30 napban** (10), és a projektjei haladása.
+- Csak cím, projekt, státusz és dátum megy ki. Felelős, munkaidő, címke és leírás nem.
+
+## Heti terheltség (`/workload`)
+
+- Csapattagonként az adott hét (hétfőtől vasárnapig, budapesti idő) nyitott feladatai naponta, a határidő napja szerint. Lapozható hetenként, a sor lenyitva a feladatokat mutatja.
+- Külön szám: a korábbról lejárt (csak az aktuális héten), a már elkezdett, de később lejáró, és a héten esedékesekből már kész.
+- A felelős nélküli feladatok külön sorban vannak. Több felelősnél a feladat mindenkinél számít.
+- Darabszámot mutat, nem órát, mert a feladatokon nincs időbecslés. A határidő nélküli feladat nem látszik.
+- Az admin mindenkit lát, a munkatárs a saját projektjeinek tagjait és feladatait.
 
 ## Munkaterek (`/workspaces`)
 
@@ -27,8 +44,14 @@ A jogosultságok részletesen: [03-jogosultsagok.md](03-jogosultsagok.md).
 - **Naptár**: havi nézet. A kezdéssel és határidővel is rendelkező feladat több napon átmenő csík a státusza színével, a többi egynapos. Mobilon időrendi lista.
 - **Lista**: lapozható (50), státusz szerint is szűrhető, rendezhető, a kész feladatok elrejthetők.
 - **Idővonal**: a feladatok sávjai naponként vagy hetenként, a függőségek nyilakkal. Lásd lent.
-- Közös szűrők: cím, prioritás, felelős (vagy csak az enyéim), határidő (lejárt, ma, 7 napon belül, nincs).
+- Közös szűrők: cím, prioritás, felelős (vagy csak az enyéim), határidő (lejárt, ma, 7 napon belül, nincs), címke.
 - A Tábla és a Naptár legfeljebb 500 főfeladatot tölt be.
+
+### Tömeges műveletek
+
+- A Lista nézetben kijelölt feladatok (egyszerre legfeljebb 100) státusza, felelőse és határideje egyszerre módosítható. A felelős lecserélhető, hozzáadható vagy levehető.
+- Csak a „Módosítás” gombra történik bármi, és ha egy feladat nem módosítható, egyik sem változik.
+- A címzettek feladatonkénti levél helyett egy összesítőt kapnak.
 
 ### Projektenkénti oszlopok
 
@@ -43,6 +66,12 @@ A jogosultságok részletesen: [03-jogosultsagok.md](03-jogosultsagok.md).
 - Részfeladatok egy szinten, részfeladatnak nem lehet részfeladata.
 - „Lezáró” státuszba kerülve a feladat kész, onnan kivéve újra nyitott.
 - A feladatoldalon: szülő, részfeladatok, jóváhagyás, hozzászólások, csatolmányok, időmérés, és az utolsó 20 esemény (ügyfél az eseményeket nem látja).
+
+### Címkék
+
+- Színes címkék a feladatokon, minden projektben ugyanazok. Az admin kezeli őket (`/admin/labels`), a csapat teszi fel a feladatokra. Alapból egy sincs.
+- Címke törlésekor a feladat megmarad. Az ismétlődő feladat következő példánya örökli a címkéket.
+- Az ügyfél nem látja a címkéket, és szűrni sem tud rájuk.
 
 ### Függőségek és idővonal
 
@@ -144,6 +173,7 @@ Személyes kódtár szintaxiskiemeléssel, nyelvvel, mappával, kitűzéssel, m�
 
 - **Felhasználók**: létrehozás, szerkesztés, szerepkör, meghívó újraküldése, 2FA visszaállítása, felfüggesztés és feloldás, törlés.
 - **Feladatstátuszok**: név, szín, sorrend, alapértelmezett, lezáró; a jóváhagyás céloszlopai. Az alapértelmezett vagy használatban lévő státusz nem törölhető.
+- **Címkék**: név és szín, a használat számával.
 - **Levelezés (SMTP)**: a felületen mentett érték felülírja a `.env`-et; tesztlevél küldhető.
 - **Karbantartási keretek**: lásd fent.
 - **Biztonsági mentések**: kézi mentés, letöltés jelszó-megerősítéssel, törlés, Google Drive csatlakoztatása.
@@ -158,4 +188,4 @@ Név módosítása (e-mail-címet csak admin cserélhet), jelszócsere, 2FA és 
 Parancssorból, zip csomaggal: `app:export-projects` és `app:import-projects`. Csak új sorokat hoz létre, meglévőt nem ír felül, és próbafuttatható.
 
 - Átviszi: munkaterek, projektek tagsággal és oszlopbeállítással, feladatok, felelősök, hozzászólások, csatolmányok, lezárt időbejegyzések, feladatsablonok.
-- Nem viszi át: projekt sablonok, függőségek, karbantartási keretek, a hibabejelentés jelölése, jóváhagyási állapot, saját kódok, eseménynapló, értesítések, jelszó és 2FA, futó időzítő.
+- Nem viszi át: címkék, projekt sablonok, függőségek, karbantartási keretek, a hibabejelentés jelölése, jóváhagyási állapot, saját kódok, eseménynapló, értesítések, jelszó és 2FA, futó időzítő.

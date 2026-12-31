@@ -19,7 +19,11 @@ Két dolog dönt: a szerepkör és a projekttagság. A szabályok a modulok `Pol
 | Projekt törlése                             | igen      | nem                                         | nem                 |
 | Munkatér kezelése                           | igen      | nem                                         | nem                 |
 | Feladat létrehozása, módosítása, mozgatása  | igen      | ahol tag                                    | nem                 |
+| Tömeges módosítás                           | igen      | ahol tag                                    | nem                 |
 | Feladat törlése                             | igen      | ha ő hozta létre, vagy ő a projekt felelőse | nem                 |
+| Címke feltétele, szűrés címkére             | igen      | ahol tag                                    | nem látja           |
+| Címkék létrehozása, módosítása, törlése     | igen      | nem                                         | nem                 |
+| Heti terheltség                             | mindenki  | a saját projektjei                          | nem                 |
 | Feladatfüggőség megadása, törlése           | igen      | ahol tag                                    | csak látja          |
 | Törölt elem visszaállítása                  | bármelyik | feladat, amit törölhetne                    | nem                 |
 | Végleges törlés a lomtárból                 | igen      | nem                                         | nem                 |

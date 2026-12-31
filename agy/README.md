@@ -2,7 +2,7 @@
 
 Ez a mappa a rendszer tudástára: mit tud az alkalmazás, kinek mit szabad, hol van a kódban, és mi hiányzik még. Új fejlesztés előtt innen érdemes indulni.
 
-Állapot: 2026. december 28., a `main` ág alapján, a lomtár, a Google Drive mentés, az értesítési központ, a karbantartási keretek, a hibabejelentő és az idővonal elkészülte után. Ha a leírás és a kód eltér, a kód az igaz.
+Állapot: 2026. december 31., a `main` ág alapján, a lomtár, a Google Drive mentés, az értesítési központ, a karbantartási keretek, a hibabejelentő, az idővonal, a címkék, a tömeges műveletek, a határidő-emlékeztető, a heti terheltség és az ügyfél kezdőlap elkészülte után. Ha a leírás és a kód eltér, a kód az igaz.
 
 | Fájl                                         | Miről szól                                              |
 | -------------------------------------------- | ------------------------------------------------------- |
