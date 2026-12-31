@@ -100,7 +100,6 @@ export const hu = {
     dashboard: {
         title: 'Áttekintés',
         subtitle_assigned: 'A neked kiosztott, nyitott feladatok',
-        subtitle_projects: 'A projektjeid állása',
         upcoming: 'Közelgő határidők',
         no_upcoming: 'Nincs közelgő határidős feladatod.',
         no_upcoming_hint:
@@ -115,6 +114,26 @@ export const hu = {
             due_this_week: 'Ezen a héten esedékes',
             active_projects: 'Aktív projektek',
         },
+    },
+    client_home: {
+        title: 'Üdv, :name!',
+        description: 'Itt látod, hol tartanak a projektjeid.',
+        waiting: 'Rád vár',
+        waiting_hint:
+            'Nézd át ezeket, és jelezd, hogy elfogadod, vagy javítást kérsz.',
+        waiting_since: 'Kérve: :date',
+        waiting_open: 'Megnézem',
+        waiting_empty: 'Most nincs teendőd, minden nálunk van.',
+        in_progress: 'Ezen dolgozunk',
+        in_progress_empty: 'Jelenleg nincs folyamatban lévő feladat.',
+        in_progress_all: 'Mind a(z) :count feladat',
+        expected: 'Határidő: :date',
+        completed: 'Elkészült az elmúlt 30 napban',
+        completed_empty: 'Az elmúlt 30 napban nem készült el feladat.',
+        completed_at: 'Kész: :date',
+        projects: 'Projektjeid',
+        no_projects: 'Még nem vagy tagja egy projektnek sem.',
+        progress: ':done / :total kész',
     },
     workspaces: {
         title: 'Munkaterek',

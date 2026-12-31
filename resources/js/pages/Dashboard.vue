@@ -31,7 +31,6 @@ defineProps<{
     upcomingTasks: Task[];
     recentTasks: Task[];
     projects: Project[];
-    scope: 'assigned' | 'projects';
 }>();
 
 function progress(project: Project): number {
@@ -53,11 +52,7 @@ function progress(project: Project): number {
     <div class="flex flex-1 flex-col gap-6 p-4 md:p-6">
         <PageHeader
             :title="t('dashboard.title')"
-            :description="
-                scope === 'assigned'
-                    ? t('dashboard.subtitle_assigned')
-                    : t('dashboard.subtitle_projects')
-            "
+            :description="t('dashboard.subtitle_assigned')"
         />
 
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">

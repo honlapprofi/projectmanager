@@ -12,8 +12,8 @@ use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * A kezdőlap adatai: aktív projektek, saját feladatok, határidők.
- * Ügyfélnél a „saját” feladatok helyett a látható projektek feladatai jelennek meg.
+ * A csapat kezdőlapja: aktív projektek, saját feladatok, határidők.
+ * Az ügyfeleké külön oldal (ClientHome).
  */
 final readonly class DashboardService
 {
@@ -66,7 +66,6 @@ final readonly class DashboardService
             'upcomingTasks' => TaskResource::collection($upcoming)->resolve(),
             'recentTasks' => TaskResource::collection($recent)->resolve(),
             'projects' => ProjectResource::collection($projects)->resolve(),
-            'scope' => $user->isClient() ? 'projects' : 'assigned',
         ];
     }
 
@@ -75,11 +74,10 @@ final readonly class DashboardService
      */
     private function myTasksQuery(User $user): Builder
     {
-        $query = Task::query()
+        return Task::query()
             ->visibleTo($user)
             ->open()
+            ->assignedTo($user)
             ->whereHas('project', static fn (Builder $q) => $q->whereNull('archived_at'));
-
-        return $user->isClient() ? $query : $query->assignedTo($user);
     }
 }
