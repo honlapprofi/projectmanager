@@ -35,11 +35,15 @@ composer test                  # Pint, PHPStan és az összes teszt
 ```bash
 php artisan down
 git pull
+rm -f bootstrap/cache/config.php                  # minden más artisan parancs előtt
+php artisan optimize:clear
 composer install --no-dev --optimize-autoloader   # ha van composer a szerveren
 php artisan migrate --force
 php artisan optimize
 php artisan up
 ```
+
+A `rm -f bootstrap/cache/config.php` a régi, gyorsítótárazott beállításokat törli. Ha kimarad, az `artisan` parancsok (a `migrate` is) még a régi beállításokkal futnak, és hibát adhatnak.
 
 Ha a szerveren nincs `composer` parancs: helyben készíts egy fejlesztői csomagok nélküli `vendor` mappát (`composer install --no-dev --optimize-autoloader`), csomagold `vendor.zip` néven, töltsd fel a cPanel Fájlkezelővel a projekt mappájába, a régi `vendor` mappát töröld, és csomagold ki a zipet ugyanoda. Utána helyben futtasd újra a `composer install` parancsot, hogy a fejlesztői eszközök visszakerüljenek.
 

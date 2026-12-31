@@ -110,11 +110,16 @@ php artisan backup:restore-attachments
 
 ```bash
 php artisan down
-# új fájlok feltöltése (vendor és public/build a saját gépen előállítva)
+git pull                                # vagy az új fájlok feltöltése
+rm -f bootstrap/cache/config.php        # minden más artisan parancs előtt
+php artisan optimize:clear
+# vendor és public/build cseréje, ha változott (a saját gépen előállítva)
 php artisan migrate --force
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan up
 ```
+
+A `rm -f bootstrap/cache/config.php` nélkül a `migrate` és a többi `artisan` parancs még a régi, gyorsítótárazott beállításokkal futna.
 
 ## Hibakeresés
 
