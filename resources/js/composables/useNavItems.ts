@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/vue3';
 import {
     Activity,
     Bug,
+    ChartColumn,
     CalendarDays,
     DatabaseBackup,
     FolderKanban,
@@ -21,7 +22,7 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import { t } from '@/composables/useI18n';
-import { calendar, dashboard, search } from '@/routes';
+import { calendar, dashboard, search, workload } from '@/routes';
 import { index as activityIndex } from '@/routes/admin/activity';
 import { index as backupsIndex } from '@/routes/admin/backups';
 import { index as labelsIndex } from '@/routes/admin/labels';
@@ -67,6 +68,15 @@ export function useNavItems() {
                   },
               ]),
         { title: t('nav.calendar'), href: calendar(), icon: CalendarDays },
+        ...(isClient.value
+            ? []
+            : [
+                  {
+                      title: t('nav.workload'),
+                      href: workload(),
+                      icon: ChartColumn,
+                  },
+              ]),
         { title: t('nav.search'), href: search(), icon: Search },
         ...(isClient.value
             ? []

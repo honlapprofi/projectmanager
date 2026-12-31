@@ -31,6 +31,7 @@ use App\Modules\Templates\Controllers\TaskTemplateController;
 use App\Modules\TimeTracking\Controllers\TimeEntryController;
 use App\Modules\Trash\Controllers\TrashController;
 use App\Modules\Users\Controllers\UserController;
+use App\Modules\Workload\Controllers\WorkloadController;
 use App\Modules\Workspaces\Controllers\WorkspaceController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,7 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('calendar', CalendarController::class)->name('calendar');
     Route::get('search', SearchController::class)->name('search');
+    Route::get('workload', WorkloadController::class)->name('workload');
 
     // Munkaterületek
     Route::resource('workspaces', WorkspaceController::class)->only(['index', 'store', 'update', 'destroy']);
