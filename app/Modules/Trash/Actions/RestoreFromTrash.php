@@ -11,6 +11,7 @@ use App\Modules\Tasks\Models\Task;
 use App\Modules\Users\Models\User;
 use App\Modules\Workspaces\Models\Workspace;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Visszaallitas a lomtarbol, azzal egyutt, ami vele egyutt torlodott.
@@ -68,11 +69,20 @@ final readonly class RestoreFromTrash
 
     /**
      * A fiok felfuggesztve jon vissza: belepni csak kulon feloldas utan lehet vele.
+     * Ha a cimet kozben masik fiok kapta meg, nem allithato vissza.
      */
     public function user(User $user): void
     {
-        $user->restore();
-        $this->activity->log('user.restored', $user);
+        DB::transaction(function () use ($user): void {
+            $holder = User::query()->where('email', $user->email)->lockForUpdate()->first();
+
+            if ($holder !== null) {
+                throw ValidationException::withMessages(['trash' => __('trash.email_taken', ['email' => $user->email, 'name' => $holder->name])]);
+            }
+
+            $user->restore();
+            $this->activity->log('user.restored', $user);
+        });
     }
 
     private function restoreTask(Task $task): void

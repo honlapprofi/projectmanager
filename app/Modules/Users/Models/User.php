@@ -42,7 +42,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Role $role
  */
 #[Fillable(['name', 'email', 'password', 'role_id', 'is_active'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'active_email'])]
 #[UseFactory(UserFactory::class)]
 #[UsePolicy(UserPolicy::class)]
 class User extends Authenticatable

@@ -33,7 +33,7 @@ final class StoreUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique('users', 'email')],
+            'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique('users', 'email')->withoutTrashed()],
             'role' => ['required', Rule::enum(RoleSlug::class)],
             'password' => ['nullable', 'string', Password::default(), 'confirmed'],
             'send_invitation' => ['boolean'],

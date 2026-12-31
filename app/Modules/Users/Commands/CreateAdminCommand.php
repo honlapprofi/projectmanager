@@ -13,6 +13,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 use function Laravel\Prompts\password;
@@ -38,7 +39,7 @@ final class CreateAdminCommand extends Command
             ['name' => $name, 'email' => $email, 'password' => $plain],
             [
                 'name' => ['required', 'string', 'max:120'],
-                'email' => ['required', 'email:rfc', 'max:191', 'unique:users,email'],
+                'email' => ['required', 'email:rfc', 'max:191', Rule::unique('users', 'email')->withoutTrashed()],
                 'password' => ['required', Password::min(config()->integer('projectmanager.password.min_length'))->letters()->mixedCase()->numbers()->symbols()],
             ],
         );

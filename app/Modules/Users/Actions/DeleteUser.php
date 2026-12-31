@@ -20,6 +20,9 @@ final readonly class DeleteUser
         DB::transaction(function () use ($user): void {
             $user->forceFill(['is_active' => false])->save();
             DB::table('sessions')->where('user_id', $user->id)->delete();
+            // A cim ujra kioszthato, egy regi link ne nyithassa az uj fiokot.
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            DB::table('account_setup_tokens')->where('email', $user->email)->delete();
             $user->delete();
 
             $this->activity->log('user.deleted', $user);

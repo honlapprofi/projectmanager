@@ -51,12 +51,18 @@ final class TrashController extends Controller
     {
         $this->authorizeType($type, $user);
 
-        match ($type) {
-            TrashType::Tasks => $restore->task($this->trash->tasks($user)->findOrFail($id)),
-            TrashType::Projects => $restore->project($this->trash->projects()->findOrFail($id)),
-            TrashType::Workspaces => $restore->workspace($this->trash->workspaces()->findOrFail($id)),
-            TrashType::Users => $restore->user($this->trash->users()->findOrFail($id)),
-        };
+        try {
+            match ($type) {
+                TrashType::Tasks => $restore->task($this->trash->tasks($user)->findOrFail($id)),
+                TrashType::Projects => $restore->project($this->trash->projects()->findOrFail($id)),
+                TrashType::Workspaces => $restore->workspace($this->trash->workspaces()->findOrFail($id)),
+                TrashType::Users => $restore->user($this->trash->users()->findOrFail($id)),
+            };
+        } catch (ValidationException $exception) {
+            $this->toast($exception->getMessage(), 'error');
+
+            return back();
+        }
 
         $this->toast(__('trash.restored.'.$type->value));
 

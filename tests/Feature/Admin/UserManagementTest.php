@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Modules\Users\Enums\RoleSlug;
 use App\Modules\Users\Models\User;
 use App\Modules\Users\Notifications\AccountSetupNotification;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 
 it('is only available to admins', function (string $role): void {
     $this->actingAs(userWithRole($role))->get(route('admin.users.index'))->assertForbidden();
@@ -68,6 +70,46 @@ it('validates unique emails and the password policy', function (): void {
         'password' => 'weak',
         'password_confirmation' => 'weak',
     ])->assertSessionHasErrors(['email', 'password']);
+});
+
+it('frees the email of a deleted user for new and existing accounts', function (string $way): void {
+    $admin = admin();
+    $deleted = staff(['email' => 'anna@example.com']);
+    $other = staff();
+    $this->actingAs($admin)->delete(route('admin.users.destroy', $deleted))->assertRedirect();
+
+    match ($way) {
+        'create' => $this->post(route('admin.users.store'), [
+            'name' => 'Anna', 'email' => 'Anna@example.com', 'role' => 'staff',
+            'password' => 'Uj-Jelszo-2026!x', 'password_confirmation' => 'Uj-Jelszo-2026!x', 'send_invitation' => false,
+        ])->assertSessionHasNoErrors(),
+        'update' => $this->put(route('admin.users.update', $other), [
+            'name' => 'Anna', 'email' => 'anna@example.com', 'role' => 'staff', 'is_active' => true,
+        ])->assertSessionHasNoErrors(),
+        'command' => $this->artisan('app:create-admin', ['--name' => 'Anna', '--email' => 'anna@example.com'])
+            ->expectsQuestion('Jelszó (min. '.config('projectmanager.password.min_length').' karakter, kis- és nagybetű, szám, jel)', 'Uj-Jelszo-2026!x')
+            ->assertSuccessful(),
+    };
+
+    expect(User::query()->where('email', 'anna@example.com')->sole()->id)->not->toBe($deleted->id)
+        ->and(User::onlyTrashed()->sole()->email)->toBe('anna@example.com');
+})->with(['create', 'update', 'command']);
+
+it('still allows only one live account per email in the database', function (): void {
+    staff(['email' => 'anna@example.com']);
+
+    expect(fn () => staff(['email' => 'ANNA@example.com']))->toThrow(UniqueConstraintViolationException::class);
+});
+
+it('drops the pending password links of a deleted user', function (): void {
+    $user = staff();
+    Password::broker('users')->createToken($user);
+    Password::broker('invitations')->createToken($user);
+
+    $this->actingAs(admin())->delete(route('admin.users.destroy', $user))->assertRedirect();
+
+    $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+    $this->assertDatabaseMissing('account_setup_tokens', ['email' => $user->email]);
 });
 
 it('updates role and status of another user', function (): void {

@@ -112,6 +112,23 @@ it('restores a user in a suspended state', function (): void {
     expect($user->fresh()->trashed())->toBeFalse()->and($user->fresh()->is_active)->toBeFalse();
 });
 
+it('does not restore a user whose email belongs to another account meanwhile', function (): void {
+    $old = staff(['email' => 'anna@example.com']);
+    app(DeleteUser::class)->handle($old);
+    $new = staff(['name' => 'Új Anna', 'email' => 'anna@example.com']);
+    $restore = fn () => $this->actingAs(admin())->post(route('trash.restore', ['users', $old->id]))->assertRedirect();
+
+    $restore();
+    expect($old->fresh()->trashed())->toBeTrue()
+        ->and($new->fresh()->is_active)->toBeTrue()
+        ->and(session('inertia.flash_data.toast.message'))->toContain('anna@example.com')->toContain('Új Anna');
+
+    // Ha a masik fiok cimet kap, a visszaallitas mar megy.
+    $new->update(['email' => 'uj.anna@example.com']);
+    $restore();
+    expect($old->fresh()->trashed())->toBeFalse();
+});
+
 it('shows staff only the tasks they could delete', function (): void {
     $staff = staff();
     $project = projectWith([staff(), $staff]);

@@ -38,7 +38,7 @@ final class UpdateUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique('users', 'email')->ignore($target->id)],
+            'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique('users', 'email')->ignore($target->id)->withoutTrashed()],
             'role' => ['required', Rule::enum(RoleSlug::class)],
             'is_active' => ['required', 'boolean'],
             'password' => ['nullable', 'string', Password::default(), 'confirmed'],
