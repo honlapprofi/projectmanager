@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { X } from '@lucide/vue';
-import { computed } from 'vue';
+import { ChevronUp, X } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import NativeSelect from '@/components/app/NativeSelect.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,9 @@ const form = useForm({
     due_date: '',
 });
 
+// Telefonon a mezok csak kerre nyilnak ki, hogy a lista latszodjon alattuk.
+const expanded = ref(false);
+
 const hasChange = computed(
     () =>
         form.status_id !== null ||
@@ -59,6 +62,7 @@ function submit(): void {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();
+            expanded.value = false;
             selected.value = [];
         },
     });
@@ -67,14 +71,12 @@ function submit(): void {
 
 <template>
     <form
-        class="sticky bottom-3 z-20 flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-lg"
+        class="sticky bottom-3 z-20 flex flex-col gap-2 rounded-xl border bg-popover p-3 shadow-lg"
         :aria-label="t('tasks.bulk.toolbar')"
         @submit.prevent="submit"
     >
         <div class="grid grid-cols-2 items-center gap-2 lg:flex lg:flex-wrap">
-            <div
-                class="col-span-2 flex items-center justify-between gap-1 lg:justify-start"
-            >
+            <div class="col-span-2 flex items-center gap-1">
                 <span
                     class="text-sm font-medium tabular-nums"
                     aria-live="polite"
@@ -91,64 +93,89 @@ function submit(): void {
                     @click="selected = []"
                     ><X
                 /></Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    class="ml-auto lg:hidden"
+                    :aria-expanded="expanded"
+                    @click="expanded = !expanded"
+                    >{{ t('tasks.bulk.toolbar') }}
+                    <ChevronUp
+                        class="transition-transform"
+                        :class="expanded ? 'rotate-180' : ''"
+                /></Button>
             </div>
-            <NativeSelect
-                v-model="form.status_id"
-                class="col-span-2 lg:w-52"
-                :aria-label="t('fields.status')"
+            <div
+                class="col-span-2 grid-cols-2 gap-2 lg:contents"
+                :class="expanded ? 'grid' : 'hidden'"
             >
-                <option :value="null">{{ t('tasks.bulk.status') }}</option>
-                <option v-for="s in statuses" :key="s.id" :value="s.id">
-                    {{ s.name }}
-                </option>
-            </NativeSelect>
-            <NativeSelect
-                v-model="form.assignee"
-                class="lg:w-52"
-                :class="form.assignee ? '' : 'col-span-2'"
-                :aria-label="t('fields.assignees')"
-            >
-                <option :value="null">{{ t('tasks.bulk.assignee') }}</option>
-                <option :value="0">{{ t('tasks.bulk.assignee_none') }}</option>
-                <option v-for="m in members" :key="m.id" :value="m.id">
-                    {{ m.name }}
-                </option>
-            </NativeSelect>
-            <NativeSelect
-                v-if="form.assignee"
-                v-model="form.assignee_mode"
-                class="lg:w-40"
-                :aria-label="t('tasks.bulk.assignee_mode')"
-            >
-                <option value="replace">{{ t('tasks.bulk.replace') }}</option>
-                <option value="add">{{ t('tasks.bulk.add') }}</option>
-            </NativeSelect>
-            <NativeSelect
-                v-model="form.due_mode"
-                class="lg:w-52"
-                :class="form.due_mode === 'set' ? '' : 'col-span-2'"
-                :aria-label="t('fields.due_date')"
-            >
-                <option :value="null">{{ t('tasks.bulk.due') }}</option>
-                <option value="set">{{ t('tasks.bulk.due_set') }}</option>
-                <option value="clear">{{ t('tasks.bulk.due_clear') }}</option>
-            </NativeSelect>
-            <Input
-                v-if="form.due_mode === 'set'"
-                v-model="form.due_date"
-                type="date"
-                required
-                class="lg:w-40"
-                :aria-label="t('tasks.bulk.due_set')"
-            />
-            <Button
-                type="submit"
-                class="col-span-2 lg:ml-auto"
-                :disabled="!hasChange || form.processing"
-            >
-                <Spinner v-if="form.processing" />
-                {{ t('tasks.bulk.apply') }}
-            </Button>
+                <NativeSelect
+                    v-model="form.status_id"
+                    class="col-span-2 lg:w-52"
+                    :aria-label="t('fields.status')"
+                >
+                    <option :value="null">{{ t('tasks.bulk.status') }}</option>
+                    <option v-for="s in statuses" :key="s.id" :value="s.id">
+                        {{ s.name }}
+                    </option>
+                </NativeSelect>
+                <NativeSelect
+                    v-model="form.assignee"
+                    class="lg:w-52"
+                    :class="form.assignee ? '' : 'col-span-2'"
+                    :aria-label="t('fields.assignees')"
+                >
+                    <option :value="null">
+                        {{ t('tasks.bulk.assignee') }}
+                    </option>
+                    <option :value="0">
+                        {{ t('tasks.bulk.assignee_none') }}
+                    </option>
+                    <option v-for="m in members" :key="m.id" :value="m.id">
+                        {{ m.name }}
+                    </option>
+                </NativeSelect>
+                <NativeSelect
+                    v-if="form.assignee"
+                    v-model="form.assignee_mode"
+                    class="lg:w-40"
+                    :aria-label="t('tasks.bulk.assignee_mode')"
+                >
+                    <option value="replace">
+                        {{ t('tasks.bulk.replace') }}
+                    </option>
+                    <option value="add">{{ t('tasks.bulk.add') }}</option>
+                </NativeSelect>
+                <NativeSelect
+                    v-model="form.due_mode"
+                    class="lg:w-52"
+                    :class="form.due_mode === 'set' ? '' : 'col-span-2'"
+                    :aria-label="t('fields.due_date')"
+                >
+                    <option :value="null">{{ t('tasks.bulk.due') }}</option>
+                    <option value="set">{{ t('tasks.bulk.due_set') }}</option>
+                    <option value="clear">
+                        {{ t('tasks.bulk.due_clear') }}
+                    </option>
+                </NativeSelect>
+                <Input
+                    v-if="form.due_mode === 'set'"
+                    v-model="form.due_date"
+                    type="date"
+                    required
+                    class="lg:w-40"
+                    :aria-label="t('tasks.bulk.due_set')"
+                />
+                <Button
+                    type="submit"
+                    class="col-span-2 lg:ml-auto"
+                    :disabled="!hasChange || form.processing"
+                >
+                    <Spinner v-if="form.processing" />
+                    {{ t('tasks.bulk.apply') }}
+                </Button>
+            </div>
         </div>
         <InputError :message="error" />
     </form>

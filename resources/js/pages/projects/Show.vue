@@ -217,9 +217,9 @@ const filterColumns = computed(() => {
         3 + (props.view === 'list' ? 1 : 0) + (props.labels.length ? 1 : 0);
 
     return {
-        3: 'lg:grid-cols-[1fr_repeat(3,minmax(0,10rem))]',
-        4: 'lg:grid-cols-[1fr_repeat(4,minmax(0,10rem))]',
-        5: 'lg:grid-cols-[1fr_repeat(5,minmax(0,9rem))]',
+        3: 'lg:grid-cols-3 2xl:grid-cols-[minmax(14rem,1fr)_repeat(3,minmax(0,11rem))]',
+        4: 'lg:grid-cols-4 2xl:grid-cols-[minmax(14rem,1fr)_repeat(4,minmax(0,11rem))]',
+        5: 'lg:grid-cols-5 2xl:grid-cols-[minmax(14rem,1fr)_repeat(5,minmax(0,11rem))]',
     }[count];
 });
 
@@ -417,7 +417,7 @@ function resetFilters(): void {
                 </button>
             </div>
             <div class="grid gap-2 sm:grid-cols-2" :class="filterColumns">
-                <div class="relative sm:col-span-2 lg:col-span-1">
+                <div class="relative sm:col-span-full 2xl:col-span-1">
                     <Search
                         class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
                         aria-hidden="true"
@@ -582,7 +582,7 @@ function resetFilters(): void {
 
             <div
                 v-else-if="tasks && tasks.data.length"
-                class="overflow-hidden rounded-xl border bg-card"
+                class="overflow-x-auto rounded-xl border bg-card"
             >
                 <label
                     v-if="canWork"
@@ -613,7 +613,7 @@ function resetFilters(): void {
                                     @change="toggleAll"
                                 />
                             </th>
-                            <th class="px-4 py-2 font-medium">
+                            <th class="min-w-52 px-4 py-2 font-medium">
                                 {{ t('fields.title') }}
                             </th>
                             <th class="px-4 py-2 font-medium">
