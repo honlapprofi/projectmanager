@@ -18,6 +18,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -109,6 +110,9 @@ final class AppServiceProvider extends ServiceProvider
 
     private function configureMail(): void
     {
+        // A levelekbe kerulo nev es cim felhasznaloi szoveg: ne lehessen belole link vagy kep.
+        Markdown::withSecuredEncoding();
+
         // Az adatbázisban tárolt SMTP-beállítás csak akkor töltődik be,
         // amikor ténylegesen levelet küldünk.
         $this->app->afterResolving('mail.manager', function (): void {
