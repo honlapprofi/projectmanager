@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\TimeTracking\Services;
 
+use App\Modules\Projects\Models\Project;
 use App\Modules\Tasks\Models\Task;
 use App\Modules\TimeTracking\Models\TimeEntry;
 use App\Modules\Users\Models\User;
@@ -65,7 +66,7 @@ final readonly class TimeTracker
     }
 
     /**
-     * A lomtarba kerulo feladatokon futo meresek lezarasa.
+     * A lomtarba kerulo vagy archivalt feladatokon futo meresek lezarasa.
      *
      * @param  list<int>  $taskIds
      */
@@ -101,7 +102,7 @@ final readonly class TimeTracker
         $mine = 0;
 
         foreach (TimeEntry::query()->where('task_id', $task->id)->get(['user_id', 'started_at', 'ended_at', 'duration_seconds']) as $entry) {
-            $seconds = $entry->seconds();
+            $seconds = $entry->seconds($task->project->archived_at);
             $total += $seconds;
 
             if ($entry->user_id === $user->id) {
@@ -114,9 +115,13 @@ final readonly class TimeTracker
 
     private function close(TimeEntry $entry): TimeEntry
     {
-        $end = now();
+        // Archivalt projektben az ido csak az archivalasig szamit.
+        $project = Project::withTrashed()
+            ->whereIn('id', Task::withTrashed()->whereKey($entry->task_id)->select('project_id'))
+            ->first();
+        $end = ($project->archived_at ?? CarbonImmutable::now())->max($entry->started_at);
         $entry->ended_at = $end;
-        $entry->duration_seconds = max(0, (int) $entry->started_at->diffInSeconds($end, true));
+        $entry->duration_seconds = (int) $entry->started_at->diffInSeconds($end);
         $entry->save();
 
         return $entry;

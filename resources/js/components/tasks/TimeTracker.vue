@@ -6,7 +6,7 @@ import InputError from '@/components/InputError.vue';
 import ConfirmAction from '@/components/app/ConfirmAction.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatDate } from '@/composables/useFormat';
+import { formatDate, todayIso } from '@/composables/useFormat';
 import { formatClock, formatDuration, useNow } from '@/composables/useDuration';
 import { t } from '@/composables/useI18n';
 import { destroy as destroyEntry } from '@/routes/time-entries';
@@ -58,21 +58,14 @@ function toggle(): void {
     );
 }
 
-function today(): string {
-    const d = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-const form = useForm({ minutes: 30, date: today(), note: '' });
+const form = useForm({ minutes: 30, date: todayIso(), note: '' });
 
 function addManual(): void {
     form.post(storeEntry(props.taskId).url, {
         preserveScroll: true,
         onSuccess: () => {
             form.reset();
-            form.date = today();
+            form.date = todayIso();
             manualOpen.value = false;
             loadedAt.value = Date.now();
         },
@@ -160,7 +153,7 @@ function addManual(): void {
                     id="time-date"
                     v-model="form.date"
                     type="date"
-                    :max="today()"
+                    :max="todayIso()"
                     required
                 />
                 <InputError :message="form.errors.date" />

@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * A keretekbol felhasznalt ido. A honap a megjelenitesi idozona szerinti
  * naptari honap, a bejegyzes ahhoz tartozik, amelyikben elkezdodott. A lomtarba
- * tett feladatok ideje is szamit (a munka megtortent), a futo meres mostanaig.
+ * tett feladatok ideje is szamit (a munka megtortent), a futo meres mostanaig,
+ * archivalt projektben az archivalasig.
  */
 final class RetainerUsage
 {
@@ -32,7 +33,7 @@ final class RetainerUsage
             ->where('time_entries.started_at', '>=', $local->startOfMonth()->utc()->toDateTimeString())
             ->where('time_entries.started_at', '<', $local->startOfMonth()->addMonth()->utc()->toDateTimeString())
             ->groupBy('projects.retainer_id')
-            ->selectRaw('projects.retainer_id, SUM(COALESCE(time_entries.duration_seconds, GREATEST(0, TIMESTAMPDIFF(SECOND, time_entries.started_at, ?)))) as seconds', [$now])
+            ->selectRaw('projects.retainer_id, SUM(COALESCE(time_entries.duration_seconds, GREATEST(0, TIMESTAMPDIFF(SECOND, time_entries.started_at, COALESCE(projects.archived_at, ?))))) as seconds', [$now])
             ->pluck('seconds', 'retainer_id');
 
         $seconds = [];

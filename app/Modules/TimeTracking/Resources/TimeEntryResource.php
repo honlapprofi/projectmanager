@@ -24,7 +24,7 @@ final class TimeEntryResource extends JsonResource
             'user_id' => $this->user_id,
             'started_at' => $this->started_at->toIso8601String(),
             'ended_at' => $this->ended_at?->toIso8601String(),
-            'seconds' => $this->seconds(),
+            'seconds' => $this->seconds($this->task->project->archived_at),
             'note' => $this->note,
             'is_running' => $this->isRunning(),
             'can' => [

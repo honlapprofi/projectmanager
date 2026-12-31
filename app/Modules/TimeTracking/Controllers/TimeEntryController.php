@@ -44,15 +44,17 @@ final class TimeEntryController extends Controller
     {
         $this->authorize('create', [TimeEntry::class, $task]);
 
+        $timezone = config()->string('projectmanager.display_timezone');
+
         $validated = $request->validate([
             'minutes' => ['required', 'integer', 'min:1', 'max:1440'],
-            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today', 'after:-1 year'],
+            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now($timezone)->toDateString(), 'after:-1 year'],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
         /** @var User $user */
         $user = $request->user();
-        $date = CarbonImmutable::createFromFormat('Y-m-d', Cast::string($validated['date']), config()->string('projectmanager.display_timezone'))
+        $date = CarbonImmutable::createFromFormat('Y-m-d', Cast::string($validated['date']), $timezone)
             ?: CarbonImmutable::now();
         $note = trim(Cast::string($validated['note'] ?? ''));
 

@@ -81,6 +81,16 @@ it('counts the local calendar month, trashed tasks and running timers', function
             ->has('retainers.0.months', 6)->where('retainers.0.months.4.seconds', 30000));
 });
 
+it('counts a timer left running in an archived project only until the archiving', function (): void {
+    $staff = staff();
+    $project = projectWith([$staff]);
+    $retainer = retainerFor($project);
+    TimeEntry::query()->create(['task_id' => Task::factory()->for($project)->create()->id, 'user_id' => $staff->id, 'started_at' => now()->subHours(5)]);
+    $project->forceFill(['archived_at' => now()->subHours(4)])->save();
+
+    expect(app(RetainerUsage::class)->secondsByRetainer(now()))->toBe([$retainer->id => 3600]);
+});
+
 it('shows the usage on the project page to staff but never to clients', function (): void {
     [$staff, $client] = [staff(), client()];
     $project = projectWith([$staff, $client]);

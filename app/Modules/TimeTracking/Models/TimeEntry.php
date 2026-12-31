@@ -65,15 +65,16 @@ final class TimeEntry extends Model
     }
 
     /**
-     * Eltelt idő másodpercben (futó mérésnél a mostani pillanatig).
+     * Eltelt idő másodpercben (futó mérésnél a mostani pillanatig, archivalt
+     * projektben legfeljebb az archivalasig).
      */
-    public function seconds(): int
+    public function seconds(?CarbonImmutable $archivedAt): int
     {
         if ($this->duration_seconds !== null) {
             return $this->duration_seconds;
         }
 
-        return max(0, (int) $this->started_at->diffInSeconds($this->ended_at ?? now(), true));
+        return max(0, (int) $this->started_at->diffInSeconds($this->ended_at ?? $archivedAt ?? now()));
     }
 
     /**
