@@ -38,6 +38,43 @@ it('restores a task with the subtasks deleted together with it, but not the ones
         ->and($earlier->fresh()->trashed())->toBeTrue();
 });
 
+it('restores a task deleted together with several subtasks', function (): void {
+    $staff = staff();
+    $project = projectWith([$staff]);
+    $task = Task::factory()->for($project)->create();
+    $children = Task::factory()->for($project)->count(3)->create(['parent_id' => $task->id]);
+    trashTask($task);
+
+    $this->actingAs($staff)->post(route('trash.restore', ['tasks', $task->id]))->assertRedirect();
+
+    expect(Task::query()->whereKey([$task->id, ...$children->modelKeys()])->count())->toBe(4);
+});
+
+it('lists and restores when there are several items of every type', function (): void {
+    $admin = admin();
+    $projects = collect([projectWith([$admin]), projectWith([$admin])]);
+    $tasks = $projects->map(fn (Project $project): Task => trashTask(Task::factory()->for($project)->create()));
+    $kept = collect([projectWith([$admin]), projectWith([$admin])]);
+    $kept->each(function (Project $project): void {
+        Task::factory()->for($project)->count(2)->create();
+        app(DeleteProject::class)->handle($project);
+        $project->workspace->delete();
+    });
+    $users = collect([staff(), staff()])->each(fn ($user) => app(DeleteUser::class)->handle($user));
+
+    foreach (['tasks', 'projects', 'workspaces', 'users'] as $type) {
+        $this->actingAs($admin)->get(route('trash.index', ['type' => $type]))->assertOk()
+            ->assertInertia(fn ($page) => $page->has('items.data', 2));
+    }
+
+    foreach ([['tasks', $tasks], ['workspaces', $kept->map->workspace], ['projects', $kept], ['users', $users]] as [$type, $items]) {
+        foreach ($items as $item) {
+            $this->actingAs($admin)->post(route('trash.restore', [$type, $item->id]))->assertRedirect();
+            expect($item->fresh()->trashed())->toBeFalse();
+        }
+    }
+});
+
 it('puts a restored task into a visible column when its column was hidden meanwhile', function (): void {
     $admin = admin();
     $project = projectWith([$admin]);

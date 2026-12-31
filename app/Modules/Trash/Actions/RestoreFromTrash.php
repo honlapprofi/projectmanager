@@ -30,10 +30,13 @@ final readonly class RestoreFromTrash
             $children = Task::onlyTrashed()
                 ->where('parent_id', $task->id)
                 ->where('trashed_via', Task::TRASHED_WITH_PARENT)
+                ->with('status')
                 ->orderBy('position')
                 ->get();
 
             foreach ($children as $child) {
+                // A projekt kozos, nem kell alfeladatonkent ujra betolteni.
+                $child->setRelation('project', $task->project);
                 $this->restoreTask($child);
             }
 
