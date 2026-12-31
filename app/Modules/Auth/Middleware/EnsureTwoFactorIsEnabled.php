@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Middleware;
 
 use App\Modules\Users\Models\User;
+use App\Modules\Users\Services\ViewAs;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -48,7 +49,8 @@ final class EnsureTwoFactorIsEnabled
             return $next($request);
         }
 
-        if ($request->routeIs(...self::ALLOWED_ROUTES)) {
+        // A foadmin nezi mas szemevel: a sajat azonositasa mar megtortent.
+        if (ViewAs::target($request) !== null || $request->routeIs(...self::ALLOWED_ROUTES)) {
             return $next($request);
         }
 

@@ -33,6 +33,7 @@ final class AdminUserResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'projects_count' => $this->whenCounted('projects'),
             'open_tasks_count' => $this->whenCounted('open_tasks'),
+            'can_view_as' => $request->user()?->can('viewAs', $this->resource) ?? false,
             'can_suspend' => $request->user()?->can('suspend', $this->resource) ?? false,
         ];
     }

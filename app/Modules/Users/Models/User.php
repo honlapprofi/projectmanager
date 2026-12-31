@@ -62,6 +62,13 @@ class User extends Authenticatable
     protected $with = ['role'];
 
     /**
+     * Az adatbazis alaperteke, hogy a frissen letrehozott modellen is olvashato legyen.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_owner' => false];
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

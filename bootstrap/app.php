@@ -10,6 +10,8 @@ use App\Modules\Auth\Middleware\EnsureUserIsActive;
 use App\Modules\Auth\Middleware\HoneypotProtection;
 use App\Modules\Auth\Middleware\ThrottleAuthEndpoints;
 use App\Modules\Notifications\Middleware\FlushTaskChangeDigests;
+use App\Modules\Users\Middleware\RestrictViewAs;
+use App\Modules\Users\Middleware\ViewAsUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -38,7 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'throttle:web',
             ThrottleAuthEndpoints::class,
             HandleAppearance::class,
+            // Foadmin mas felhasznalo nezeteben: csere a kozos adatok elott, tiltas utana.
+            ViewAsUser::class,
             HandleInertiaRequests::class,
+            RestrictViewAs::class,
             // AddLinkHeadersForPreloadedAssets szandekosan nincs itt: a Link fejlec a projekt
             // oldalon 8 KB fole nott, amire a LiteSpeed 503-at ad. A HTML-ben ott az elotoltes.
             // Esedékes e-mail értesítők a válasz után (cron nélkül is).

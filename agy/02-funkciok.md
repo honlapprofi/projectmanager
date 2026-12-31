@@ -172,6 +172,7 @@ Személyes kódtár szintaxiskiemeléssel, nyelvvel, mappával, kitűzéssel, m�
 ## Adminisztráció (`/admin/...`)
 
 - **Felhasználók**: létrehozás, szerkesztés, szerepkör, meghívó újraküldése, 2FA visszaállítása, felfüggesztés és feloldás, törlés.
+- **Megtekintés az ő szemével**: csak a főadminnak, a Felhasználók lista szem ikonjával. Lásd a jogosultságoknál.
 - **Feladatstátuszok**: név, szín, sorrend, alapértelmezett, lezáró; a jóváhagyás céloszlopai. Az alapértelmezett vagy használatban lévő státusz nem törölhető.
 - **Címkék**: név és szín, a használat számával.
 - **Levelezés (SMTP)**: a felületen mentett érték felülírja a `.env`-et; tesztlevél küldhető.

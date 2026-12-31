@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Modules\Notifications\Services\NotificationCenter;
 use App\Modules\TimeTracking\Services\TimeTracker;
 use App\Modules\Users\Models\User;
+use App\Modules\Users\Services\ViewAs;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -23,6 +24,7 @@ final class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $viewAs = ViewAs::target($request);
 
         return [
             ...parent::share($request),
@@ -44,6 +46,8 @@ final class HandleInertiaRequests extends Middleware
                     'create_project' => $user->isAdmin() || $user->isStaff(),
                 ] : [],
             ],
+            // Kinek a nezeteben van a foadmin (null: a sajatjaban).
+            'viewAs' => $viewAs === null ? null : ['name' => $viewAs->name, 'role_label' => $viewAs->roleSlug()->label()],
             // A futó időmérés a fejlécben látszik (ügyfélnél nincs).
             'timer' => fn (): ?array => $this->runningTimer($user),
             'unreadNotifications' => static fn (): int => $user instanceof User ? app(NotificationCenter::class)->unreadCount($user) : 0,

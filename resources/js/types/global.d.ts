@@ -23,6 +23,7 @@ declare module '@inertiajs/core' {
             timezone: string;
             auth: Auth;
             sidebarOpen: boolean;
+            viewAs: { name: string; role_label: string } | null;
             timer: RunningTimer | null;
             unreadNotifications: number;
             [key: string]: unknown;

@@ -57,6 +57,16 @@ Az értesítési központ is az aktuális jogosultság szerint szűr: akit kivet
 - **Törlés**: a Lomtárba kerül, a korábbi munkája megmarad. Admin visszaállíthatja, ilyenkor felfüggesztve tér vissza.
 - Saját magát senki nem függesztheti fel, nem törölheti, és a saját szerepkörét sem módosíthatja.
 
+## Megtekintés más felhasználó szemével
+
+- Kizárólag a főadmin indíthatja (`UserPolicy::viewAs`), bármelyik másik aktív felhasználóra. Más admin nem.
+- Minden oldal, menü és lista a másik felhasználó jogosultságával jelenik meg. Felül végig sárga sáv mutatja, kinek a nézete, és ott van a visszalépés gombja.
+- Belépés nem történik: a munkamenet a főadminé marad, a `ViewAsUser` middleware kérésenként cseréli ki a felhasználót.
+- Csak olvasható: a `RestrictViewAs` minden módosító kérést elutasít. A megnyitás adatbázis-írásai a kérés végén visszagördülnek, ezért az értesítés olvasatlan marad, az utolsó belépés nem változik. Új GET oldalnál, amely fájlba ír vagy külső szolgáltatást hív, az útvonalat fel kell venni a tiltott listára.
+- Rejtve marad: a Saját kódjaim és a Biztonság oldal, a 2FA adatai, a mentések letöltése és a Drive csatlakoztatása.
+- Akinek még nincs 2FA beállítva, annál is a rendes oldalak látszanak, nem a beállításra kényszerítő oldal.
+- Az indítás bekerül az eseménynaplóba, amelyet minden admin lát.
+
 ## Belépés és biztonság
 
 - Kötelező kétlépcsős azonosítás mindenkinek (`AUTH_REQUIRE_2FA=all|admins|none`). Beállítás nélkül csak a Biztonság oldal érhető el.

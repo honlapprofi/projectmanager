@@ -31,6 +31,7 @@ use App\Modules\Templates\Controllers\TaskTemplateController;
 use App\Modules\TimeTracking\Controllers\TimeEntryController;
 use App\Modules\Trash\Controllers\TrashController;
 use App\Modules\Users\Controllers\UserController;
+use App\Modules\Users\Controllers\ViewAsController;
 use App\Modules\Workload\Controllers\WorkloadController;
 use App\Modules\Workspaces\Controllers\WorkspaceController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -143,6 +144,9 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
     Route::get('attachments/{attachment}', [AttachmentController::class, 'download'])->name('attachments.download');
     Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 
+    // Visszalepes a foadmin sajat nezetebe
+    Route::post('view-as/stop', [ViewAsController::class, 'stop'])->name('view-as.stop');
+
     // Adminisztráció
     Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function (): void {
         Route::resource('users', UserController::class)->except('show');
@@ -155,6 +159,8 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
         Route::post('users/{user}/unsuspend', [UserController::class, 'unsuspend'])
             ->middleware('throttle:sensitive')
             ->name('users.unsuspend');
+        // Megtekintes a felhasznalo szemevel (csak foadmin, lasd UserPolicy::viewAs)
+        Route::post('users/{user}/view-as', [ViewAsController::class, 'start'])->name('users.view-as');
         Route::post('users/{user}/reset-two-factor', [UserController::class, 'resetTwoFactor'])
             ->middleware(RequirePassword::class)
             ->name('users.reset-two-factor');

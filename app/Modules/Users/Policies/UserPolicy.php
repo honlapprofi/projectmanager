@@ -56,6 +56,14 @@ final class UserPolicy
         return $this->canManageOther($actor, $user);
     }
 
+    /**
+     * Megtekintes a felhasznalo szemevel: kizarolag a foadmin, mas admin nem.
+     */
+    public function viewAs(User $actor, User $user): bool
+    {
+        return $actor->isOwner() && $actor->id !== $user->id && $user->is_active;
+    }
+
     private function canManageOther(User $actor, User $user): bool
     {
         return $actor->isAdmin() && $actor->id !== $user->id && ! $user->isOwner();

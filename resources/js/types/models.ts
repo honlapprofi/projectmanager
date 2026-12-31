@@ -24,6 +24,7 @@ export type AdminUser = UserSummary & {
     projects_count?: number;
     open_tasks_count?: number;
     can_suspend: boolean;
+    can_view_as: boolean;
 };
 
 export type Workspace = {

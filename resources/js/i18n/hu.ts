@@ -615,6 +615,15 @@ export const hu = {
             client: 'Csak azokat a projekteket látja, amelyekhez hozzáadták, és csak olvasni tud.',
         },
     },
+    view_as: {
+        start: 'Megtekintés az ő szemével',
+        banner: ':name nézetét látod (:role).',
+        read_only: 'Csak megtekintés, módosítani itt nem lehet.',
+        stop: 'Vissza a saját nézetembe',
+        hidden_title: 'Ez az oldal a felhasználó magánügye',
+        hidden_description:
+            'A saját kódok és a biztonsági beállítások más nézetében sem láthatók. Ő a saját fiókjában eléri ezt az oldalt.',
+    },
     mail_settings: {
         title: 'Levelezés (SMTP)',
         description:
@@ -738,6 +747,7 @@ export const hu = {
                 restored: 'Felhasználó visszaállítva a lomtárból',
                 suspended: 'Felhasználó felfüggesztve',
                 unsuspended: 'Felfüggesztés feloldva',
+                view_as: 'Megtekintés a felhasználó szemével',
                 invitation_sent: 'Meghívó elküldve',
                 invitation_failed: 'Meghívó küldése sikertelen',
                 two_factor_reset: 'Kétlépcsős azonosítás visszaállítva',

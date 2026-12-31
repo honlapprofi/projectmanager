@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     Ban,
+    Eye,
     Pencil,
     Plus,
     Search,
@@ -24,6 +25,7 @@ import {
     index as usersIndex,
     suspend as suspendUser,
     unsuspend as unsuspendUser,
+    viewAs as viewAsUser,
 } from '@/routes/admin/users';
 import type { AdminUser, Option, Paginated } from '@/types';
 
@@ -182,6 +184,15 @@ watch(filters, () => {
                             }}
                         </td>
                         <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                            <Button
+                                v-if="user.can_view_as"
+                                variant="ghost"
+                                size="icon-sm"
+                                :aria-label="t('view_as.start')"
+                                :title="t('view_as.start')"
+                                @click="router.post(viewAsUser(user.id).url)"
+                                ><Eye
+                            /></Button>
                             <template v-if="user.can_suspend">
                                 <ConfirmAction
                                     v-if="user.is_active"
