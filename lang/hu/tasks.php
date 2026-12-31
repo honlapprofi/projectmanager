@@ -20,6 +20,13 @@ return [
         'reason' => 'mit kell javítani',
         'changes_comment' => "Javítást kérek:\n:reason",
     ],
+    'bulk' => [
+        'done' => ':count feladat módosítva.',
+        'unchanged' => 'Nem volt mit módosítani, a feladatok már ilyenek voltak.',
+        'nothing' => 'Válaszd ki, mit szeretnél módosítani.',
+        'due_before_start' => 'A megadott határidő korábbi a kezdésnél, ezért egy feladat sem módosult. Érintett: :tasks',
+        'recurring_needs_due' => 'Ismétlődő feladatnak kell határidő, ezért egy feladat sem módosult. Érintett: :tasks',
+    ],
     'recurrence' => [
         'daily' => 'Naponta',
         'weekly' => 'Hetente',

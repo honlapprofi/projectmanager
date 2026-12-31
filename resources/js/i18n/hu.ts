@@ -444,6 +444,23 @@ export const hu = {
         delete_title: 'Feladat törlése',
         delete_description:
             'A feladat a részfeladataival együtt a lomtárba kerül, onnan visszaállítható.',
+        bulk: {
+            toolbar: 'Tömeges módosítás',
+            selected: ':count kijelölve',
+            select_all: 'Az oldal összes feladatának kijelölése',
+            select_one: '„:title” kijelölése',
+            clear: 'Kijelölés törlése',
+            status: 'Státusz: nem változik',
+            assignee: 'Felelős: nem változik',
+            assignee_none: 'Nincs felelős',
+            assignee_mode: 'Csere vagy hozzáadás',
+            replace: 'Csak ő legyen',
+            add: 'A többiek mellé',
+            due: 'Határidő: nem változik',
+            due_set: 'Új határidő',
+            due_clear: 'Nincs határidő',
+            apply: 'Módosítás',
+        },
         filter: {
             all_statuses: 'Minden státusz',
             all_priorities: 'Minden prioritás',

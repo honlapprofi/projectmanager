@@ -29,6 +29,7 @@ import PriorityBadge from '@/components/app/PriorityBadge.vue';
 import RetainerBar from '@/components/app/RetainerBar.vue';
 import ApprovalBadge from '@/components/tasks/ApprovalBadge.vue';
 import TaskFormDialog from '@/components/app/TaskFormDialog.vue';
+import BulkTaskBar from '@/components/tasks/BulkTaskBar.vue';
 import TaskBoard from '@/components/tasks/TaskBoard.vue';
 import ClientReportBadge from '@/components/tasks/ClientReportBadge.vue';
 import LabelBadges from '@/components/tasks/LabelBadges.vue';
@@ -173,6 +174,23 @@ watch(filters, () => {
         );
     }, 300);
 });
+
+// Tomeges muvelet: csak az aktualis oldalon latszo feladatok jelolhetok ki.
+const selected = ref<number[]>([]);
+const pageIds = computed(() => props.tasks?.data.map((task) => task.id) ?? []);
+const allSelected = computed(
+    () =>
+        pageIds.value.length > 0 &&
+        selected.value.length === pageIds.value.length,
+);
+
+watch(pageIds, (ids) => {
+    selected.value = selected.value.filter((id) => ids.includes(id));
+});
+
+function toggleAll(): void {
+    selected.value = allSelected.value ? [] : [...pageIds.value];
+}
 
 function changeStatus(task: Task, statusId: number): void {
     router.patch(
@@ -566,11 +584,35 @@ function resetFilters(): void {
                 v-else-if="tasks && tasks.data.length"
                 class="overflow-hidden rounded-xl border bg-card"
             >
+                <label
+                    v-if="canWork"
+                    class="flex items-center gap-3 border-b bg-muted/40 px-4 py-2.5 text-sm md:hidden"
+                >
+                    <input
+                        type="checkbox"
+                        class="size-5 accent-primary"
+                        :checked="allSelected"
+                        @change="toggleAll"
+                    />
+                    {{ t('tasks.bulk.select_all') }}
+                </label>
                 <table class="hidden w-full text-sm md:table">
                     <thead
                         class="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase"
                     >
                         <tr>
+                            <th v-if="canWork" class="w-10 py-2 pl-4">
+                                <input
+                                    type="checkbox"
+                                    class="block size-4 accent-primary"
+                                    :aria-label="t('tasks.bulk.select_all')"
+                                    :checked="allSelected"
+                                    :indeterminate="
+                                        selected.length > 0 && !allSelected
+                                    "
+                                    @change="toggleAll"
+                                />
+                            </th>
                             <th class="px-4 py-2 font-medium">
                                 {{ t('fields.title') }}
                             </th>
@@ -593,7 +635,23 @@ function resetFilters(): void {
                             v-for="task in tasks.data"
                             :key="task.id"
                             class="hover:bg-accent/40"
+                            :class="
+                                selected.includes(task.id) ? 'bg-primary/5' : ''
+                            "
                         >
+                            <td v-if="canWork" class="py-2.5 pl-4">
+                                <input
+                                    v-model="selected"
+                                    type="checkbox"
+                                    class="block size-4 accent-primary"
+                                    :value="task.id"
+                                    :aria-label="
+                                        t('tasks.bulk.select_one', {
+                                            title: task.title,
+                                        })
+                                    "
+                                />
+                            </td>
                             <td class="max-w-0 px-4 py-2.5">
                                 <Link
                                     :href="showTask(task.id)"
@@ -691,17 +749,34 @@ function resetFilters(): void {
                         v-for="task in tasks.data"
                         :key="task.id"
                         class="flex flex-col gap-2 p-4"
+                        :class="
+                            selected.includes(task.id) ? 'bg-primary/5' : ''
+                        "
                     >
-                        <Link
-                            :href="showTask(task.id)"
-                            class="font-medium"
-                            :class="
-                                task.is_completed
-                                    ? 'text-muted-foreground line-through'
-                                    : ''
-                            "
-                            >{{ task.title }}</Link
-                        >
+                        <div class="flex items-start gap-3">
+                            <input
+                                v-if="canWork"
+                                v-model="selected"
+                                type="checkbox"
+                                class="mt-0.5 size-5 shrink-0 accent-primary"
+                                :value="task.id"
+                                :aria-label="
+                                    t('tasks.bulk.select_one', {
+                                        title: task.title,
+                                    })
+                                "
+                            />
+                            <Link
+                                :href="showTask(task.id)"
+                                class="min-w-0 font-medium break-words"
+                                :class="
+                                    task.is_completed
+                                        ? 'text-muted-foreground line-through'
+                                        : ''
+                                "
+                                >{{ task.title }}</Link
+                            >
+                        </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs"
@@ -759,6 +834,14 @@ function resetFilters(): void {
                 :from="tasks.meta.from"
                 :to="tasks.meta.to"
                 :total="tasks.meta.total"
+            />
+
+            <BulkTaskBar
+                v-if="view === 'list' && canWork && selected.length"
+                v-model:selected="selected"
+                :project-id="project.id"
+                :statuses="statuses"
+                :members="members"
             />
         </section>
     </div>

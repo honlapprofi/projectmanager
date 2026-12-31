@@ -20,6 +20,7 @@ use App\Modules\Search\Controllers\QuickController;
 use App\Modules\Search\Controllers\SearchController;
 use App\Modules\Settings\Controllers\MailSettingsController;
 use App\Modules\Snippets\Controllers\CodeSnippetController;
+use App\Modules\Tasks\Controllers\BulkTaskController;
 use App\Modules\Tasks\Controllers\MyTasksController;
 use App\Modules\Tasks\Controllers\TaskApprovalController;
 use App\Modules\Tasks\Controllers\TaskController;
@@ -62,6 +63,7 @@ Route::middleware(['auth', 'active', 'two-factor.required'])->group(function ():
 
     // Feladatok
     Route::post('projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+    Route::patch('projects/{project}/tasks/bulk', BulkTaskController::class)->name('projects.tasks.bulk');
     Route::get('my-tasks', MyTasksController::class)->name('tasks.mine');
 
     // Gyors műveletek (N: új feladat, Ctrl+K: parancspaletta) JSON végpontjai
