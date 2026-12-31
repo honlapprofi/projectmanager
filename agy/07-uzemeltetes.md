@@ -55,6 +55,16 @@ php artisan down
 git pull
 ```
 
+A régi config cache törlése, minden más artisan parancs előtt (enélkül a `migrate` a régi beállításokkal futna):
+
+```bash
+rm -f bootstrap/cache/config.php
+```
+
+```bash
+php artisan optimize:clear
+```
+
 Ezután a `vendor` és a `public/build` cseréje, ha változott, majd:
 
 ```bash
